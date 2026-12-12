@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import urllib.request
+import re
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..models import LearningItem
+from ..http_client import fetch_bytes, fetch_text
+from ..models import LearningItem, safe_float
 from .rss_aggregator import parse_feed, tag_item
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +33,7 @@ def parse_reddit_listing(data: dict) -> list[LearningItem]:
             url=post.get("url") or (f"https://www.reddit.com{permalink}" if permalink else ""),
             source="reddit", source_type="discussion",
             summary=(post.get("selftext") or "")[:400], author=post.get("author", ""),
-            published_at=published, heat=float(post.get("score") or 0),
+            published_at=published, heat=safe_float(post.get("score")),
             extra={"subreddit": post.get("subreddit", ""),
                    "comments": post.get("num_comments", 0),
                    "reddit_url": f"https://www.reddit.com{permalink}" if permalink else ""})
@@ -39,23 +41,41 @@ def parse_reddit_listing(data: dict) -> list[LearningItem]:
     return [i for i in items if i.title]
 
 
+def _validate_subreddit(sub: str) -> str:
+    # 版块名拼进 URL 路径前先校验，防止 ../ 或 ?# 之类改写请求地址
+    if not re.fullmatch(r"[A-Za-z0-9_]{1,21}", str(sub or "")):
+        raise ValueError(f"非法 subreddit 名：{sub!r}")
+    return str(sub)
+
+
 def fetch_reddit(subreddits: list[str] | None = None, limit: int = 15,
                  timeout: int = 15) -> list[LearningItem]:
+    """逐个版块采集；单个版块失败不丢掉其他版块，全部失败才抛错走降级。"""
+    if isinstance(subreddits, str):
+        subreddits = [subreddits]
+    limit = max(1, min(100, int(limit)))
     items: list[LearningItem] = []
+    errors: list[str] = []
     for sub in subreddits or ["MachineLearning"]:
-        url = f"https://www.reddit.com/r/{sub}/hot.json?limit={limit}&raw_json=1"
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            items += parse_reddit_listing(json.loads(resp.read().decode("utf-8")))
+        try:
+            sub = _validate_subreddit(sub)
+            url = (f"https://www.reddit.com/r/{urllib.parse.quote(sub)}/hot.json"
+                   f"?limit={limit}&raw_json=1")
+            body = fetch_bytes(url, timeout=timeout, headers={"User-Agent": UA})
+            items += parse_reddit_listing(json.loads(body.decode("utf-8")))
+        except Exception as exc:
+            errors.append(f"{sub}: {exc}")
+    if not items and errors:
+        raise RuntimeError("；".join(errors))
     return items
 
 
 def fetch_reddit_rss(subreddit: str, timeout: int = 15) -> list[LearningItem]:
     """RSS 备选通道：r/<sub>/.rss。"""
-    url = f"https://www.reddit.com/r/{subreddit}/.rss"
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        items = parse_feed(resp.read().decode("utf-8", errors="ignore"), source="reddit")
+    subreddit = _validate_subreddit(subreddit)
+    url = f"https://www.reddit.com/r/{urllib.parse.quote(subreddit)}/.rss"
+    items = parse_feed(fetch_text(url, timeout=timeout, headers={"User-Agent": UA}),
+                       source="reddit")
     for item in items:
         item.source_type = "discussion"
     return items

@@ -26,6 +26,13 @@ def _sample(source: str) -> list[LearningItem]:
             "video": video.sample_items, "favorites": favorites.sample_items}[source]()
 
 
+def _int_cfg(cfg: dict, key: str, default: int) -> int:
+    try:
+        return int(cfg.get(key, default))
+    except (TypeError, ValueError):
+        return default
+
+
 def collect_source(source: str, config: dict | None = None,
                    sample: bool = False) -> list[LearningItem]:
     cfg = ((config or {}).get("sources") or {}).get(source, {})
@@ -33,23 +40,32 @@ def collect_source(source: str, config: dict | None = None,
         return _sample(source)
     if source == "github":
         return github_trending.fetch_trending(cfg.get("query", "ai agent"),
-                                              int(cfg.get("per_page", 20)))
+                                              _int_cfg(cfg, "per_page", 20))
     if source == "rss":
+        feeds = cfg.get("feeds", [])
+        if isinstance(feeds, str):  # 配置里写成单个字符串时按一个源处理
+            feeds = [feeds]
         items: list[LearningItem] = []
-        for feed in cfg.get("feeds", []):
-            items += rss_aggregator.fetch_feed(feed)
+        errors: list[str] = []
+        for feed in feeds or []:
+            try:  # 单个 feed 失败不丢掉其他 feed 的结果
+                items += rss_aggregator.fetch_feed(feed)
+            except Exception as exc:
+                errors.append(f"{feed}: {exc}")
+        if not items and errors:
+            raise RuntimeError("；".join(errors))
         return items
     if source == "arxiv":
-        return arxiv.fetch_arxiv(cfg.get("query", "cat:cs.AI"), int(cfg.get("max_results", 10)))
+        return arxiv.fetch_arxiv(cfg.get("query", "cat:cs.AI"), _int_cfg(cfg, "max_results", 10))
     if source == "hackernews":
         return hackernews.fetch_hackernews(cfg.get("query", "AI agent"),
-                                           int(cfg.get("hits_per_page", 20)))
+                                           _int_cfg(cfg, "hits_per_page", 20))
     if source == "v2ex":
         return v2ex.fetch_v2ex()
     if source == "reddit":
-        return reddit.fetch_reddit(cfg.get("subreddits"), int(cfg.get("limit", 15)))
+        return reddit.fetch_reddit(cfg.get("subreddits"), _int_cfg(cfg, "limit", 15))
     if source == "video":
-        return video.fetch_video(cfg.get("query", "AI Agent 教程"), int(cfg.get("max_results", 10)))
+        return video.fetch_video(cfg.get("query", "AI Agent 教程"), _int_cfg(cfg, "max_results", 10))
     if source == "favorites":
         path = Path(cfg.get("file", "data/favorites.json"))
         if not path.is_absolute():
@@ -67,6 +83,9 @@ def collect_all(config: dict | None = None, sources: list[str] | None = None,
     items: list[LearningItem] = []
     errors: dict[str, str] = {}
     for source in wanted:
+        if source not in SOURCE_NAMES:
+            errors[str(source)] = f"未知信息源，可选 {SOURCE_NAMES}"
+            continue
         try:
             items += collect_source(source, config, sample=sample)
         except Exception as exc:  # 单源失败降级为样例（联网模式）或记录错误

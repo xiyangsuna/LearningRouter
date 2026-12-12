@@ -9,39 +9,54 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import html as html_lib
 import json
-import urllib.request
+import re
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from ..models import LearningItem, normalize_url
+from ..http_client import fetch_text
+from ..models import LearningItem, is_safe_http_url, normalize_url
 
 TAG_KEYWORDS: dict[str, list[str]] = {
-    "AI": ["ai", "llm", "大模型", "人工智能", "gpt", "transformer"],
-    "Agent": ["agent", "智能体", "mcp", "tool use", "工具调用"],
+    "AI": ["ai", "llm", "llms", "大模型", "人工智能", "gpt", "transformer", "transformers"],
+    "Agent": ["agent", "agents", "智能体", "mcp", "tool use", "工具调用"],
     "RAG": ["rag", "检索增强", "向量", "embedding", "知识库"],
     "Python": ["python", "fastapi", "django", "flask"],
     "Frontend": ["react", "vue", "next.js", "前端", "typescript", "javascript"],
-    "Backend": ["后端", "api", "数据库", "postgres", "redis", "docker"],
+    "Backend": ["后端", "api", "apis", "数据库", "postgres", "redis", "docker"],
     "Video": ["视频", "短视频", "抖音", "bilibili", "youtube", "字幕"],
-    "Paper": ["论文", "arxiv", "paper", "研究"],
-    "Project": ["开源", "github", "项目", "仓库", "star"],
-    "Data": ["数据分析", "sql", "sqlite", "pandas", "数据分析", "etl"],
+    "Paper": ["论文", "arxiv", "paper", "papers", "研究"],
+    "Project": ["开源", "github", "项目", "仓库", "star", "stars"],
+    "Data": ["数据分析", "sql", "sqlite", "pandas", "etl"],
     "DevOps": ["devops", "kubernetes", "k8s", "ci/cd", "部署", "运维", "linux"],
     "Security": ["安全", "security", "漏洞", "加密", "认证", "oauth"],
     "Mobile": ["移动", "android", "ios", "flutter", "小程序", "app 开发"],
     "Math": ["数学", "算法", "algorithm", "概率", "线性代数", "统计"],
     "English": ["英语", "english", "口语", "听力", "单词"],
     "Career": ["面试", "求职", "简历", "职业", "职场", "career"],
-    "Course": ["课程", "教程", "tutorial", "course", "入门", "学习路线"],
+    "Course": ["课程", "教程", "tutorial", "tutorials", "course", "courses", "入门", "学习路线"],
     "Discussion": ["讨论", "热议", "ask hn", "show hn", "社区"],
 }
 
 
+def _keyword_pattern(word: str) -> re.Pattern | None:
+    """纯英文关键词按词边界匹配，避免 ai 命中 said/email、rag 命中 storage；
+    含中文的关键词按子串匹配（中文没有词边界）。"""
+    if any(ord(ch) > 127 for ch in word):
+        return None
+    return re.compile(r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])")
+
+
+_TAG_PATTERNS = {tag: [(w, _keyword_pattern(w)) for w in words]
+                 for tag, words in TAG_KEYWORDS.items()}
+
+
 def tag_text(text: str) -> list[str]:
     low = text.lower()
-    return [tag for tag, words in TAG_KEYWORDS.items() if any(w in low for w in words)]
+    return [tag for tag, pairs in _TAG_PATTERNS.items()
+            if any(pat.search(low) if pat else w in low for w, pat in pairs)]
 
 
 def tag_item(item: LearningItem) -> LearningItem:
@@ -55,18 +70,28 @@ def title_similarity(a: str, b: str) -> float:
 
 
 def dedup_items(items: list[LearningItem], title_threshold: float = 0.88) -> list[LearningItem]:
-    """去重：URL 相同直接去掉；标题高度相似也去掉，保留热度更高的一条。"""
+    """去重：URL 相同直接去掉；标题高度相似也去掉，保留热度更高的一条。
+
+    空标题/过短标题不做相似度去重（否则所有无标题条目会被误杀）；
+    被去掉的重复条目若带收藏标记或额外标签，会合并到保留条目上。
+    """
     kept: list[LearningItem] = []
-    seen_urls: set[str] = set()
+    by_url: dict[str, LearningItem] = {}
     for item in sorted(items, key=lambda x: x.heat, reverse=True):
         url = normalize_url(item.url)
-        if url and url in seen_urls:
-            continue
-        if any(title_similarity(item.title, k.title) >= title_threshold for k in kept):
+        duplicate = by_url.get(url) if url else None
+        if duplicate is None and len(item.title.strip()) >= 4:
+            duplicate = next(
+                (k for k in kept if len(k.title.strip()) >= 4
+                 and title_similarity(item.title, k.title) >= title_threshold), None)
+        if duplicate is not None:
+            duplicate.tags = sorted(set(duplicate.tags) | set(item.tags))
+            if item.extra.get("favorite") or item.source == "favorites":
+                duplicate.extra["favorite"] = True
             continue
         kept.append(item)
         if url:
-            seen_urls.add(url)
+            by_url[url] = item
     return kept
 
 
@@ -87,18 +112,31 @@ def _parse_date(text: str) -> str:
         return text  # 已是 ISO 格式时原样保留
 
 
+def _clean_html(text: str) -> str:
+    """RSS description 常带 HTML 标签，转成纯文本再展示/摘要。"""
+    return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
+
+
 def parse_feed(xml_text: str, source: str = "rss") -> list[LearningItem]:
+    # 拒绝带实体声明的 XML，防止实体膨胀（billion laughs）类攻击；
+    # 正常 RSS/Atom 不需要自定义实体。
+    if "<!ENTITY" in xml_text.upper():
+        raise ValueError("拒绝解析带 ENTITY 声明的订阅源 XML")
     root = ET.fromstring(xml_text)
     items: list[LearningItem] = []
     # RSS 2.0: channel/item
     for node in root.iter("item"):
+        link = _text(node, "link")
+        if not link:  # 有些源只有 guid 是链接
+            guid = _text(node, "guid")
+            link = guid if is_safe_http_url(guid) else ""
         items.append(LearningItem(
-            title=_text(node, "title"),
-            url=_text(node, "link"),
+            title=_clean_html(_text(node, "title")),
+            url=link,
             source=source,
             source_type="article",
-            summary=_text(node, "description"),
-            published_at=_parse_date(_text(node, "pubDate")),
+            summary=_clean_html(_text(node, "description", "summary")),
+            published_at=_parse_date(_text(node, "pubDate", "date")),
         ))
     # Atom: entry（带命名空间时用通配）
     if not items:
@@ -114,17 +152,20 @@ def parse_feed(xml_text: str, source: str = "rss") -> list[LearningItem]:
                     elif tag in ("published", "updated"):
                         published = (child.text or "").strip()
                     elif tag == "link" and child.get("href"):
-                        link = child.get("href", "")
-                items.append(LearningItem(title=title, url=link, source=source,
-                                           source_type="article", summary=summary,
+                        # 优先 rel=alternate（正文链接），不要 rel=self（订阅源自身）
+                        if child.get("rel") in (None, "alternate") or not link:
+                            link = child.get("href", "")
+                items.append(LearningItem(title=_clean_html(title), url=link, source=source,
+                                           source_type="article", summary=_clean_html(summary),
                                            published_at=published))
     return [tag_item(i) for i in items if i.title]
 
 
 def fetch_feed(url: str, timeout: int = 15) -> list[LearningItem]:
-    req = urllib.request.Request(url, headers={"User-Agent": "LearningRouter/1.0 (+rss reader)"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - 用户提供的 RSS 地址
-        return parse_feed(resp.read().decode("utf-8", errors="ignore"), source=url)
+    # http_client 校验协议（拒绝 file:// 等）、限制响应大小、瞬时失败重试一次
+    text = fetch_text(url, headers={"User-Agent": "LearningRouter/1.0 (+rss reader)"},
+                      timeout=timeout)
+    return parse_feed(text, source=url)
 
 
 def main(argv: list[str] | None = None) -> int:

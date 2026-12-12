@@ -47,16 +47,30 @@ def load_config(path: str | Path | None = None) -> dict:
     for cand in candidates:
         if cand and Path(cand).exists():
             data = json.loads(Path(cand).read_text(encoding="utf-8"))
-            return _merge(DEFAULT_CONFIG, data)
+            if not isinstance(data, dict):
+                raise ValueError(f"配置文件顶层必须是 JSON 对象：{cand}")
+            config = _merge(DEFAULT_CONFIG, data)
+            # interests 是完整偏好表而非增量：用户写了就整体替换，
+            # 这样删掉某个标签确实表示不再偏好它（与配置文档一致）。
+            if "interests" in data:
+                config["interests"] = data["interests"]
+            return config
     return deepcopy(DEFAULT_CONFIG)
 
 
 def interest_list(config: dict) -> list[str]:
-    return list((config.get("interests") or {}).keys())
+    raw = config.get("interests") or {}
+    return [str(k) for k in raw] if isinstance(raw, (dict, list)) else []
 
 
 def interest_weights(config: dict) -> dict[str, float]:
     raw = config.get("interests") or {}
     if isinstance(raw, list):  # 兼容 ["AI", "Python"] 写法
         return {str(k): 1.0 for k in raw}
-    return {str(k): float(v) for k, v in raw.items()}
+    weights: dict[str, float] = {}
+    for key, value in raw.items():
+        try:
+            weights[str(key)] = max(0.0, min(1.0, float(value)))
+        except (TypeError, ValueError):
+            continue  # 写错的权重忽略，不让整个程序崩
+    return weights

@@ -11,12 +11,12 @@ LearningRouter 是个人学习聚合平台：聚合多源学习信息，处理�
 GitHub API  ─┐
 RSS/博客    ─┤
 arXiv       ─┤  采集 → 清洗去重 → 分类打标 → 摘要提炼 → 评分排序 → 每日简报
-Hacker News ─┤        (URL/标题)   (17类+难度) (规则/LLM)  (兴趣+个人化) ↘ 学习卡片+练习题
+Hacker News ─┤        (URL/标题)   (18类+难度) (规则/LLM)  (兴趣+个人化) ↘ 学习卡片+练习题
 V2EX/Reddit ─┤                                                        ↘ 小项目想法
 视频元数据  ─┤                                                        ↘ 学习路径
 个人收藏    ─┘  SQLite 存储：条目/收藏/已读/笔记/反馈 ── 个人化权重反哺排序
                          ↑
-              CLI（collect/brief/add/list/search/path/export/serve）
+              CLI（collect/brief/add/import/list/search/path/export/serve/build-site）
               Web（仪表盘 + JSON API，标准库 http.server）
 ```
 
@@ -30,7 +30,7 @@ V2EX/Reddit ─┤                                                        ↘ �
 - `pipeline/`：去重打标（在 rss_aggregator）、`summarize` 摘要、`scoring` 评分、`learning` 学习转化、`daily_brief` 简报。不直接联网（LLM 摘要除外，且失败自动降级），方便离线测试。
 - `storage.py`：SQLite 持久化。入库按规范化 URL/哈希去重，重复采集只更新内容字段，不覆盖收藏/已读/笔记/反馈。`personal_tag_weights()` 由个人状态推导标签权重。
 - `web/server.py`：标准库 ThreadingHTTPServer，仪表盘静态页 + JSON API。本地单用户，无鉴权，不暴露公网。FastAPI 是可选依赖，封装同一套 storage/pipeline 即可。
-- `cli.py`：统一入口，子命令 collect/brief/add/import/list/search/path/export/serve。
+- `cli.py`：统一入口，子命令 collect/brief/add/import/list/search/path/export/serve/build-site。
 - `config.py`：JSON 配置（信息源 + 兴趣权重），与内置默认值深合并。密钥只走环境变量。
 
 ## 评分

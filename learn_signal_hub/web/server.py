@@ -22,15 +22,38 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from ..collectors import collect_all
+from ..collectors import SOURCE_NAMES, collect_all
 from ..config import interest_weights, load_config
-from ..models import LearningItem
+from ..models import LearningItem, is_safe_http_url
 from ..pipeline.daily_brief import render_brief
 from ..pipeline.learning import learning_path, make_card
 from ..pipeline.scoring import rank_items
 from ..storage import DEFAULT_DB, LearningStore
 
 STATIC = Path(__file__).resolve().parent / "static" / "index.html"
+MAX_BODY_BYTES = 1024 * 1024  # POST body 上限 1MB，防超大请求撑爆内存
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'unsafe-inline'; "
+        "style-src 'unsafe-inline'; img-src 'self' data: https:; "
+        "connect-src 'self'; frame-ancestors 'none'"),
+}
+
+
+class BadRequest(Exception):
+    """请求不合法，返回 400 JSON 而不是断开连接。"""
+
+
+def _parse_limit(raw) -> int:
+    if raw is None:
+        return 100
+    try:
+        return max(1, min(500, int(raw)))
+    except (TypeError, ValueError):
+        raise BadRequest("limit 必须是整数")
 
 
 def make_handler(store: LearningStore, config: dict):
@@ -48,17 +71,47 @@ def make_handler(store: LearningStore, config: dict):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(raw)))
+            for name, value in SECURITY_HEADERS.items():
+                self.send_header(name, value)
+            if content_type.startswith("application/json"):
+                self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(raw)
+            if self.command != "HEAD":
+                self.wfile.write(raw)
 
         def _body_json(self) -> dict:
-            length = int(self.headers.get("Content-Length") or 0)
+            """解析 POST JSON body：限大小、限类型，非法一律 400。
+
+            要求 Content-Type 为 application/json：跨站简单请求只能用
+            text/plain 等类型，这样能挡住任意网页对本机服务的 CSRF 式 POST；
+            带 Origin 头时还要求与 Host 同源。
+            """
+            content_type = (self.headers.get("Content-Type") or "").split(";")[0].strip()
+            if content_type != "application/json":
+                raise BadRequest("POST 需要 Content-Type: application/json")
+            origin = self.headers.get("Origin")
+            if origin:
+                origin_host = urlparse(origin).netloc
+                if origin_host and origin_host != self.headers.get("Host", ""):
+                    raise BadRequest("跨站请求被拒绝")
+            raw_length = self.headers.get("Content-Length")
+            try:
+                length = int(raw_length) if raw_length is not None else 0
+            except ValueError:
+                raise BadRequest("Content-Length 不合法")
+            if length < 0:
+                raise BadRequest("Content-Length 不合法")
+            if length > MAX_BODY_BYTES:
+                raise BadRequest("请求体过大")
             if not length:
                 return {}
             try:
-                return json.loads(self.rfile.read(length).decode("utf-8"))
+                data = json.loads(self.rfile.read(length).decode("utf-8"))
             except (ValueError, UnicodeDecodeError):
-                return {}
+                raise BadRequest("请求体不是合法 JSON")
+            if not isinstance(data, dict):
+                raise BadRequest("请求体必须是 JSON 对象")
+            return data
 
         def _ranked_dicts(self, items):
             personal = store.personal_tag_weights()
@@ -74,6 +127,17 @@ def make_handler(store: LearningStore, config: dict):
             return out
 
         def do_GET(self):
+            try:
+                self._get()
+            except BadRequest as exc:
+                self._send(400, {"error": str(exc)})
+            except Exception:
+                self._send(500, {"error": "服务器内部错误"})
+
+        def do_HEAD(self):
+            self.do_GET()
+
+        def _get(self):
             parsed = urlparse(self.path)
             path, query = parsed.path, {k: v[0] for k, v in parse_qs(parsed.query).items()}
             if path in ("/", "/index.html"):
@@ -86,7 +150,7 @@ def make_handler(store: LearningStore, config: dict):
                     source=query.get("source", ""),
                     favorite=(query["favorite"] == "1") if "favorite" in query else None,
                     read=(query["read"] == "1") if "read" in query else None,
-                    limit=int(query.get("limit", 100)))
+                    limit=_parse_limit(query.get("limit")))
                 items = []
                 for row in rows:
                     item = LearningItem.from_dict(row)
@@ -96,7 +160,10 @@ def make_handler(store: LearningStore, config: dict):
                 return self._send(200, {"items": self._ranked_dicts(items),
                                         "total": len(items)})
             if path.startswith("/api/items/"):
-                item_id = unquote(path.split("/")[3])
+                parts = path.strip("/").split("/")
+                if len(parts) != 3:
+                    return self._send(404, {"error": "not found"})
+                item_id = unquote(parts[2])
                 data = store.get(item_id)
                 if not data:
                     return self._send(404, {"error": "条目不存在"})
@@ -119,20 +186,42 @@ def make_handler(store: LearningStore, config: dict):
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):
+            try:
+                self._post()
+            except BadRequest as exc:
+                self._send(400, {"error": str(exc)})
+            except Exception:
+                self._send(500, {"error": "服务器内部错误"})
+
+        def _post(self):
             parsed = urlparse(self.path)
             path = parsed.path
             body = self._body_json()
             if path == "/api/collect":
-                items, errors = collect_all(config, sources=body.get("sources"),
+                sources = body.get("sources")
+                if sources is not None and (
+                        not isinstance(sources, list)
+                        or not all(isinstance(x, str) and x in SOURCE_NAMES
+                                   for x in sources)):
+                    raise BadRequest(f"sources 必须是 {SOURCE_NAMES} 的子集")
+                items, errors = collect_all(config, sources=sources,
                                             sample=bool(body.get("sample")))
                 result = store.upsert_items(items)
                 return self._send(200, {**result, "errors": errors})
             if path == "/api/add":
-                if not body.get("url"):
+                url = body.get("url")
+                if not url or not isinstance(url, str):
                     return self._send(400, {"error": "缺少 url"})
-                item = LearningItem(title=body.get("title") or body["url"], url=body["url"],
-                                    source="favorites", summary=body.get("summary", ""),
-                                    tags=body.get("tags") or [], extra={"favorite": True})
+                if not is_safe_http_url(url):
+                    return self._send(400, {"error": "url 必须是 http/https 地址"})
+                tags = body.get("tags") or []
+                if not isinstance(tags, list) or not all(
+                        isinstance(t, str) for t in tags):
+                    return self._send(400, {"error": "tags 必须是字符串数组"})
+                item = LearningItem(
+                    title=str(body.get("title") or url)[:500], url=url,
+                    source="favorites", summary=str(body.get("summary", ""))[:2000],
+                    tags=tags[:20], extra={"favorite": True})
                 store.upsert_item(item)
                 store.set_favorite(item.id, True)
                 return self._send(201, store.get(item.id))
@@ -141,14 +230,24 @@ def make_handler(store: LearningStore, config: dict):
                 item_id, action = unquote(parts[2]), parts[3]
                 if not store.get(item_id):
                     return self._send(404, {"error": "条目不存在"})
-                if action == "favorite":
-                    store.set_favorite(item_id, bool(body.get("favorite", True)))
-                elif action == "read":
-                    store.set_read(item_id, bool(body.get("read", True)))
+                if action in ("favorite", "read"):
+                    value = body.get(action, True)
+                    if not isinstance(value, bool):
+                        raise BadRequest(f"{action} 必须是布尔值")
+                    if action == "favorite":
+                        store.set_favorite(item_id, value)
+                    else:
+                        store.set_read(item_id, value)
                 elif action == "feedback":
-                    store.set_feedback(item_id, int(body.get("value", 0)))
+                    value = body.get("value", 0)
+                    if value not in (1, -1, 0) or isinstance(value, bool):
+                        raise BadRequest("value 必须是 1、-1 或 0")
+                    store.set_feedback(item_id, int(value))
                 elif action == "notes":
-                    note = store.add_note(item_id, str(body.get("body", "")).strip())
+                    text = str(body.get("body", "")).strip()
+                    if not text:
+                        return self._send(400, {"error": "笔记内容不能为空"})
+                    note = store.add_note(item_id, text[:5000])
                     return self._send(201, note)
                 else:
                     return self._send(404, {"error": "未知操作"})

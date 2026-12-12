@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 from datetime import datetime, timezone
 
-from ..models import LearningItem
+from ..models import LearningItem, safe_float
 
 DEFAULT_INTERESTS = ["AI", "Agent", "RAG", "Python", "Video", "Project"]
 
@@ -28,7 +28,7 @@ def relevance_score(item: LearningItem, interests: list[str] | dict[str, float] 
     if isinstance(interests, dict):
         if not interests:
             return 0.0
-        total = sum(max(0.0, interests.get(tag, 0.0)) for tag in item.tags)
+        total = sum(max(0.0, safe_float(interests.get(tag, 0.0))) for tag in set(item.tags))
         return min(1.0, total / 2.0)  # 命中两个高权重标签约等于满分
     if not interests:
         return 0.0
@@ -42,12 +42,12 @@ def personal_score(item: LearningItem,
     score = 0.0
     if item.extra.get("favorite") or item.source == "favorites":
         score += 0.20
-    feedback = item.extra.get("feedback") or 0
+    feedback = max(-1.0, min(1.0, safe_float(item.extra.get("feedback"))))
     score += 0.25 * feedback          # 喜欢 +0.25，不喜欢 -0.25
     if item.extra.get("read"):
         score -= 0.10                  # 已读的往后排，把位置让给新内容
     if personal_weights:
-        affinity = sum(personal_weights.get(tag, 0.0) for tag in item.tags)
+        affinity = sum(safe_float(personal_weights.get(tag, 0.0)) for tag in set(item.tags))
         score += max(-0.20, min(0.20, affinity * 0.05))
     return score
 
@@ -55,7 +55,8 @@ def personal_score(item: LearningItem,
 def score_item(item: LearningItem, interests: list[str] | dict[str, float] | None = None,
                now: datetime | None = None,
                personal_weights: dict[str, float] | None = None) -> float:
-    heat = math.log10(item.heat + 1) / 4          # 10000 热度约等于 1
+    # 热度可为负（Reddit 差评）或异常值，先钳制再取对数，避免 math domain error
+    heat = min(1.0, math.log10(max(0.0, safe_float(item.heat)) + 1) / 4)
     fresh = freshness_score(item, now)
     relevant = relevance_score(item, interests)
     runnable = 0.15 if item.source_type == "project" and item.extra.get("language") else 0.0

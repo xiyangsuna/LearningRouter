@@ -86,13 +86,15 @@ code{background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-size:1
 <p>完整版（采集、SQLite、个人化排序、笔记与反馈）在本地运行：
 <code>git clone https://github.com/ssz0231/LearningRouter.git</code> 后
 <code>python3 -m learn_signal_hub.cli serve --port 8000</code>，打开 http://127.0.0.1:8000/</p>
-<p><a href="https://github.com/ssz0231/LearningRouter">GitHub 仓库 ssz0231/LearningRouter</a> · 数据由 <code>python3 -m learn_signal_hub.cli build-site</code> 生成，每天刷新。</p>
+<p><a href="https://github.com/ssz0231/LearningRouter">GitHub 仓库 ssz0231/LearningRouter</a> · 数据由 <code>python3 -m learn_signal_hub.cli build-site</code> 生成，每小时自动刷新。</p>
 </div></footer>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 只允许 http/https 链接，javascript:/data: 等一律替换为 #，防采集数据注入
+const safeUrl=u=>{try{const p=new URL(String(u??""));return(p.protocol==="http:"||p.protocol==="https:")?esc(p.href):"#"}catch(e){return"#"}};
 const store={
   get(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify([...v]))}catch(e){}}
@@ -146,7 +148,7 @@ function renderCards(){
       '<span class="badge score">评分 '+esc(i.score)+"</span>"]
       .concat((i.tags||[]).map(t=>'<button class="badge" data-tag="'+esc(t)+'">'+esc(t)+"</button>")).join("");
     return '<article class="card'+(read?" read":"")+'"><div class="badges">'+badges+"</div>"+
-      '<h3><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a></h3>"+
+      '<h3><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a></h3>"+
       "<p>"+esc(i.one_liner||i.summary||"")+"</p>"+
       (i.why?'<p class="why">为什么值得学：'+esc(i.why)+"</p>":"")+
       (i.published_at?'<p class="small">'+esc(fmtTime(i.published_at))+"</p>":"")+
@@ -157,13 +159,13 @@ function renderCards(){
 
 function renderBrief(){
   $("briefList").innerHTML=(DATA.brief_top||[]).map(i=>
-    '<li><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a>"+
+    '<li><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a>"+
     ' <span class="small">('+esc(i.source)+" · "+esc((i.tags||[]).join("、"))+" · 评分 "+esc(i.score)+")</span>"+
     (i.one_liner?'<div class="small">'+esc(i.one_liner)+"</div>":"")+"</li>").join("");
   $("ideas").innerHTML=(DATA.project_ideas||[]).map(p=>"<li>"+esc(p.kind)+"："+esc(p.idea)+"</li>").join("");
   $("briefMd").textContent=DATA.brief_markdown||"";
   $("pathList").innerHTML=(DATA.path||[]).map(s=>
-    '<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+"</a>"+
+    '<li><a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+"</a>"+
     ' <span class="small">('+esc(s.difficulty)+" · "+esc(s.source)+" · "+esc((s.tags||[]).join("、"))+")</span>"+
     '<div class="small">'+esc(s.goal||"")+"</div></li>").join("");
 }

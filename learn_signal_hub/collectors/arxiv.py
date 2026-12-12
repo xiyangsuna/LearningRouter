@@ -5,10 +5,10 @@ import argparse
 import json
 import re
 import urllib.parse
-import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from ..http_client import fetch_text
 from ..models import LearningItem
 from .rss_aggregator import tag_item
 
@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def parse_arxiv_atom(xml_text: str) -> list[LearningItem]:
+    if "<!ENTITY" in xml_text.upper():
+        raise ValueError("拒绝解析带 ENTITY 声明的 XML")
     root = ET.fromstring(xml_text)
     items = []
     for entry in root.findall("a:entry", NS):
@@ -38,11 +40,12 @@ def parse_arxiv_atom(xml_text: str) -> list[LearningItem]:
 
 
 def fetch_arxiv(query: str = "cat:cs.AI", max_results: int = 10, timeout: int = 20) -> list[LearningItem]:
+    max_results = max(1, min(100, int(max_results)))
     q = urllib.parse.urlencode({"search_query": query, "start": 0, "max_results": max_results,
                                 "sortBy": "submittedDate", "sortOrder": "descending"})
-    req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "LearningRouter/1.0 (personal learning aggregator)"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_arxiv_atom(resp.read().decode("utf-8", errors="ignore"))
+    text = fetch_text(f"{API}?{q}", timeout=timeout,
+                      headers={"User-Agent": "LearningRouter/1.0 (personal learning aggregator)"})
+    return parse_arxiv_atom(text)
 
 
 def sample_items() -> list[LearningItem]:

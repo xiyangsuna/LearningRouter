@@ -8,10 +8,10 @@ from __future__ import annotations
 import argparse
 import json
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
-from ..models import LearningItem
+from ..http_client import fetch_bytes
+from ..models import LearningItem, safe_float
 from .rss_aggregator import tag_item
 
 API = "https://api.github.com/search/repositories"
@@ -38,7 +38,7 @@ def repo_to_item(repo: dict) -> LearningItem:
         summary=repo.get("description") or "",
         author=(repo.get("owner") or {}).get("login", ""),
         published_at=repo.get("updated_at", ""),
-        heat=float(repo.get("stargazers_count", 0)),
+        heat=safe_float(repo.get("stargazers_count")),
         extra={"language": repo.get("language"), "forks": repo.get("forks_count", 0)},
     )
     return tag_item(item)
@@ -49,11 +49,11 @@ def parse_search_response(data: dict) -> list[LearningItem]:
 
 
 def fetch_trending(query: str = "ai agent", per_page: int = 20, timeout: int = 15) -> list[LearningItem]:
+    per_page = max(1, min(100, int(per_page)))
     q = urllib.parse.urlencode({"q": query, "sort": "stars", "order": "desc", "per_page": per_page})
-    req = urllib.request.Request(f"{API}?{q}", headers={
+    body = fetch_bytes(f"{API}?{q}", timeout=timeout, headers={
         "User-Agent": "LearningRouter/1.0", "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - GitHub 官方 API
-        return parse_search_response(json.loads(resp.read().decode("utf-8")))
+    return parse_search_response(json.loads(body.decode("utf-8")))
 
 
 def sample_items() -> list[LearningItem]:

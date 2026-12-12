@@ -4,11 +4,11 @@ from __future__ import annotations
 import argparse
 import json
 import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..models import LearningItem
+from ..http_client import fetch_bytes
+from ..models import LearningItem, safe_float
 from .rss_aggregator import tag_item
 
 API = "https://hn.algolia.com/api/v1/search"
@@ -27,7 +27,7 @@ def parse_hn_response(data: dict) -> list[LearningItem]:
             title=hit.get("title") or hit.get("story_title") or "", url=url,
             source="hackernews", source_type="discussion",
             summary=(hit.get("story_text") or "")[:400], author=hit.get("author", ""),
-            published_at=published, heat=float(hit.get("points") or 0),
+            published_at=published, heat=safe_float(hit.get("points")),
             extra={"comments": hit.get("num_comments", 0),
                    "hn_url": f"https://news.ycombinator.com/item?id={object_id}"})
         items.append(tag_item(item))
@@ -35,10 +35,10 @@ def parse_hn_response(data: dict) -> list[LearningItem]:
 
 
 def fetch_hackernews(query: str = "AI agent", hits_per_page: int = 20, timeout: int = 15) -> list[LearningItem]:
+    hits_per_page = max(1, min(100, int(hits_per_page)))
     q = urllib.parse.urlencode({"query": query, "tags": "story", "hitsPerPage": hits_per_page})
-    req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "LearningRouter/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_hn_response(json.loads(resp.read().decode("utf-8")))
+    body = fetch_bytes(f"{API}?{q}", timeout=timeout, headers={"User-Agent": "LearningRouter/1.0"})
+    return parse_hn_response(json.loads(body.decode("utf-8")))
 
 
 def sample_items() -> list[LearningItem]:

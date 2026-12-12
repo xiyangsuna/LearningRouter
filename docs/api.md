@@ -1,6 +1,6 @@
 # API 说明
 
-本地 Web 服务（`python3 -m learn_signal_hub.cli serve --port 8000`）提供的 JSON API。本地单用户、无鉴权，不要暴露公网。
+本地 Web 服务（`python3 -m learn_signal_hub.cli serve --port 8000`）提供的 JSON API。本地单用户、无鉴权，不要暴露公网。POST 必须带 `Content-Type: application/json`（挡跨站简单请求），参数不合法返回 400 JSON；响应带安全头（nosniff / X-Frame-Options / CSP）。
 
 ## 条目
 

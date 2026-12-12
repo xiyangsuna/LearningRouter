@@ -12,7 +12,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..models import LearningItem
+from ..models import LearningItem, is_safe_http_url, normalize_url
 from .rss_aggregator import tag_item
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,13 +23,17 @@ def _load_rows(path: Path) -> list[dict]:
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
-    return data if isinstance(data, list) else data.get("items", [])
+    rows = data if isinstance(data, list) else (
+        data.get("items", []) if isinstance(data, dict) else [])
+    return [r for r in rows if isinstance(r, dict)]
 
 
 def row_to_item(row: dict) -> LearningItem:
     tags = row.get("tags") or []
     if isinstance(tags, str):
         tags = [t.strip() for t in tags.split(",") if t.strip()]
+    elif not isinstance(tags, list):
+        tags = []
     item = LearningItem(
         title=row.get("title") or row.get("url", ""), url=row.get("url", ""),
         source="favorites", source_type=row.get("source_type", "article"),
@@ -43,17 +47,30 @@ def list_favorites(path: str | Path = DEFAULT_FILE) -> list[LearningItem]:
     return [row_to_item(r) for r in _load_rows(Path(path)) if r.get("url")]
 
 
+def _write_rows(path: Path, rows: list[dict]) -> None:
+    """原子写收藏文件：先写临时文件再替换，崩溃不会写坏原文件。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def _merge_row(rows: list[dict], row: dict) -> list[dict]:
+    """同 URL（规范化后）覆盖旧行，避免 utm 参数不同就存两份。"""
+    key = normalize_url(row["url"])
+    return [r for r in rows if normalize_url(r.get("url", "")) != key] + [row]
+
+
 def add_favorite(url: str, title: str = "", summary: str = "",
                  tags: list[str] | None = None, note: str = "",
                  path: str | Path = DEFAULT_FILE) -> LearningItem:
+    if not is_safe_http_url(url):
+        raise ValueError(f"收藏链接必须是 http/https 地址：{url!r}")
     path = Path(path)
-    rows = _load_rows(path)
     row = {"url": url, "title": title or url, "summary": summary,
            "tags": tags or [], "note": note,
            "added_at": datetime.now(timezone.utc).isoformat()}
-    rows = [r for r in rows if r.get("url") != url] + [row]  # 同 URL 覆盖
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_rows(path, _merge_row(_load_rows(path), row))
     return row_to_item(row)
 
 
@@ -75,13 +92,22 @@ def parse_import_text(text: str, filename: str = "") -> list[dict]:
 def import_favorites(source: str | Path, path: str | Path = DEFAULT_FILE) -> int:
     source = Path(source)
     rows = parse_import_text(source.read_text(encoding="utf-8"), source.name)
-    for row in rows:
+    valid = [r for r in rows if is_safe_http_url(r.get("url", ""))]
+    merged = _load_rows(Path(path))
+    for row in valid:  # 批量导入只读写一次文件，不逐条重写
         tags = row.get("tags") or []
         if isinstance(tags, str):
             tags = [t.strip() for t in tags.split(",") if t.strip()]
-        add_favorite(row["url"], row.get("title", ""), row.get("summary", ""),
-                     tags, row.get("note", ""), path=path)
-    return len(rows)
+        elif not isinstance(tags, list):
+            tags = []
+        merged = _merge_row(merged, {
+            "url": row["url"], "title": row.get("title") or row["url"],
+            "summary": row.get("summary", ""), "tags": tags,
+            "note": row.get("note", ""),
+            "added_at": datetime.now(timezone.utc).isoformat()})
+    if valid:
+        _write_rows(Path(path), merged)
+    return len(valid)
 
 
 def sample_items() -> list[LearningItem]:

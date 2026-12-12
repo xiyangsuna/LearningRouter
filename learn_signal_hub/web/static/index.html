@@ -49,6 +49,7 @@
 const $=id=>document.getElementById(id);
 let activeTag="",favOnly=false,mode="list";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>{try{const p=new URL(String(u??""));return(p.protocol==="http:"||p.protocol==="https:")?esc(p.href):"#"}catch(e){return"#"}};
 async function api(path,opts){const r=await fetch(path,opts);if(!r.ok)throw new Error(await r.text());return r.json();}
 async function loadStats(){const s=await api("/api/stats");
   $("stats").textContent=`共 ${s.total} 条 · 收藏 ${s.favorites} · 已读 ${s.read} · 笔记 ${s.notes}`;
@@ -69,7 +70,7 @@ async function load(){
   bindActions();loadStats();
 }
 function card(i){return `<article class="card ${i.read?'read':''}">
-  <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+  <a href="${safeUrl(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
   <div class="meta">${esc(i.source)} · ${esc(i.source_type)} · 热度 ${i.heat} · 分数 ${i.score}${i.author?" · "+esc(i.author):""}</div>
   <div class="summary">${esc(i.summary||"暂无摘要，打开原文看看。")}</div>
   <div class="chips">${(i.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>

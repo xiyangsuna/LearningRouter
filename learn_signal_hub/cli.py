@@ -67,7 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("brief", help="生成每日学习简报")
     b.add_argument("--sample", action="store_true")
     b.add_argument("--output", help="写到文件")
-    b.add_argument("--top-n", type=int, default=10)
+    b.add_argument("--top-n", type=int, default=None,
+                   help="简报条数（默认读配置 brief.top_n，再默认 10）")
 
     a = sub.add_parser("add", help="手动添加收藏链接")
     a.add_argument("url"); a.add_argument("--title", default="")
@@ -133,7 +134,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "brief":
             items = _items_for(args, config, store)
-            brief = render_brief(items, weights, top_n=args.top_n,
+            top_n = args.top_n
+            if top_n is None:
+                try:
+                    top_n = int((config.get("brief") or {}).get("top_n", 10))
+                except (TypeError, ValueError):
+                    top_n = 10
+            brief = render_brief(items, weights, top_n=max(0, top_n),
                                  personal_weights=store.personal_tag_weights())
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
@@ -145,14 +152,22 @@ def main(argv: list[str] | None = None) -> int:
             tags = [t.strip() for t in args.tags.split(",") if t.strip()]
             fav_file = ROOT / ((config.get("sources") or {}).get("favorites") or {}).get(
                 "file", "data/favorites.json")
-            item = add_favorite(args.url, args.title, args.summary, tags, args.note, path=fav_file)
+            try:
+                item = add_favorite(args.url, args.title, args.summary, tags, args.note, path=fav_file)
+            except ValueError as exc:
+                print(f"添加失败：{exc}")
+                return 2
             store.upsert_item(item); store.set_favorite(item.id, True)
             print(f"已收藏：{item.title}（{item.id}）")
             return 0
         if args.cmd == "import":
             fav_file = ROOT / ((config.get("sources") or {}).get("favorites") or {}).get(
                 "file", "data/favorites.json")
-            count = import_favorites(args.source, path=fav_file)
+            try:
+                count = import_favorites(args.source, path=fav_file)
+            except (OSError, ValueError) as exc:
+                print(f"导入失败：{exc}")
+                return 2
             from .collectors.favorites import list_favorites
             store.upsert_items(list_favorites(fav_file))
             print(f"已导入 {count} 条收藏，库中共 {store.count()} 条。")
@@ -162,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
                 search=getattr(args, "query", ""), tag=args.tag,
                 source=getattr(args, "source", ""),
                 favorite=True if getattr(args, "favorite", False) else None,
-                limit=args.limit)
+                limit=max(1, args.limit))
             if args.json:
                 print(json.dumps(rows, ensure_ascii=False, indent=2))
             else:

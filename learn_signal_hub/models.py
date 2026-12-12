@@ -2,22 +2,56 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 
+_TRACKING_PARAMS = {"ref", "spm", "fbclid", "gclid", "dclid", "igshid",
+                    "mc_cid", "mc_eid", "yclid", "_ga"}
+
+
+def is_safe_http_url(url: str) -> bool:
+    """只把 http/https 当作可点击链接；javascript:/data: 等一律不安全。"""
+    try:
+        parsed = urlparse(str(url or "").strip())
+    except ValueError:
+        return False
+    return parsed.scheme.lower() in ("http", "https") and bool(parsed.netloc)
+
+
+def safe_float(value, default: float = 0.0) -> float:
+    """把外部 API 的热度字段安全转 float：字符串/None/NaN/Inf 都不崩。"""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    return number if math.isfinite(number) else default
+
+
 def normalize_url(url: str) -> str:
-    """规范化 URL，用于去重：去掉跟踪参数、fragment，统一小写域名。"""
+    """规范化 URL，用于去重：去跟踪参数/fragment/账号密码/默认端口，参数排序。"""
     if not url:
         return ""
     parsed = urlparse(url.strip())
-    # 去掉常见跟踪参数
-    drop = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "ref", "spm"}
-    query = [(k, v) for k, v in parse_qsl(parsed.query) if k.lower() not in drop]
+    query = sorted(
+        (k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+        if not k.lower().startswith("utm_") and k.lower() not in _TRACKING_PARAMS)
     path = re.sub(r"/+$", "", parsed.path) or "/"
-    return urlunparse((parsed.scheme.lower(), parsed.netloc.lower(), path, "", urlencode(query), ""))
+    # netloc 只保留 host[:port]：去掉 user:pass@，避免把凭据存进库/公网数据
+    host = (parsed.hostname or "").lower()
+    try:
+        port = parsed.port
+    except ValueError:  # 端口写错的 URL 不让去重崩掉
+        port = None
+    scheme = parsed.scheme.lower()
+    if port and not (scheme == "https" and port == 443) and not (scheme == "http" and port == 80):
+        host = f"{host}:{port}"
+    if not host:  # 非标准 URL（如相对路径）退回原 netloc 小写
+        host = parsed.netloc.lower()
+    return urlunparse((scheme, host, path, "", urlencode(query), ""))
 
 
 @dataclass
@@ -51,7 +85,9 @@ class LearningItem:
     def published_dt(self) -> datetime | None:
         if not self.published_at:
             return None
-        text = self.published_at.replace("Z", "+00:00")
+        text = self.published_at.strip()
+        if text.endswith(("Z", "z")):
+            text = text[:-1] + "+00:00"
         try:
             dt = datetime.fromisoformat(text)
         except ValueError:

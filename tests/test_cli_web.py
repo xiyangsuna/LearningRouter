@@ -15,10 +15,15 @@ from learn_signal_hub.web.server import create_server
 def test_cli_collect_list_search_brief_export(capsys=None):
     with tempfile.TemporaryDirectory() as tmp:
         db = str(Path(tmp) / "test.db")
-        assert cli_main(["--db", db, "collect", "--sample"]) == 0
+        # 收藏文件指向临时目录，避免测试污染真实 data/favorites.json
+        cfg = Path(tmp) / "config.json"
+        cfg.write_text(json.dumps({"database": db, "sources": {"favorites": {
+            "file": str(Path(tmp) / "favorites.json")}}}), encoding="utf-8")
+        cfg = str(cfg)
+        assert cli_main(["--config", cfg, "--db", db, "collect", "--sample"]) == 0
         assert cli_main(["--db", db, "list", "--limit", "3"]) == 0
         assert cli_main(["--db", db, "search", "Agent"]) == 0
-        assert cli_main(["--db", db, "add", "https://example.com/new",
+        assert cli_main(["--config", cfg, "--db", db, "add", "https://example.com/new",
                          "--title", "新收藏", "--tags", "AI,Python"]) == 0
         brief = Path(tmp) / "brief.md"
         assert cli_main(["--db", db, "brief", "--output", str(brief)]) == 0

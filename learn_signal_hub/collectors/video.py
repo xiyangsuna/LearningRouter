@@ -12,10 +12,10 @@ import json
 import os
 import re
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
-from ..models import LearningItem
+from ..http_client import fetch_bytes
+from ..models import LearningItem, safe_float
 from .rss_aggregator import tag_item
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,7 +63,7 @@ def parse_bilibili_search(data: dict) -> list[LearningItem]:
             source="bilibili", source_type="video",
             summary=_strip_html(video.get("description", ""))[:400],
             author=video.get("author", ""), tags=["Video"],
-            heat=float(video.get("play") or 0),
+            heat=safe_float(video.get("play")),
             extra={"bvid": bvid, "platform": "bilibili",
                    "duration": video.get("duration", "")})
         items.append(tag_item(item))
@@ -74,21 +74,20 @@ def fetch_youtube(query: str, max_results: int = 10, timeout: int = 15) -> list[
     key = os.environ.get("YOUTUBE_API_KEY", "")
     if not key:
         raise RuntimeError("未设置 YOUTUBE_API_KEY 环境变量")
+    max_results = max(1, min(50, int(max_results)))
     q = urllib.parse.urlencode({"part": "snippet", "type": "video", "q": query,
                                 "maxResults": max_results, "key": key})
-    req = urllib.request.Request(
-        f"https://www.googleapis.com/youtube/v3/search?{q}", headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_youtube_search(json.loads(resp.read().decode("utf-8")))
+    body = fetch_bytes(f"https://www.googleapis.com/youtube/v3/search?{q}",
+                       timeout=timeout, headers={"User-Agent": UA})
+    return parse_youtube_search(json.loads(body.decode("utf-8")))
 
 
 def fetch_bilibili(query: str, timeout: int = 15) -> list[LearningItem]:
     q = urllib.parse.urlencode({"keyword": query})
-    req = urllib.request.Request(
-        f"https://api.bilibili.com/x/web-interface/search/all/v2?{q}",
-        headers={"User-Agent": UA, "Referer": "https://www.bilibili.com/"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_bilibili_search(json.loads(resp.read().decode("utf-8")))
+    body = fetch_bytes(f"https://api.bilibili.com/x/web-interface/search/all/v2?{q}",
+                       timeout=timeout,
+                       headers={"User-Agent": UA, "Referer": "https://www.bilibili.com/"})
+    return parse_bilibili_search(json.loads(body.decode("utf-8")))
 
 
 def summarize_subtitle_text(text: str, max_points: int = 5) -> dict:

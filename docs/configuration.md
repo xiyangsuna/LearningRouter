@@ -8,7 +8,7 @@
 "interests": {"AI": 1.0, "Agent": 1.0, "RAG": 0.9, "Python": 0.8}
 ```
 
-标签名与打标体系一致：AI、Agent、RAG、Python、Frontend、Backend、Video、Paper、Project、Data、DevOps、Security、Mobile、Math、English、Career、Course、Discussion。权重 0–1，越高排序越靠前；删掉某个标签即不再偏好它。收藏/反馈推导的个人化权重会在此基础上叠加。
+标签名与打标体系一致：AI、Agent、RAG、Python、Frontend、Backend、Video、Paper、Project、Data、DevOps、Security、Mobile、Math、English、Career、Course、Discussion。权重 0–1，越高排序越靠前；interests 写了就整体替换默认偏好，删掉某个标签即不再偏好它。收藏/反馈推导的个人化权重会在此基础上叠加。
 
 ## sources（信息源）
 

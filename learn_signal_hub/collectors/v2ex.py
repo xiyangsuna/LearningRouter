@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..models import LearningItem
+from ..http_client import fetch_bytes
+from ..models import LearningItem, safe_float
 from .rss_aggregator import tag_item
 
 API = "https://www.v2ex.com/api/topics/hot.json"
@@ -27,16 +27,15 @@ def parse_v2ex_topics(data: list) -> list[LearningItem]:
             source="v2ex", source_type="discussion",
             summary=(topic.get("content") or "")[:400],
             author=member.get("username", "") if isinstance(member, dict) else "",
-            published_at=published, heat=float(topic.get("replies") or 0),
+            published_at=published, heat=safe_float(topic.get("replies")),
             extra={"node": node.get("title", "") if isinstance(node, dict) else ""})
         items.append(tag_item(item))
     return [i for i in items if i.title]
 
 
 def fetch_v2ex(timeout: int = 15) -> list[LearningItem]:
-    req = urllib.request.Request(API, headers={"User-Agent": "LearningRouter/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_v2ex_topics(json.loads(resp.read().decode("utf-8")))
+    body = fetch_bytes(API, timeout=timeout, headers={"User-Agent": "LearningRouter/1.0"})
+    return parse_v2ex_topics(json.loads(body.decode("utf-8")))
 
 
 def sample_items() -> list[LearningItem]:

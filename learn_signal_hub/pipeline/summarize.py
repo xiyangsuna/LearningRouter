@@ -10,9 +10,10 @@ from __future__ import annotations
 import json
 import os
 import re
-import urllib.request
+from urllib.parse import urlparse
 
-from ..models import LearningItem
+from ..http_client import fetch_bytes
+from ..models import LearningItem, safe_float
 
 DIFFICULTY_HINTS = {
     "入门": ["入门", "beginner", "getting started", "教程", "tutorial", "基础"],
@@ -50,7 +51,7 @@ def rule_summary(item: LearningItem) -> dict:
     prereqs = [PREREQUISITES[t] for t in item.tags if t in PREREQUISITES]
     return {"one_liner": one_liner, "key_points": points[:3],
             "why": f"来自 {item.source}，标签 {'、'.join(item.tags) or '未分类'}，"
-                   f"热度 {item.heat:g}，适合加入今日学习清单。",
+                   f"热度 {safe_float(item.heat):g}，适合加入今日学习清单。",
             "prerequisites": prereqs or ["无特殊前置"],
             "difficulty": classify_difficulty(item), "engine": "rule"}
 
@@ -60,8 +61,38 @@ def _llm_config() -> tuple[str, str, str] | None:
     if not key:
         return None
     base = os.environ.get("LEARNING_ROUTER_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    # 密钥走 Authorization 头：非本机地址必须 https，避免明文泄露
+    parsed = urlparse(base)
+    if parsed.scheme != "https" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+        raise ValueError("LEARNING_ROUTER_LLM_BASE_URL 非本机地址必须使用 https")
     model = os.environ.get("LEARNING_ROUTER_LLM_MODEL", "gpt-4o-mini")
     return key, base, model
+
+
+def _validate_llm_summary(parsed) -> dict:
+    """校验并规范化 LLM 返回；字段缺失/类型不对就抛错，由调用方降级规则版。
+
+    否则 key_points 是字符串时简报会把每个字符 join 出来，缺字段会 KeyError。
+    """
+    if not isinstance(parsed, dict):
+        raise ValueError("LLM 摘要不是 JSON 对象")
+    def _str_list(value) -> list[str]:
+        if isinstance(value, str):
+            return [value] if value.strip() else []
+        if isinstance(value, list):
+            return [str(v) for v in value if str(v).strip()]
+        return []
+    one_liner = str(parsed.get("one_liner") or "").strip()
+    key_points = _str_list(parsed.get("key_points"))[:3]
+    if not one_liner or not key_points:
+        raise ValueError("LLM 摘要缺少 one_liner/key_points")
+    difficulty = str(parsed.get("difficulty") or "进阶")
+    if difficulty not in ("入门", "进阶", "高级"):
+        difficulty = "进阶"
+    return {"one_liner": one_liner, "key_points": key_points,
+            "why": str(parsed.get("why") or ""),
+            "prerequisites": _str_list(parsed.get("prerequisites")) or ["无特殊前置"],
+            "difficulty": difficulty}
 
 
 def llm_summary(item: LearningItem, timeout: int = 30) -> dict:
@@ -74,21 +105,24 @@ def llm_summary(item: LearningItem, timeout: int = 30) -> dict:
               f"\n标题：{item.title}\n来源：{item.source}\n摘要：{item.summary}\n标签：{item.tags}")
     body = json.dumps({"model": model, "temperature": 0.3,
                        "messages": [{"role": "user", "content": prompt}]}).encode("utf-8")
-    req = urllib.request.Request(f"{base}/chat/completions", data=body, headers={
+    raw = fetch_bytes(f"{base}/chat/completions", data=body, timeout=timeout, headers={
         "Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    data = json.loads(raw.decode("utf-8"))
     content = data["choices"][0]["message"]["content"]
-    parsed = json.loads(re.search(r"\{.*\}", content, re.S).group(0))
+    match = re.search(r"\{.*\}", content, re.S)
+    if not match:
+        raise ValueError("LLM 返回中没有 JSON")
+    parsed = _validate_llm_summary(json.loads(match.group(0)))
     parsed["engine"] = f"llm:{model}"
     return parsed
 
 
 def summarize_item(item: LearningItem, use_llm: bool = True) -> dict:
     """有 LLM key 时用 LLM，任何失败自动降级到规则版。"""
-    if use_llm and _llm_config():
+    if use_llm:
         try:
-            return llm_summary(item)
+            if _llm_config():
+                return llm_summary(item)
         except Exception:
-            pass
+            pass  # 配置错误/网络/返回格式不对，全部降级规则版
     return rule_summary(item)

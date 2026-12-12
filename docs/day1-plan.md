@@ -35,10 +35,10 @@
 
 - 采集器：GitHub、RSS、arXiv、Hacker News、V2EX、Reddit、Bilibili/YouTube 元数据、个人收藏（add/list/import）
 - SQLite 持久化：条目、收藏、已读、笔记、喜欢/不喜欢反馈，入库去重，搜索/标签过滤
-- 聚合处理：摘要提炼（规则版 + 可选 LLM 环境变量配置）、17 类标签 + 难度分级、个人化评分
+- 聚合处理：摘要提炼（规则版 + 可选 LLM 环境变量配置）、18 类标签 + 难度分级、个人化评分
 - 学习转化：学习卡片、练习题、小项目想法、学习路径
 - 平台入口：统一 CLI（collect/brief/add/import/list/search/path/export/serve）、标准库 Web 服务 + JSON API + 仪表盘页面
 - 配置：config.example.json（信息源开关/参数、兴趣权重）
-- 测试：27 个测试覆盖采集/存储/流水线/CLI/Web，离线可跑
+- 测试：现 46 个测试覆盖采集/存储/流水线/CLI/Web/公网站点/安全健壮性，离线可跑
 
 后续方向（可选）：真实信息源长期调优、LLM 摘要效果、向量检索去重/推荐、部署与定时采集。

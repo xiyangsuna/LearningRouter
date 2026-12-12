@@ -14,13 +14,15 @@ https://ssz0231.github.io/LearningRouter/
 """
 from __future__ import annotations
 
+import copy
 import json
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .collectors import collect_all
-from .models import LearningItem
+from .collectors.rss_aggregator import dedup_items
+from .models import LearningItem, is_safe_http_url
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
 from .pipeline.scoring import rank_items
@@ -35,8 +37,16 @@ PRIVATE_SOURCES = {"favorites"}
 
 
 def public_items(items: list[LearningItem]) -> list[LearningItem]:
-    """过滤掉私人条目（个人收藏），其余公开聚合条目保留。"""
-    return [i for i in items if i.source not in PRIVATE_SOURCES]
+    """过滤掉私人条目（个人收藏）；不安全链接（javascript: 等）清空后再上公网。"""
+    out = []
+    for item in items:
+        if item.source in PRIVATE_SOURCES:
+            continue
+        if not is_safe_http_url(item.url):
+            item = copy.copy(item)
+            item.url = ""
+        out.append(item)
+    return out
 
 
 def item_to_public(item: LearningItem, score: float) -> dict:
@@ -68,7 +78,8 @@ def build_site_data(items: list[LearningItem],
                     generated_at: str | None = None,
                     top_n: int = 10) -> dict:
     """把条目组装成公网站点数据（条目、简报、路径、统计）。"""
-    items = public_items(items)
+    items = dedup_items(public_items(items))
+    top_n = max(0, int(top_n))
     ranked = rank_items(items, interests)
     cards = [item_to_public(item, score) for item, score in ranked]
     return {
@@ -88,16 +99,27 @@ def build_site_data(items: list[LearningItem],
     }
 
 
+def _atomic_write(path: Path, text: str) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
 def write_site(data: dict, out_dir: Path | str = DEFAULT_OUT) -> dict:
-    """写 docs/data.json + docs/index.html + docs/.nojekyll，返回文件路径。"""
+    """写 docs/data.json + docs/index.html + docs/.nojekyll，返回文件路径。
+
+    先读模板再写文件、每个文件原子替换，避免中途失败留下半截 data.json
+    被 Actions 提交到公网。
+    """
+    template = TEMPLATE.read_text(encoding="utf-8")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     data_path = out / "data.json"
-    data_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write(data_path, json.dumps(data, ensure_ascii=False, indent=2))
     index_path = out / "index.html"
-    index_path.write_text(TEMPLATE.read_text(encoding="utf-8"), encoding="utf-8")
+    _atomic_write(index_path, template)
     nojekyll = out / ".nojekyll"
-    nojekyll.write_text("", encoding="utf-8")
+    _atomic_write(nojekyll, "")
     return {"data": str(data_path), "index": str(index_path), "nojekyll": str(nojekyll)}
 
 
