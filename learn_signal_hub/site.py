@@ -2,7 +2,7 @@
 
 把聚合条目生成 docs/data.json，并把公开版页面模板复制为 docs/index.html，
 GitHub Pages 从 main 分支 /docs 目录发布后即可公网打开：
-https://ssz0231.github.io/LearningRouter/
+https://xiyangsuna.github.io/LearningRouter/
 
 公网数据只放公开聚合条目和简报：个人收藏来源、笔记、反馈等私人数据
 一律不进入 data.json（收藏/已读状态由访客浏览器 localStorage 保存）。

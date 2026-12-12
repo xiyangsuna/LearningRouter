@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {result['files']['index']}")
             print(f"  {result['files']['data']}")
             print("推送到 GitHub 后，GitHub Pages（main 分支 /docs）即可公网打开："
-                  "https://ssz0231.github.io/LearningRouter/")
+                  "https://xiyangsuna.github.io/LearningRouter/")
             return 0
     finally:
         store.close()

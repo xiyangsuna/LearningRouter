@@ -84,9 +84,9 @@ code{background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-size:1
 <footer><div class="wrap">
 <p>这是 LearningRouter 的公开静态页面，只展示公开聚合条目和简报。你的收藏 / 已读状态保存在你自己浏览器的 localStorage 里，不会上传。</p>
 <p>完整版（采集、SQLite、个人化排序、笔记与反馈）在本地运行：
-<code>git clone https://github.com/ssz0231/LearningRouter.git</code> 后
+<code>git clone https://github.com/xiyangsuna/LearningRouter.git</code> 后
 <code>python3 -m learn_signal_hub.cli serve --port 8000</code>，打开 http://127.0.0.1:8000/</p>
-<p><a href="https://github.com/ssz0231/LearningRouter">GitHub 仓库 ssz0231/LearningRouter</a> · 数据由 <code>python3 -m learn_signal_hub.cli build-site</code> 生成，每小时自动刷新。</p>
+<p><a href="https://github.com/xiyangsuna/LearningRouter">GitHub 仓库 xiyangsuna/LearningRouter</a> · 数据由 <code>python3 -m learn_signal_hub.cli build-site</code> 生成，每小时自动刷新。</p>
 </div></footer>
 
 <script>
@@ -106,7 +106,7 @@ function fmtTime(iso){if(!iso)return"";const d=new Date(iso);return isNaN(d)?iso
 
 function renderMeta(){
   $("meta").innerHTML="数据更新时间："+esc(fmtTime(DATA.generated_at))+" · 数据来源："+esc(DATA.data_source||"")+
-    ' · <a href="https://github.com/ssz0231/LearningRouter">GitHub 仓库</a>';
+    ' · <a href="https://github.com/xiyangsuna/LearningRouter">GitHub 仓库</a>';
   const s=DATA.stats||{};
   const parts=[["条目",s.total??DATA.items.length],["来源",Object.keys(s.sources||{}).length],
                ["标签",Object.keys(s.tags||{}).length],["收藏",favs.size],["已读",reads.size]];

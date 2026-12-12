@@ -5,7 +5,7 @@
 无需安装，Python 3.10+ 即可：
 
 ```bash
-git clone https://github.com/ssz0231/LearningRouter.git
+git clone https://github.com/xiyangsuna/LearningRouter.git
 cd LearningRouter
 python3 -m learn_signal_hub.cli collect --sample   # 离线样例采集入库
 python3 -m learn_signal_hub.cli serve --port 8000  # 打开 http://127.0.0.1:8000/
@@ -57,7 +57,7 @@ python3 -m learn_signal_hub.collectors.favorites list
 
 ## 公网页面（GitHub Pages）
 
-公网地址：https://ssz0231.github.io/LearningRouter/ ，纯静态公开版，搜索、标签/来源过滤、排序、每日简报、学习路径都能用，收藏/已读存在访客浏览器 localStorage。
+公网地址：https://xiyangsuna.github.io/LearningRouter/ ，纯静态公开版，搜索、标签/来源过滤、排序、每日简报、学习路径都能用，收藏/已读存在访客浏览器 localStorage。
 
 - **自动更新**：GitHub Actions 工作流 `.github/workflows/update-site.yml` 每小时自动采集、刷新 `docs/data.json` 并提交回 GitHub，Pages 自动重新发布。
 - **手动触发**：仓库 Actions 页 →「更新公网学习聚合页面」→ Run workflow。

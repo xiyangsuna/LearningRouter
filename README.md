@@ -2,9 +2,9 @@
 
 > **一句话简介**：个人学习聚合平台：聚合 GitHub / RSS / arXiv 等各处学习信息，去重、打标、评分，生成每日简报、学习卡片与学习路径。
 >
-> 🌐 **公网页面**：https://ssz0231.github.io/LearningRouter/ （GitHub Pages，每小时自动更新，直接打开就能看）
+> 🌐 **公网页面**：https://xiyangsuna.github.io/LearningRouter/ （GitHub Pages，每小时自动更新，直接打开就能看）
 >
-> 📦 **仓库**：https://github.com/ssz0231/LearningRouter
+> 📦 **仓库**：https://github.com/xiyangsuna/LearningRouter
 
 把各个地方的学习信息聚合进来，处理成你能真正学的东西：学习卡片、每日简报、练习题、小项目想法和学习路径。
 
@@ -39,7 +39,7 @@ LearningRouter 把这些来源统一采集进来，经过**清洗去重 → 分�
 ## 快速开始
 
 ```bash
-git clone https://github.com/ssz0231/LearningRouter.git
+git clone https://github.com/xiyangsuna/LearningRouter.git
 cd LearningRouter
 
 # 1. 采集离线样例并入库（全部 8 个信息源）
@@ -125,7 +125,7 @@ POST /api/collect  /api/add
 
 ## 公网页面（GitHub Pages）
 
-公网直接打开：**https://ssz0231.github.io/LearningRouter/**
+公网直接打开：**https://xiyangsuna.github.io/LearningRouter/**
 
 这是纯静态公开版（`docs/index.html` + `docs/data.json`，GitHub Pages 从 main 分支 `/docs` 目录发布）：学习条目卡片、搜索、标签/来源过滤、评分/时间排序、每日简报、学习路径，手机也能看。收藏/已读状态保存在访客自己浏览器的 localStorage，不上传；公网数据只含公开聚合条目和简报，不含个人收藏、笔记等私人数据。
 
