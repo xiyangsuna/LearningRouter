@@ -1,0 +1,69 @@
+name: 更新公网学习聚合页面
+
+# 每小时自动采集各信息源、刷新 docs/data.json 并提交回 GitHub，
+# GitHub Pages（main 分支 /docs）随之自动重新发布：
+# https://ssz0231.github.io/LearningRouter/
+#
+# 说明：
+# - cron 使用 UTC 时间；"0 * * * *" 表示每小时整点运行（北京时间每小时整点同样触发，
+#   只是分钟对齐，时区不影响"每小时一次"）。
+# - 防循环：push 触发排除了 docs/data.json 等生成文件，且自动提交信息带 [skip ci]，
+#   工作流自己提交数据不会再次触发自己。
+# - 密钥只引用 secrets（可选）：未配置时自动降级为规则摘要 / 样例，不会失败。
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/data.json"
+      - "docs/index.html"
+      - "docs/.nojekyll"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-site
+  cancel-in-progress: false
+
+jobs:
+  update-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 采集并生成公网站点数据
+        env:
+          # 可选密钥：仓库 Settings → Secrets 中配置后生效；缺失时自动降级
+          LEARNING_ROUTER_LLM_API_KEY: ${{ secrets.LEARNING_ROUTER_LLM_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          python3 -m learn_signal_hub.cli build-site
+          python3 - <<'PY'
+          import json
+          data = json.load(open("docs/data.json", encoding="utf-8"))
+          print(f"条目 {data['stats']['total']}，来源：{data['data_source']}")
+          assert data["stats"]["total"] > 0, "生成数据为空"
+          PY
+
+      - name: 有变化时提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json docs/index.html docs/.nojekyll
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交。"
+            exit 0
+          fi
+          git commit -m "chore: 自动更新学习聚合数据 [skip ci]"
+          git push
