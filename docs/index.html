@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearningRouter · 个人学习聚合平台（公开版）</title>
+<meta name="description" content="把各个地方的学习信息聚合进来，处理成学习卡片、每日简报和学习路径。">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1c2430;--muted:#667085;--line:#e3e7ee;--accent:#2563eb;--accent-soft:#e8effd;--good:#12805c}
+@media (prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1a2029;--text:#e8edf5;--muted:#9aa7ba;--line:#2a3342;--accent:#6ea8fe;--accent-soft:#22334f;--good:#4cc38a}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:28px 16px 20px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+h1{margin:0 0 6px;font-size:28px}h1 .tag{font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:8px}
+.sub{color:var(--muted);margin:0 0 12px}.meta{color:var(--muted);font-size:13px}
+.meta a,footer a{color:var(--accent);text-decoration:none}.meta a:hover,footer a:hover{text-decoration:underline}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stat{background:var(--accent-soft);border-radius:10px;padding:6px 12px;font-size:13px}
+.controls{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls input[type=search]{flex:1 1 200px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:15px}
+.controls select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.controls label{font-size:14px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.read{opacity:.62}.card h3{margin:0;font-size:16px;line-height:1.4}
+.card h3 a{color:var(--text);text-decoration:none}.card h3 a:hover{color:var(--accent)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.badge{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px;cursor:pointer;border:0}
+.badge.src{background:transparent;border:1px solid var(--line);color:var(--muted);cursor:default}
+.badge.score{color:var(--good);background:transparent;border:1px solid var(--line);cursor:default}
+.card p{margin:0;font-size:14px}.why{color:var(--muted);font-size:13px}
+.card .actions{margin-top:auto;display:flex;gap:8px}
+.card .actions button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px}
+.card .actions button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+section.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+section.block h2{margin:0 0 10px;font-size:20px}
+ol.brief,ol.path{margin:0;padding-left:22px}ol.brief li,ol.path li{margin:8px 0}
+ol.brief a,ol.path a{color:var(--accent);text-decoration:none}ol.brief a:hover,ol.path a:hover{text-decoration:underline}
+.small{color:var(--muted);font-size:13px}
+details pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;overflow:auto}
+footer{color:var(--muted);font-size:13px;padding:24px 16px 40px}
+.empty{color:var(--muted);padding:32px 0;text-align:center}
+code{background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🧭 LearningRouter<span class="tag">公开版</span></h1>
+<p class="sub">个人学习聚合平台：把各个地方的学习信息聚合进来，处理成学习卡片、每日简报和学习路径。不是新闻聚合，是学习信号聚合。</p>
+<p class="meta" id="meta">正在加载数据…</p>
+<div class="stats" id="stats"></div>
+</div></header>
+
+<main class="wrap">
+<div class="controls">
+<input type="search" id="q" placeholder="搜索标题、摘要、标签…" aria-label="搜索">
+<select id="tagSel" aria-label="按标签过滤"><option value="">全部标签</option></select>
+<select id="srcSel" aria-label="按来源过滤"><option value="">全部来源</option></select>
+<select id="sortSel" aria-label="排序">
+<option value="score">按评分</option><option value="time">按时间</option><option value="heat">按热度</option>
+</select>
+<label><input type="checkbox" id="favOnly"> 只看收藏</label>
+<label><input type="checkbox" id="hideRead"> 隐藏已读</label>
+</div>
+<p class="small" id="count"></p>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty" hidden>没有符合条件的条目，换个关键词或清掉过滤试试。</p>
+
+<section class="block" id="briefBlock">
+<h2>📰 每日简报</h2>
+<ol class="brief" id="briefList"></ol>
+<h3>今日小项目建议</h3>
+<ul id="ideas"></ul>
+<details><summary>简报全文（Markdown）</summary><pre id="briefMd"></pre></details>
+</section>
+
+<section class="block" id="pathBlock">
+<h2>🗺️ 学习路径</h2>
+<p class="small">按难度从入门到高级排序，照着一步步学。</p>
+<ol class="path" id="pathList"></ol>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p>这是 LearningRouter 的公开静态页面，只展示公开聚合条目和简报。你的收藏 / 已读状态保存在你自己浏览器的 localStorage 里，不会上传。</p>
+<p>完整版（采集、SQLite、个人化排序、笔记与反馈）在本地运行：
+<code>git clone https://github.com/ssz0231/LearningRouter.git</code> 后
+<code>python3 -m learn_signal_hub.cli serve --port 8000</code>，打开 http://127.0.0.1:8000/</p>
+<p><a href="https://github.com/ssz0231/LearningRouter">GitHub 仓库 ssz0231/LearningRouter</a> · 数据由 <code>python3 -m learn_signal_hub.cli build-site</code> 生成，每天刷新。</p>
+</div></footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={
+  get(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify([...v]))}catch(e){}}
+};
+let favs=store.get("lr_favorites"), reads=store.get("lr_read");
+let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{}};
+
+function fmtTime(iso){if(!iso)return"";const d=new Date(iso);return isNaN(d)?iso:d.toLocaleString("zh-CN",{hour12:false})}
+
+function renderMeta(){
+  $("meta").innerHTML="数据更新时间："+esc(fmtTime(DATA.generated_at))+" · 数据来源："+esc(DATA.data_source||"")+
+    ' · <a href="https://github.com/ssz0231/LearningRouter">GitHub 仓库</a>';
+  const s=DATA.stats||{};
+  const parts=[["条目",s.total??DATA.items.length],["来源",Object.keys(s.sources||{}).length],
+               ["标签",Object.keys(s.tags||{}).length],["收藏",favs.size],["已读",reads.size]];
+  $("stats").innerHTML=parts.map(p=>'<span class="stat">'+esc(p[0])+" <b>"+esc(p[1])+"</b></span>").join("");
+}
+
+function fillFilters(){
+  const tags={},srcs={};
+  DATA.items.forEach(i=>{(i.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1);srcs[i.source]=(srcs[i.source]||0)+1});
+  const fill=(sel,obj)=>{Object.keys(obj).sort((a,b)=>obj[b]-obj[a]).forEach(k=>{
+    const o=document.createElement("option");o.value=k;o.textContent=k+" ("+obj[k]+")";sel.appendChild(o)})};
+  fill($("tagSel"),tags);fill($("srcSel"),srcs);
+}
+
+function visibleItems(){
+  const q=$("q").value.trim().toLowerCase(),tag=$("tagSel").value,src=$("srcSel").value,sort=$("sortSel").value;
+  let items=DATA.items.filter(i=>{
+    if(tag&&!(i.tags||[]).includes(tag))return false;
+    if(src&&i.source!==src)return false;
+    if($("favOnly").checked&&!favs.has(i.id))return false;
+    if($("hideRead").checked&&reads.has(i.id))return false;
+    if(q){const hay=(i.title+" "+(i.summary||"")+" "+(i.one_liner||"")+" "+(i.tags||[]).join(" ")+" "+i.source).toLowerCase();
+      if(!hay.includes(q))return false}
+    return true});
+  if(sort==="time")items.sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")));
+  else if(sort==="heat")items.sort((a,b)=>(b.heat||0)-(a.heat||0));
+  else items.sort((a,b)=>(b.score||0)-(a.score||0));
+  return items;
+}
+
+function renderCards(){
+  const items=visibleItems();
+  $("count").textContent="共 "+items.length+" 条";
+  $("empty").hidden=items.length>0;
+  $("grid").innerHTML=items.map(i=>{
+    const fav=favs.has(i.id),read=reads.has(i.id);
+    const badges=['<span class="badge src">'+esc(i.source)+"</span>",
+      '<span class="badge src">'+esc(i.difficulty||"")+"</span>",
+      '<span class="badge score">评分 '+esc(i.score)+"</span>"]
+      .concat((i.tags||[]).map(t=>'<button class="badge" data-tag="'+esc(t)+'">'+esc(t)+"</button>")).join("");
+    return '<article class="card'+(read?" read":"")+'"><div class="badges">'+badges+"</div>"+
+      '<h3><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a></h3>"+
+      "<p>"+esc(i.one_liner||i.summary||"")+"</p>"+
+      (i.why?'<p class="why">为什么值得学：'+esc(i.why)+"</p>":"")+
+      (i.published_at?'<p class="small">'+esc(fmtTime(i.published_at))+"</p>":"")+
+      '<div class="actions"><button data-act="fav" data-id="'+esc(i.id)+'" class="'+(fav?"on":"")+'">'+(fav?"⭐ 已收藏":"☆ 收藏")+"</button>"+
+      '<button data-act="read" data-id="'+esc(i.id)+'" class="'+(read?"on":"")+'">'+(read?"✓ 已读":"标记已读")+"</button></div></article>";
+  }).join("");
+}
+
+function renderBrief(){
+  $("briefList").innerHTML=(DATA.brief_top||[]).map(i=>
+    '<li><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a>"+
+    ' <span class="small">('+esc(i.source)+" · "+esc((i.tags||[]).join("、"))+" · 评分 "+esc(i.score)+")</span>"+
+    (i.one_liner?'<div class="small">'+esc(i.one_liner)+"</div>":"")+"</li>").join("");
+  $("ideas").innerHTML=(DATA.project_ideas||[]).map(p=>"<li>"+esc(p.kind)+"："+esc(p.idea)+"</li>").join("");
+  $("briefMd").textContent=DATA.brief_markdown||"";
+  $("pathList").innerHTML=(DATA.path||[]).map(s=>
+    '<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+"</a>"+
+    ' <span class="small">('+esc(s.difficulty)+" · "+esc(s.source)+" · "+esc((s.tags||[]).join("、"))+")</span>"+
+    '<div class="small">'+esc(s.goal||"")+"</div></li>").join("");
+}
+
+document.addEventListener("click",e=>{
+  const tagBtn=e.target.closest("[data-tag]");
+  if(tagBtn){$("tagSel").value=tagBtn.dataset.tag;renderCards();window.scrollTo({top:0,behavior:"smooth"});return}
+  const btn=e.target.closest("[data-act]");if(!btn)return;
+  const id=btn.dataset.id;
+  if(btn.dataset.act==="fav"){favs.has(id)?favs.delete(id):favs.add(id);store.set("lr_favorites",favs)}
+  else{reads.has(id)?reads.delete(id):reads.add(id);store.set("lr_read",reads)}
+  renderMeta();renderCards();
+});
+["q","tagSel","srcSel","sortSel","favOnly","hideRead"].forEach(id=>{
+  $(id).addEventListener("input",renderCards);$(id).addEventListener("change",renderCards)});
+
+fetch("data.json").then(r=>{if(!r.ok)throw new Error("data.json "+r.status);return r.json()})
+  .then(d=>{DATA=d;renderMeta();fillFilters();renderCards();renderBrief()})
+  .catch(err=>{$("meta").textContent="数据加载失败："+err.message+"。请确认 data.json 与本页面在同一目录。"});
+</script>
+</body>
+</html>

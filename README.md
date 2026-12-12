@@ -64,6 +64,7 @@ python3 -m learn_signal_hub.cli search Agent              # 搜索
 python3 -m learn_signal_hub.cli path --topic AI           # 学习路径
 python3 -m learn_signal_hub.cli export --format md --output output/export.md
 python3 -m learn_signal_hub.cli serve --port 8000         # Web 仪表盘 + API
+python3 -m learn_signal_hub.cli build-site                # 生成公网静态站点（docs/）
 ```
 
 全局参数：`--config config.json` 指定配置，`--db data/learning_router.db` 指定数据库。
@@ -91,6 +92,19 @@ POST /api/collect  /api/add
 ```
 
 这是本地开发服务器，只绑本机使用，不要直接暴露到公网。想要 FastAPI 版本可 `pip install -e ".[web]"` 后自行封装同一套 `storage`/`pipeline` 接口。
+
+## 公网页面（GitHub Pages）
+
+公网直接打开：**https://ssz0231.github.io/LearningRouter/**
+
+这是纯静态公开版（`docs/index.html` + `docs/data.json`，GitHub Pages 从 main 分支 `/docs` 目录发布）：学习条目卡片、搜索、标签/来源过滤、评分/时间排序、每日简报、学习路径，手机也能看。收藏/已读状态保存在访客自己浏览器的 localStorage，不上传；公网数据只含公开聚合条目和简报，不含个人收藏、笔记等私人数据。
+
+**自动更新**：GitHub Actions 工作流 [`.github/workflows/update-site.yml`](.github/workflows/update-site.yml) **每小时**自动采集各信息源、刷新 `docs/data.json` 并提交回 GitHub，GitHub Pages 随之自动重新发布，公网页面就是最新的。单源采集失败会自动降级，不会让整个更新失败；自动提交带 `[skip ci]` 且 push 触发排除了生成文件，不会无限循环。
+
+- 手动立即更新：GitHub 仓库 → Actions → 「更新公网学习聚合页面」→ Run workflow。
+- 本地立即刷新：`python3 -m learn_signal_hub.cli build-site`（联网采集；`--sample` 离线样例，`--from-db` 用本地数据库公开条目），然后把 `docs/` 的变化提交推送，Pages 会自动重新发布。
+
+公网版与本地版区别：公网版是只读展示 + 浏览器本地收藏/已读；完整版（采集入库、SQLite、个人化排序、笔记/反馈、API）在本地运行，见上方快速开始。
 
 ## 配置
 
@@ -127,12 +141,15 @@ learn_signal_hub/
     summarize.py          # 摘要提炼（规则版 + 可选 LLM）
     learning.py           # 学习卡片/练习题/项目想法/学习路径
     daily_brief.py        # 每日简报生成
+  site.py                 # 公网静态站点生成器（docs/data.json + index.html）
   web/
     server.py             # 标准库 Web 服务 + JSON API
-    static/index.html     # 仪表盘页面
+    static/index.html     # 本地仪表盘页面
+    public.html           # 公网公开版页面模板
 sample_data/              # 每个信息源的离线样例
-tests/                    # 27 个测试（采集/存储/流水线/CLI/Web）
-docs/                     # 架构、使用、配置、API 文档
+tests/                    # 32 个测试（采集/存储/流水线/CLI/Web/公网站点）
+docs/                     # 公网站点（index.html/data.json）+ 架构、使用、配置、API 文档
+.github/workflows/        # 每小时自动采集更新公网页面
 config.example.json       # 配置示例
 ```
 

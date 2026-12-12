@@ -101,6 +101,12 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--host", default="127.0.0.1"); sv.add_argument("--port", type=int, default=8000)
     sv.add_argument("--no-seed", action="store_true", help="数据库为空时不灌入样例")
 
+    bs = sub.add_parser("build-site", help="生成 GitHub Pages 公网静态站点（docs/）")
+    bs.add_argument("--sample", action="store_true", help="离线样例，不联网")
+    bs.add_argument("--from-db", action="store_true",
+                    help="用本地数据库的公开条目生成（排除个人收藏）")
+    bs.add_argument("--out", help="输出目录（默认 docs/）")
+
     args = parser.parse_args(argv)
     config = load_config(args.config)
     weights = interest_weights(config)
@@ -190,6 +196,18 @@ def main(argv: list[str] | None = None) -> int:
                 out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")
             else:
                 print(text)
+            return 0
+        if args.cmd == "build-site":
+            from .site import DEFAULT_OUT, build_site
+            result = build_site(config, sample=args.sample,
+                                store=store if args.from_db else None,
+                                interests=weights,
+                                out_dir=Path(args.out) if args.out else DEFAULT_OUT)
+            print(f"公网站点已生成：{result['total']} 条（{result['data_source']}）")
+            print(f"  {result['files']['index']}")
+            print(f"  {result['files']['data']}")
+            print("推送到 GitHub 后，GitHub Pages（main 分支 /docs）即可公网打开："
+                  "https://ssz0231.github.io/LearningRouter/")
             return 0
     finally:
         store.close()

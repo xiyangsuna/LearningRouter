@@ -54,3 +54,12 @@ python3 -m learn_signal_hub.collectors.favorites list
 - 数据库：`data/learning_router.db`（SQLite，可用 `--db` 或配置改）
 - 收藏文件：`data/favorites.json`
 - 两者都在 .gitignore 中，不会提交到 GitHub。备份就是复制这两个文件。
+
+## 公网页面（GitHub Pages）
+
+公网地址：https://ssz0231.github.io/LearningRouter/ ，纯静态公开版，搜索、标签/来源过滤、排序、每日简报、学习路径都能用，收藏/已读存在访客浏览器 localStorage。
+
+- **自动更新**：GitHub Actions 工作流 `.github/workflows/update-site.yml` 每小时自动采集、刷新 `docs/data.json` 并提交回 GitHub，Pages 自动重新发布。
+- **手动触发**：仓库 Actions 页 →「更新公网学习聚合页面」→ Run workflow。
+- **本地立即刷新**：`python3 -m learn_signal_hub.cli build-site` 后提交推送 `docs/` 变化；`--sample` 用离线样例，`--from-db` 用本地数据库公开条目（排除个人收藏）。
+- 公网数据只含公开聚合条目和简报，不含个人收藏、笔记等私人数据；完整版功能在本地 `serve` 运行。
