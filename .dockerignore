@@ -1,0 +1,9 @@
+.git
+data/
+output/
+docs/
+tests/
+__pycache__/
+*.db
+config.json
+.env

@@ -11,12 +11,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 from pathlib import Path
 
 from .collectors import SOURCE_NAMES, collect_all
 from .collectors.favorites import add_favorite, import_favorites
 from .config import interest_weights, load_config
-from .models import LearningItem
+from .models import LearningItem, normalize_url
+from .portability import parse_opml, render_bookmarks_html, render_csv, render_opml
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, render_path_markdown
 from .pipeline.scoring import rank_items
@@ -51,6 +54,57 @@ def _print_items(rows: list[dict]) -> None:
               f" · 热度 {row.get('heat', 0):g} · {row['url']}")
 
 
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"必须是大于等于 1 的整数，收到 {value}")
+    return number
+
+
+def _doctor(args, config) -> int:
+    """自检：环境/配置/数据库/样例/公网数据/可选密钥，一眼看出哪一步没就绪。"""
+    checks: list[tuple[str, bool, str]] = []
+    checks.append(("Python 版本", sys.version_info >= (3, 10),
+                   f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}（需要 >= 3.10）"))
+    feeds = ((config.get("sources") or {}).get("rss") or {}).get("feeds") or []
+    checks.append(("RSS 订阅", True,
+                   f"{len(feeds)} 个" + ("" if feeds else "（为空：collect 时 RSS 源无内容，可用 import-opml 导入订阅）")))
+    db = Path(args.db or config.get("database") or DEFAULT_DB)
+    if not db.is_absolute():
+        db = ROOT / db
+    if db.exists():
+        try:
+            store = LearningStore(db); count = store.count(); store.close()
+            checks.append(("数据库", True, f"{db}，共 {count} 条"))
+        except Exception as exc:  # 数据库损坏也要人话报告，不抛 traceback
+            checks.append(("数据库", False, f"{db} 打不开：{exc}。可先备份后删除该文件，collect 会重建"))
+    else:
+        checks.append(("数据库", True, f"{db} 尚不存在（首次 collect/demo 时自动创建）"))
+    sample_dir = ROOT / "sample_data"
+    samples = sorted(sample_dir.glob("sample_*")) if sample_dir.exists() else []
+    checks.append(("离线样例", bool(samples), f"{len(samples)} 个样例文件（demo/collect --sample 用）"))
+    data_json = ROOT / "docs" / "data.json"
+    if data_json.exists():
+        try:
+            data = json.loads(data_json.read_text(encoding="utf-8"))
+            total = (data.get("stats") or {}).get("total", len(data.get("items") or []))
+            checks.append(("公网数据 docs/data.json", total > 0,
+                           f"{total} 条，生成于 {data.get('generated_at', '未知')}"))
+        except (OSError, ValueError) as exc:
+            checks.append(("公网数据 docs/data.json", False, f"解析失败：{exc}，可运行 build-site 重新生成"))
+    for name in ("LEARNING_ROUTER_LLM_API_KEY", "YOUTUBE_API_KEY"):
+        checks.append((f"可选密钥 {name}", True,
+                       "已设置" if os.environ.get(name) else "未设置（不影响运行，自动降级）"))
+    if getattr(args, "json", False):
+        print(json.dumps([{"check": n, "ok": ok, "detail": d} for n, ok, d in checks],
+                         ensure_ascii=False, indent=2))
+    else:
+        for name, ok, detail in checks:
+            print(f"{'✅' if ok else '❌'} {name}：{detail}")
+        print("下一步：python3 -m learn_signal_hub.cli demo   # 一条命令看离线演示简报")
+    return 0 if all(ok for _, ok, _ in checks) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="learning-router",
                                      description="LearningRouter 个人学习聚合平台")
@@ -67,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("brief", help="生成每日学习简报")
     b.add_argument("--sample", action="store_true")
     b.add_argument("--output", help="写到文件")
-    b.add_argument("--top-n", type=int, default=None,
+    b.add_argument("--top-n", type=_positive_int, default=None,
                    help="简报条数（默认读配置 brief.top_n，再默认 10）")
 
     a = sub.add_parser("add", help="手动添加收藏链接")
@@ -75,32 +129,46 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--summary", default=""); a.add_argument("--tags", default="")
     a.add_argument("--note", default="")
 
-    imp = sub.add_parser("import", help="导入收藏（JSON/CSV/每行一个 URL）")
+    imp = sub.add_parser("import", help="导入收藏（JSON/CSV/每行一个 URL/浏览器书签 HTML）")
     imp.add_argument("source")
 
     li = sub.add_parser("list", help="列出条目")
     li.add_argument("--tag", default=""); li.add_argument("--source", default="")
     li.add_argument("--favorite", action="store_true")
-    li.add_argument("--limit", type=int, default=50)
+    li.add_argument("--limit", type=_positive_int, default=50)
     li.add_argument("--json", action="store_true")
 
     se = sub.add_parser("search", help="搜索条目")
     se.add_argument("query"); se.add_argument("--tag", default="")
-    se.add_argument("--limit", type=int, default=50)
+    se.add_argument("--limit", type=_positive_int, default=50)
     se.add_argument("--json", action="store_true")
 
     pa = sub.add_parser("path", help="生成学习路径")
     pa.add_argument("--topic", default=""); pa.add_argument("--sample", action="store_true")
     pa.add_argument("--output", help="写到文件")
 
-    ex = sub.add_parser("export", help="导出条目为 Markdown 或 JSON")
-    ex.add_argument("--format", choices=["md", "json"], default="md")
+    ex = sub.add_parser("export", help="导出条目为 Markdown/JSON/CSV/浏览器书签 HTML")
+    ex.add_argument("--format", choices=["md", "json", "csv", "html"], default="md")
     ex.add_argument("--sample", action="store_true")
     ex.add_argument("--output", help="写到文件")
 
     sv = sub.add_parser("serve", help="启动本地 Web 服务（仪表盘 + API）")
     sv.add_argument("--host", default="127.0.0.1"); sv.add_argument("--port", type=int, default=8000)
     sv.add_argument("--no-seed", action="store_true", help="数据库为空时不灌入样例")
+
+    dm = sub.add_parser("demo", help="一条命令离线演示：样例入库 + 简报（幂等，可反复跑）")
+    dm.add_argument("--no-store", action="store_true", help="只看简报，不写入数据库")
+    dm.add_argument("--top-n", type=_positive_int, default=5, help="演示简报条数（默认 5）")
+
+    dc = sub.add_parser("doctor", help="自检环境/配置/数据库/样例/公网数据")
+    dc.add_argument("--json", action="store_true", help="以 JSON 输出检查结果")
+
+    io_ = sub.add_parser("import-opml", help="从 OPML 导入 RSS 订阅到 config.json（FreshRSS/Miniflux/Feedly 导出）")
+    io_.add_argument("source", help="OPML 文件路径")
+    io_.add_argument("--dry-run", action="store_true", help="只预览将导入哪些订阅，不写文件")
+
+    eo = sub.add_parser("export-opml", help="把当前 RSS 订阅导出为 OPML（可迁移到其他阅读器）")
+    eo.add_argument("--output", help="写到文件（默认打印到终端）")
 
     bs = sub.add_parser("build-site", help="生成 GitHub Pages 公网静态站点（docs/）")
     bs.add_argument("--sample", action="store_true", help="离线样例，不联网")
@@ -109,7 +177,16 @@ def main(argv: list[str] | None = None) -> int:
     bs.add_argument("--out", help="输出目录（默认 docs/）")
 
     args = parser.parse_args(argv)
-    config = load_config(args.config)
+    if args.config and args.cmd != "import-opml" and not Path(args.config).exists():
+        print(f"配置错误：指定的配置文件不存在：{args.config}。"
+              "可复制 config.example.json 为 config.json 后修改，或去掉 --config 用内置默认。",
+              file=sys.stderr)
+        return 2
+    try:
+        config = load_config(args.config)
+    except (OSError, ValueError) as exc:
+        print(f"配置错误：{exc}", file=sys.stderr)
+        return 2
     weights = interest_weights(config)
 
     if args.cmd == "serve":
@@ -119,8 +196,81 @@ def main(argv: list[str] | None = None) -> int:
             db = ROOT / db
         return serve(args.host, args.port, db, config, seed_sample=not args.no_seed)
 
+    if args.cmd == "doctor":
+        return _doctor(args, config)
+
     store = _store(args, config)
     try:
+        if args.cmd == "demo":
+            items, _errors = collect_all(config, sample=True)
+            if args.no_store:
+                print(f"离线演示（不入库）：{len(items)} 条样例。")
+            else:
+                result = store.upsert_items(items)
+                print(f"离线演示：样例 {len(items)} 条，新增 {result['inserted']}，"
+                      f"去重更新 {result['updated']}，库中共 {store.count()} 条。")
+            print(render_brief(items, weights, top_n=args.top_n,
+                               personal_weights=store.personal_tag_weights()))
+            print("下一步：serve --port 8000 看仪表盘；collect 联网采集；"
+                  "import-opml <文件> 导入你的 RSS 订阅；doctor 自检。")
+            return 0
+        if args.cmd == "import-opml":
+            src = Path(args.source)
+            if not src.exists():
+                print(f"导入失败：OPML 文件不存在：{src}。"
+                      "在 FreshRSS/Miniflux/Feedly 里导出订阅为 .opml 后再试。", file=sys.stderr)
+                return 2
+            try:
+                feeds = parse_opml(src.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                print(f"导入失败：{exc}", file=sys.stderr)
+                return 2
+            if not feeds:
+                print("导入失败：OPML 里没有找到带 xmlUrl 的订阅。"
+                      "确认这是订阅导出文件（不是书签 HTML，书签请用 import）。", file=sys.stderr)
+                return 2
+            target = Path(args.config) if args.config else ROOT / "config.json"
+            existing: dict = {}
+            if target.exists():
+                try:
+                    existing = json.loads(target.read_text(encoding="utf-8"))
+                except ValueError as exc:
+                    print(f"导入失败：现有配置 {target} 不是合法 JSON：{exc}", file=sys.stderr)
+                    return 2
+            rss_cfg = ((existing.get("sources") or {}).get("rss") or {})
+            current = rss_cfg.get("feeds") or []
+            if isinstance(current, str):
+                current = [current]
+            known = {normalize_url(str(f)) for f in current}
+            added = [f for f in feeds if normalize_url(f["xml_url"]) not in known]
+            for feed in added:
+                print(f"  + {feed['title']}  {feed['xml_url']}"
+                      + (f"（{feed['category']}）" if feed["category"] else ""))
+            print(f"OPML 共 {len(feeds)} 个订阅，新增 {len(added)}，已存在跳过 {len(feeds) - len(added)}。")
+            if args.dry_run:
+                print("（--dry-run，未写入任何文件）")
+                return 0
+            if added:
+                existing.setdefault("sources", {}).setdefault("rss", {})["feeds"] = \
+                    list(current) + [f["xml_url"] for f in added]
+                existing["sources"]["rss"].setdefault("enabled", True)
+                tmp = target.with_suffix(target.suffix + ".tmp")
+                tmp.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+                tmp.replace(target)
+                print(f"已写入 {target}，下次 collect 就会采集这些订阅。")
+            return 0
+        if args.cmd == "export-opml":
+            feeds = ((config.get("sources") or {}).get("rss") or {}).get("feeds") or []
+            if isinstance(feeds, str):
+                feeds = [feeds]
+            text = render_opml(list(feeds))
+            if args.output:
+                out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8")
+                print(f"已导出 {len(feeds)} 个订阅到 {args.output}（可导入 FreshRSS/Miniflux/Feedly）")
+            else:
+                print(text, end="")
+            return 0
         if args.cmd == "collect":
             items, errors = collect_all(config, sources=args.source, sample=args.sample)
             for source, err in errors.items():
@@ -170,6 +320,10 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             from .collectors.favorites import list_favorites
             store.upsert_items(list_favorites(fav_file))
+            if count == 0:
+                print("没有导入任何收藏：文件里没找到 http/https 链接。"
+                      "支持 JSON/CSV/每行一个 URL/浏览器书签 HTML；RSS 订阅 OPML 请用 import-opml。")
+                return 2
             print(f"已导入 {count} 条收藏，库中共 {store.count()} 条。")
             return 0
         if args.cmd in ("list", "search"):
@@ -195,7 +349,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "export":
             items = _items_for(args, config, store)
-            if args.format == "json":
+            if args.format == "csv":
+                text = render_csv(items)
+            elif args.format == "html":
+                text = render_bookmarks_html(items)
+            elif args.format == "json":
                 text = json.dumps([i.to_dict() for i in items], ensure_ascii=False, indent=2)
             else:
                 ranked = rank_items(items, weights,

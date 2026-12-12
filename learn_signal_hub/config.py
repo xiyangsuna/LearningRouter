@@ -42,13 +42,19 @@ def _merge(base: dict, override: dict) -> dict:
 
 def load_config(path: str | Path | None = None) -> dict:
     """加载配置：显式 path > 环境变量 LEARNING_ROUTER_CONFIG > ./config.json > 默认值。"""
+    # 库层保持宽容：显式路径不存在时回退默认（CLI 层会对用户显式 --config 做人话报错）
     candidates = [path, os.environ.get("LEARNING_ROUTER_CONFIG"),
                   ROOT / "config.json", Path.cwd() / "config.json"]
     for cand in candidates:
         if cand and Path(cand).exists():
-            data = json.loads(Path(cand).read_text(encoding="utf-8"))
+            try:
+                data = json.loads(Path(cand).read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise ValueError(
+                    f"配置文件不是合法 JSON：{cand}（第 {exc.lineno} 行第 {exc.colno} 列：{exc.msg}）。"
+                    "对照 config.example.json 检查逗号和引号，或先移走该文件用内置默认运行。") from exc
             if not isinstance(data, dict):
-                raise ValueError(f"配置文件顶层必须是 JSON 对象：{cand}")
+                raise ValueError(f"配置文件顶层必须是 JSON 对象 {{...}}：{cand}")
             config = _merge(DEFAULT_CONFIG, data)
             # interests 是完整偏好表而非增量：用户写了就整体替换，
             # 这样删掉某个标签确实表示不再偏好它（与配置文档一致）。

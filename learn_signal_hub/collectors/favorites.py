@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..models import LearningItem, is_safe_http_url, normalize_url
+from ..portability import parse_bookmarks_html
 from .rss_aggregator import tag_item
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -79,6 +80,8 @@ def parse_import_text(text: str, filename: str = "") -> list[dict]:
     text = text.strip()
     if not text:
         return []
+    if filename.lower().endswith((".html", ".htm")) or "NETSCAPE-Bookmark" in text:
+        return parse_bookmarks_html(text)
     if text.startswith("[") or text.startswith("{"):
         data = json.loads(text)
         rows = data if isinstance(data, list) else data.get("items", [])
@@ -91,7 +94,14 @@ def parse_import_text(text: str, filename: str = "") -> list[dict]:
 
 def import_favorites(source: str | Path, path: str | Path = DEFAULT_FILE) -> int:
     source = Path(source)
-    rows = parse_import_text(source.read_text(encoding="utf-8"), source.name)
+    if not source.exists():
+        raise FileNotFoundError(
+            f"导入文件不存在：{source}。支持 JSON/CSV/每行一个 URL/浏览器书签 HTML，"
+            "例如 sample_data/sample_favorites.json")
+    try:
+        rows = parse_import_text(source.read_text(encoding="utf-8"), source.name)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"导入文件不是合法 JSON：{source}（第 {exc.lineno} 行：{exc.msg}）") from exc
     valid = [r for r in rows if is_safe_http_url(r.get("url", ""))]
     merged = _load_rows(Path(path))
     for row in valid:  # 批量导入只读写一次文件，不逐条重写

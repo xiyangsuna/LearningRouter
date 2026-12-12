@@ -26,6 +26,7 @@ LearningRouter 把这些来源统一采集进来，经过**清洗去重 → 分�
 - **个人化评分**：热度 + 新鲜度 + 兴趣权重 + 可运行性 + 收藏 / 反馈 / 已读信号
 - **学习转化**：学习卡片、练习题、小项目想法（工具型 / 应用型 / 学习型）、学习路径
 - **三种用法**：CLI、本地 Web 仪表盘 + JSON API、公网静态页面（GitHub Pages，每小时自动更新）
+- **进得来出得去**：OPML 订阅导入/导出、浏览器/Pocket 书签 HTML 导入、CSV/书签 HTML 导出，不锁数据
 - **个人数据不出本机**：收藏、笔记、反馈存本地 SQLite；公网页面只含公开聚合条目，访客收藏 / 已读存在自己浏览器里
 
 ## 适合谁用
@@ -41,6 +42,10 @@ LearningRouter 把这些来源统一采集进来，经过**清洗去重 → 分�
 ```bash
 git clone https://github.com/xiyangsuna/LearningRouter.git
 cd LearningRouter
+
+# 0. 一条命令离线演示（样例入库 + 简报，幂等可反复跑）；doctor 自检环境
+python3 -m learn_signal_hub.cli demo
+python3 -m learn_signal_hub.cli doctor
 
 # 1. 采集离线样例并入库（全部 8 个信息源）
 python3 -m learn_signal_hub.cli collect --sample
@@ -88,11 +93,15 @@ python3 -m learn_signal_hub.cli collect --sample          # 离线样例采集�
 python3 -m learn_signal_hub.cli collect --source arxiv    # 只采某个源（可重复）
 python3 -m learn_signal_hub.cli brief --output output/brief.md
 python3 -m learn_signal_hub.cli add https://example.com/a --title "好文章" --tags AI,Python
-python3 -m learn_signal_hub.cli import favorites.json     # 导入收藏 JSON/CSV/URL 列表
+python3 -m learn_signal_hub.cli import favorites.json     # 导入收藏 JSON/CSV/URL 列表/浏览器书签 HTML
+python3 -m learn_signal_hub.cli import-opml subs.opml     # 导入 RSS 订阅（FreshRSS/Miniflux/Feedly 导出的 OPML，--dry-run 预览）
+python3 -m learn_signal_hub.cli export-opml --output subs.opml  # 导出订阅，可迁移到其他阅读器
 python3 -m learn_signal_hub.cli list --tag AI --favorite  # 列表/过滤
 python3 -m learn_signal_hub.cli search Agent              # 搜索
 python3 -m learn_signal_hub.cli path --topic AI           # 学习路径
-python3 -m learn_signal_hub.cli export --format md --output output/export.md
+python3 -m learn_signal_hub.cli export --format md --output output/export.md  # 另支持 json/csv/html(书签)
+python3 -m learn_signal_hub.cli demo                      # 一条命令离线演示
+python3 -m learn_signal_hub.cli doctor                    # 自检环境/配置/数据库
 python3 -m learn_signal_hub.cli serve --port 8000         # Web 仪表盘 + API
 python3 -m learn_signal_hub.cli build-site                # 生成公网静态站点（docs/）
 ```
@@ -153,7 +162,15 @@ export LEARNING_ROUTER_LLM_MODEL="gpt-4o-mini"      # 可选
 export YOUTUBE_API_KEY="你的 YouTube Data API key"  # 可选，YouTube 元数据采集
 ```
 
-没有这些 key 也能完整运行：摘要用规则版，YouTube 用离线样例。
+没有这些 key 也能完整运行：摘要用规则版，YouTube 用离线样例。变量清单见 [.env.example](.env.example)。
+
+## Docker 一键部署（本地）
+
+```bash
+docker compose up --build   # 打开 http://127.0.0.1:8000/，数据持久化在 ./data/
+```
+
+只绑本机端口：Web 服务无登录鉴权，不要暴露公网。
 
 ## 目录结构
 
@@ -178,7 +195,7 @@ learn_signal_hub/
     static/index.html     # 本地仪表盘页面
     public.html           # 公网公开版页面模板
 sample_data/              # 每个信息源的离线样例
-tests/                    # 46 个测试（采集/存储/流水线/CLI/Web/公网站点/安全健壮性）
+tests/                    # 50 个测试（采集/存储/流水线/CLI/Web/公网站点/安全健壮性）
 docs/                     # 公网站点（index.html/data.json）+ 架构、使用、配置、API 文档
 .github/workflows/        # 每小时自动采集更新公网页面
 config.example.json       # 配置示例
@@ -206,9 +223,10 @@ python3 -m pytest -q                               # 有 pytest 时
 - Reddit 公开接口可能对未认证请求限流/403，失败时自动降级样例；长期使用建议申请 Reddit API 应用走 OAuth。
 - Web 服务是本地单用户开发服务器，无登录鉴权，不要暴露公网。
 
-## 路线图（可选后续）
+## 路线图
 
-- 真实信息源长期调优（Reddit OAuth、更多 RSS 订阅源、采集质量监控）
-- LLM 摘要 / 分类效果调优，向量检索去重与推荐
-- 学习进度统计与复习提醒（间隔重复）
-- 部署形态扩展（Docker / 定时任务），公网版继续保持只读静态 + 每小时自动更新
+详见 [ROADMAP.md](ROADMAP.md)：全文抓取与离线阅读、移动端同步 API、规则过滤、间隔重复复习、去重质量与采集健康度。公网版继续保持只读静态 + 每小时自动更新。
+
+## 贡献与许可证
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CHANGELOG.md](CHANGELOG.md)。MIT 许可证，见 [LICENSE](LICENSE)。

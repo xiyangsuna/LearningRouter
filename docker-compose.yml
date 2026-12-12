@@ -1,0 +1,12 @@
+services:
+  learning-router:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"   # 只绑本机：服务无鉴权，不要改成公网暴露
+    volumes:
+      - ./data:/app/data        # 数据库与收藏持久化在本机 data/
+    environment:
+      # 可选密钥从宿主机环境传入，未设置时自动降级
+      LEARNING_ROUTER_LLM_API_KEY: ${LEARNING_ROUTER_LLM_API_KEY:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    restart: unless-stopped
