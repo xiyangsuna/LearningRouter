@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T09:09:58.951923+00:00",
+  "generated_at": "2026-12-12T09:13:23.043187+00:00",
   "data_source": "真实采集（reddit 失败，已降级样例）",
   "stats": {
     "total": 81,
@@ -43,14 +43,14 @@
       ],
       "difficulty": "进阶",
       "score": 1.2656,
-      "heat": 209747.0,
-      "published_at": "2026-12-12T09:08:49Z",
+      "heat": 209749.0,
+      "published_at": "2026-12-12T09:12:24Z",
       "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
       "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
       "key_points": [
         "The best code is the code you never wrote"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 209747，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 209749，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -68,15 +68,15 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2583,
-      "heat": 174301.0,
-      "published_at": "2026-12-12T08:47:30Z",
+      "score": 1.2586,
+      "heat": 174302.0,
+      "published_at": "2026-12-12T09:13:03Z",
       "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
       "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
       "key_points": [
         "Each agent is a specialized expert with personality, processes, and proven deliverables"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 174301，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 174302，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -96,14 +96,14 @@
       ],
       "difficulty": "进阶",
       "score": 1.256,
-      "heat": 162882.0,
-      "published_at": "2026-12-12T09:05:06Z",
+      "heat": 162883.0,
+      "published_at": "2026-12-12T09:11:53Z",
       "summary": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.",
       "one_liner": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace",
       "key_points": [
         "Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack"
       ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 162882，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent、RAG，热度 162883，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -150,7 +150,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.253,
+      "score": 1.2529,
       "heat": 150691.0,
       "published_at": "2026-12-12T09:04:07Z",
       "summary": "The agent engineering platform.",
@@ -179,9 +179,9 @@
         "RAG"
       ],
       "difficulty": "进阶",
-      "score": 1.2521,
-      "heat": 147682.0,
-      "published_at": "2026-12-12T08:54:14Z",
+      "score": 1.2523,
+      "heat": 147683.0,
+      "published_at": "2026-12-12T09:12:02Z",
       "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
       "one_liner": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source",
       "key_points": [
@@ -189,7 +189,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 147682，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent、RAG，热度 147683，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -210,7 +210,7 @@
       "difficulty": "进阶",
       "score": 1.247,
       "heat": 128479.0,
-      "published_at": "2026-12-12T09:09:04Z",
+      "published_at": "2026-12-12T09:13:17Z",
       "summary": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
       "one_liner": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
       "key_points": [
@@ -238,8 +238,8 @@
       ],
       "difficulty": "进阶",
       "score": 1.2465,
-      "heat": 126842.0,
-      "published_at": "2026-12-12T09:09:25Z",
+      "heat": 126844.0,
+      "published_at": "2026-12-12T09:10:33Z",
       "summary": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
       "one_liner": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
       "key_points": [
@@ -247,7 +247,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent、Backend，热度 126842，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent、Backend，热度 126844，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -266,15 +266,15 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.246,
-      "heat": 125570.0,
-      "published_at": "2026-12-12T08:57:22Z",
+      "score": 1.2461,
+      "heat": 125571.0,
+      "published_at": "2026-12-12T09:10:03Z",
       "summary": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
       "one_liner": "The design vocabulary for your coding agent",
       "key_points": [
         "Steer with polish and bolder, review with critique and audit, catch AI slop before it ships"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 125570，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 125571，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -292,9 +292,9 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2455,
+      "score": 1.2457,
       "heat": 124267.0,
-      "published_at": "2026-12-12T08:50:36Z",
+      "published_at": "2026-12-12T09:12:47Z",
       "summary": "Production-grade engineering skills for AI coding agents.",
       "one_liner": "Production-grade engineering skills for AI coding agents",
       "key_points": [
@@ -346,15 +346,15 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2451,
-      "heat": 122635.0,
-      "published_at": "2026-12-12T08:59:11Z",
+      "score": 1.2452,
+      "heat": 122636.0,
+      "published_at": "2026-12-12T09:11:31Z",
       "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
       "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
       "key_points": [
         "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 122635，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 122636，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -431,8 +431,8 @@
       ],
       "difficulty": "进阶",
       "score": 1.1086,
-      "heat": 336598.0,
-      "published_at": "2026-12-12T09:06:09Z",
+      "heat": 336599.0,
+      "published_at": "2026-12-12T09:10:32Z",
       "summary": "An agentic skills framework & software development methodology that works.",
       "one_liner": "An agentic skills framework & software development methodology that works",
       "key_points": [
@@ -440,7 +440,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 Agent，热度 336598，适合加入今日学习清单。",
+      "why": "来自 github，标签 Agent，热度 336599，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
       ]
@@ -457,7 +457,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.1014,
+      "score": 1.1013,
       "heat": 145138.0,
       "published_at": "2026-12-12T08:50:14Z",
       "summary": "FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap.new, Lovable, Manus, NotionAI, Orchids.app, Perplexity, Poke, Qoder, Replit, Same.dev, Trae, Traycer AI, VSCode Agent, Warp.dev, Windsurf, Xcode, Z.ai Code, Dia & v0. (And other Open Sourced) System Prompts, Internal Tools & AI Models",
@@ -510,7 +510,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.0924,
+      "score": 1.0923,
       "heat": 219582.0,
       "published_at": "2026-12-12T09:07:42Z",
       "summary": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.",
@@ -564,14 +564,14 @@
       ],
       "difficulty": "进阶",
       "score": 1.0713,
-      "heat": 126276.0,
-      "published_at": "2026-12-12T09:07:40Z",
+      "heat": 126277.0,
+      "published_at": "2026-12-12T09:10:59Z",
       "summary": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable.",
       "one_liner": "why use many token when few token do trick",
       "key_points": [
         "Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable"
       ],
-      "why": "来自 github，标签 Agent，热度 126276，适合加入今日学习清单。",
+      "why": "来自 github，标签 Agent，热度 126277，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
       ]
@@ -591,7 +591,7 @@
       ],
       "difficulty": "入门",
       "score": 0.9856,
-      "heat": 1718565.0,
+      "heat": 1718582.0,
       "published_at": "",
       "summary": "视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦",
       "one_liner": "视频配套仔料+大模型入门到进阶全套仔料",
@@ -599,7 +599,7 @@
         "已经整理打包好",
         "如果视频对你有用的话请一键三连【长按点赞】支持一下up哦"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.71856e+06，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.71858e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -621,14 +621,14 @@
       ],
       "difficulty": "进阶",
       "score": 0.9814,
-      "heat": 1539250.0,
+      "heat": 1539259.0,
       "published_at": "",
       "summary": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
       "one_liner": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战",
       "key_points": [
         "手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.53925e+06，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.53926e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -651,14 +651,14 @@
       ],
       "difficulty": "入门",
       "score": 0.9342,
-      "heat": 445066.0,
+      "heat": 445067.0,
       "published_at": "",
       "summary": "全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！",
       "one_liner": "全B站最详细的Hermes Agent教程，从部署到玩转",
       "key_points": [
         "零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445066，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445067，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -679,7 +679,7 @@
       ],
       "difficulty": "入门",
       "score": 0.8959,
-      "heat": 1023533.0,
+      "heat": 1023578.0,
       "published_at": "",
       "summary": "本套教程从零开始讲解，手把手教学，无论是新手小白，还是有一定经验的选手，皆可学习~\n配套工具软件 | 素材 | AIGC | 即梦AI | SD2.0等学习路线\n分享给各位还在寻找资料宝子们！一键三联抱走吖\n视频制作不易，同学们觉得对你有帮助的话记得点点关注，一键三连【666】感谢支持！！",
       "one_liner": "本套教程从零开始讲解，手把手教学，无论是新手小白，还是有一定经验的选手，皆可学习~",
@@ -688,7 +688,7 @@
         "0等学习路线",
         "分享给各位还在寻找资料宝子们"
       ],
-      "why": "来自 bilibili，标签 AI、Course、Video，热度 1.02353e+06，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Course、Video，热度 1.02358e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "无特殊前置"
@@ -710,7 +710,7 @@
       ],
       "difficulty": "入门",
       "score": 0.8555,
-      "heat": 56088.0,
+      "heat": 56090.0,
       "published_at": "",
       "summary": "一句话，让 AI 帮我们完成第一个 STM32C5 程序！🚀\n本期我们一起认识 AI Agent，学习如何描述开发需求，并借助开源的 STM32C5DevSkills，让 AI 完成工程创建、芯片配置、代码编写和编译烧录，让律动小板上的小灯闪烁起来！\n也特别感谢 @意法半导体中国   对本系列教程的支持～下期我们再亲手走一遍开发流程，把 Agent 替我们完成的工作，一步步搞明白！",
       "one_liner": "一句话，让 AI 帮我们完成第一个 STM32C5 程序",
@@ -718,7 +718,7 @@
         "本期我们一起认识 AI Agent，学习如何描述开发需求，并借助开源的 STM32C5DevSkills，让 AI 完成工程创建、芯片配置、代码编写和编译烧录，让律动小板上的小灯闪烁起来",
         "也特别感谢 @意法半导体中国   对本系列教程的支持～下期我们再亲手走一遍开发流程，把 Agent 替我们完成的工作，一步步搞明白"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、Project、Video，热度 56088，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Project、Video，热度 56090，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -740,7 +740,7 @@
       ],
       "difficulty": "入门",
       "score": 0.8477,
-      "heat": 45696.0,
+      "heat": 45699.0,
       "published_at": "",
       "summary": "",
       "one_liner": "本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI",
@@ -749,7 +749,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 45696，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 45699，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -770,15 +770,15 @@
         "Video"
       ],
       "difficulty": "进阶",
-      "score": 0.8331,
-      "heat": 31124.0,
+      "score": 0.8332,
+      "heat": 31127.0,
       "published_at": "",
       "summary": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！！",
       "one_liner": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路",
       "key_points": [
         "存下吧，很难找全"
       ],
-      "why": "来自 bilibili，标签 Agent、Course、Project、Video，热度 31124，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Agent、Course、Project、Video，热度 31127，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用",
         "无特殊前置"
@@ -798,7 +798,7 @@
       ],
       "difficulty": "进阶",
       "score": 0.8274,
-      "heat": 26770.0,
+      "heat": 26771.0,
       "published_at": "",
       "summary": "源码地址放这里了：\n📦 教学仓库：https:// github.com/TheSyart/claude-agent-examples\n⚔️ 实战项目：https://github.com/TheSyart/emperor-agent\n我会持续更新 Agent 教学与实战内容。\n觉得有用的话，帮忙点个 Star ⭐\n谢谢大家支持。",
       "one_liner": "源码地址放这里了：",
@@ -807,7 +807,7 @@
         "com/TheSyart/claude-agent-examples",
         "⚔️ 实战项目：https://github"
       ],
-      "why": "来自 bilibili，标签 Agent、Project、Video，热度 26770，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Agent、Project、Video，热度 26771，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用",
         "无特殊前置"
@@ -827,7 +827,7 @@
       ],
       "difficulty": "进阶",
       "score": 0.8184,
-      "heat": 21100.0,
+      "heat": 21101.0,
       "published_at": "",
       "summary": "Comfy MCP 本地版正式发布，完全开源！\n\n把 Claude / Codex / Cursor 等任意 Agent 连上你的本地 ComfyUI：\n✅ 用自然语言构建、编辑、运行工作流\n✅ Agent 自动检测 GPU 显存\n✅ 自动下载模型、自动配置工作流\n✅ 全程本地运行，数据不出门\n\n安装只需三样：独显电脑 + ComfyUI + MCP 客户端\n新手也能轻松上手 ⚡\n\n文档：docs.comfy.org/agent-tools/mcp\n\n安装指南（二选一）：\n1. 将下面这段粘贴给你的 Ag",
       "one_liner": "Comfy MCP 本地版正式发布，完全开源",
@@ -836,7 +836,7 @@
         "✅ 用自然语言构建、编辑、运行工作流",
         "✅ Agent 自动检测 GPU 显存"
       ],
-      "why": "来自 bilibili，标签 Agent、Project、Video，热度 21100，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Agent、Project、Video，热度 21101，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用",
         "无特殊前置"
@@ -889,7 +889,7 @@
       ],
       "difficulty": "入门",
       "score": 0.8033,
-      "heat": 14171.0,
+      "heat": 14173.0,
       "published_at": "",
       "summary": "亚马逊运营AI提效｜Codex教程合集（安装配置+MCP接入全流程）",
       "one_liner": "亚马逊运营AI提效｜Codex教程合集（安装配置+MCP接入全流程）",
@@ -898,7 +898,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 14171，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 14173，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -1035,7 +1035,7 @@
         "Project"
       ],
       "difficulty": "进阶",
-      "score": 0.7026,
+      "score": 0.7025,
       "heat": 25.0,
       "published_at": "2026-12-11T11:30:55+00:00",
       "summary": "截止目前，已经收集了 900 多个 App。\r\n\r\n每天几乎不间断，看到有意思的 App 就会顺手收集一下。最近感觉 App 上新越来越频繁，每天要处理的数量也越来越多，突然有点收集不过来了。🤣\r\n\r\n一开始只是觉得挺有意思，没想到慢慢变成了一件需要持续投入时间的事情。\r\n\r\n顺便分享一下我自己做的一个小项目：AppStash: App Archive Notes\r\n\r\n![IMG_2026-12-11-19-21-13-1.webp](https://cdn.jsdelivr.net/gh/zhen-ke/img@main/202606/IMG_2026-12-11-19-21-13-1.webp)\r\n\r\n不知道 V2EX 上有没有同样喜欢收集 App 的朋友？你们一般怎么管理这些收藏？",
@@ -1063,7 +1063,7 @@
       ],
       "difficulty": "进阶",
       "score": 0.6974,
-      "heat": 5510.0,
+      "heat": 5511.0,
       "published_at": "",
       "summary": "不懂编程，业余瞎摸索，不喜勿喷，欢迎交流",
       "one_liner": "不懂编程，业余瞎摸索，不喜勿喷，欢迎交流",
@@ -1072,7 +1072,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Video，热度 5510，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Video，热度 5511，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "无特殊前置"
@@ -1204,8 +1204,8 @@
         "Video"
       ],
       "difficulty": "进阶",
-      "score": 0.6403,
-      "heat": 122942.0,
+      "score": 0.6404,
+      "heat": 122945.0,
       "published_at": "",
       "summary": "",
       "one_liner": "【2026最新版】Workbuddy财务自动化办公实战教程，搭建数字员工，能够秒做账、报税、报销、出报表、做财务分析、编制预算、处理合并报表",
@@ -1214,7 +1214,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 Course、Video，热度 122942，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Course、Video，热度 122945，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -1346,7 +1346,7 @@
         "RAG"
       ],
       "difficulty": "高级",
-      "score": 0.6178,
+      "score": 0.6177,
       "heat": 0.0,
       "published_at": "2026-12-10T18:59:59Z",
       "summary": "Multimodal large language models (MLLMs) are now capable of leveraging external search tools for visual question answering. However, existing multimodal deep research systems still exhibit shallow multimodal reasoning. Current benchmarks typically rely on a single image, after which retrieval and reasoning proceed largely in the textual domain. Likewise, most data generation pipelines remain text-centric, using images primarily as retrieval cues rather than integral components of reasoning. This setup fails to capture challenges such as cross-image evidence aggregation, visual disambiguation, ",
@@ -1377,7 +1377,7 @@
         "Paper"
       ],
       "difficulty": "高级",
-      "score": 0.6178,
+      "score": 0.6177,
       "heat": 0.0,
       "published_at": "2026-12-10T18:59:30Z",
       "summary": "AI systems are becoming increasingly capable of building their successors, turning recursive self-improvement (RSI) from an idea into a measurable capability. However, most existing benchmarks on RSI cover only limited settings with a focus on small models and limited GPU access. We introduce Mini-Frontier-Lab (MFL), a benchmark that emulates the development loop of frontier models. Our benchmark consists of 29 long-horizon, open-ended research tasks on large-scale architectures, realistic LLM training stacks and an 8-GPU node. Key to the realism and difficulty of the benchmark is \\emph{chain-",
@@ -1407,7 +1407,7 @@
         "Paper"
       ],
       "difficulty": "高级",
-      "score": 0.6178,
+      "score": 0.6177,
       "heat": 0.0,
       "published_at": "2026-12-10T18:58:45Z",
       "summary": "Coding agents improve quickly because every software task can be checked by running its tests. Physical procedures, however, have no such check. Over 200,000 online guides tell a person to \"rinse the test tube,\" but not that water enters only beneath the running spout or that a filled tube spills when tilted, details a robot can learn only by trying. We present PhysHow, which grounds written procedures into simulation environments where such details become physical experience. From a guide, a coding agent writes the scene, subgoals with safety constraints, and physical interaction rules, and r",
@@ -1579,8 +1579,8 @@
         "AI"
       ],
       "difficulty": "进阶",
-      "score": 0.6034,
-      "heat": 49.0,
+      "score": 0.6041,
+      "heat": 50.0,
       "published_at": "2026-12-11T09:38:11+00:00",
       "summary": "还有三四年就 35 了，有两个 offer，一个是可以继续在互联网干（AI 产业链相关，大厂内包，偏管理，公司环境好），一个是体制内（事业编，比较老旧的办公环境）技术岗但是年包几乎少一半。二线城市，且通勤距离一样。\r\n假设能苟到 35，继续在体制外混，相当于体制内干到快 40 的收入，而且体制内也可能以后会温水煮青蛙降薪，但确实裁员风险比较小。\r\n如果是你，各位佬会怎么选？",
       "one_liner": "还有三四年就 35 了，有两个 offer，一个是可以继续在互联网干（AI 产业链相关，大厂内包，偏管理，公司环境好），一个是体制内（事业编，比较老旧的办公环境）技术岗但是年包几乎少一半",
@@ -1589,7 +1589,7 @@
         "假设能苟到 35，继续在体制外混，相当于体制内干到快 40 的收入，而且体制内也可能以后会温水煮青蛙降薪，但确实裁员风险比较小",
         "如果是你，各位佬会怎么选"
       ],
-      "why": "来自 v2ex，标签 AI，热度 49，适合加入今日学习清单。",
+      "why": "来自 v2ex，标签 AI，热度 50，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念"
       ]
@@ -1998,7 +1998,7 @@
         "Paper"
       ],
       "difficulty": "高级",
-      "score": 0.5303,
+      "score": 0.5302,
       "heat": 0.0,
       "published_at": "2026-12-10T18:59:33Z",
       "summary": "Many video edits change what happens rather than how things look: a pass should reach another player, or a ball should knock down all ten pins. Such motion edits must change the actions and the events they cause while keeping the rest of the video intact. Yet existing instruction-based editors and video generation models struggle with these tasks. We present an agentic framework for text-driven video motion editing. First, a coding agent measures the motion of the source video as point tracks with vision tools and writes code that turns these source tracks into target tracks for the prompt. We",
@@ -2026,7 +2026,7 @@
         "Paper"
       ],
       "difficulty": "高级",
-      "score": 0.5303,
+      "score": 0.5302,
       "heat": 0.0,
       "published_at": "2026-12-10T18:57:36Z",
       "summary": "On-policy self-distillation (OPSD) is a post-training technique in which a model teaches itself by distilling from a copy which is granted privileged context, such as the ground-truth answer to the task. It has been reported to match or outperform reinforcement learning with verifiable rewards, such as GRPO, while producing much shorter reasoning. However, on some tasks OPSD cuts reasoning so aggressively that accuracy drops sharply, a phenomenon called thinking collapse. Using the framework of usable, or $\\mathcal{V}$-, information, we find that the longer and more relevant to the answer the ",
@@ -2110,7 +2110,7 @@
         "RAG"
       ],
       "difficulty": "高级",
-      "score": 0.5128,
+      "score": 0.5127,
       "heat": 0.0,
       "published_at": "2026-12-10T18:58:48Z",
       "summary": "Humans are fragile species, we evolved to survive in societies, working together, relying closely on how we model other humans' performance and behaviors, ultimately making information our survival currency. Cognitively, there is a tax on all information we input, output, process, keep, remember, and even when we forget. We built tools to help ourselves with all types of cognitive tasks, from students who are learning to older adults living with neurodegenerative diseases such as Alzheimer's or other forms of dementia. The distribution of our cognitive efforts around how we process information",
@@ -2138,7 +2138,7 @@
         "RAG"
       ],
       "difficulty": "高级",
-      "score": 0.5128,
+      "score": 0.5127,
       "heat": 0.0,
       "published_at": "2026-12-10T18:58:23Z",
       "summary": "We study the problem of multi-objective layout optimization for automated warehouses, where hundreds to thousands of robots are coordinated to transport packages from one location to another. Previous works have attempted to optimize the system throughput of warehouses by optimizing their layout (e.g., the physical locations of the storage shelves) while assuming a fixed storage capacity (i.e., the number of storage shelves). However, in practice, storage capacity also significantly affects the operating cost of the warehouse, because a smaller storage capacity requires the warehouse to occupy",
@@ -2240,7 +2240,7 @@
       "author": "adz2k",
       "tags": [],
       "difficulty": "进阶",
-      "score": 0.4231,
+      "score": 0.423,
       "heat": 27.0,
       "published_at": "2026-12-12T05:08:23+00:00",
       "summary": "我感觉“数字游民”这个概念很骗局啊\r\n\r\n首先你要做“数字游民”他对你的限定就已经很死了，你基本只能做一些线上的能够 wfh 的工作，我感觉就算是做软件开发这样的工作和“数字游民”的适配性也没多高\r\n\r\n然后你每次去到一个地方，都需要重新花时间适应当地的生活，你需要拖家带口得把东西挪过去，你需要重新在当地搭建你的工作室配置，这不是完全脱了裤子放屁\r\n\r\n再说地理套利，我觉得国内目前的生活成本已经很适合地理套利了，前提是你有地理套利的路子，否则你去其他的国家，要么牺牲生活舒适度，要么牺牲生活成本，很难两全\r\n\r\n然后就是停留时间问题，你如果不是猪肝红护照还好，你猪肝红护照，非常多的签证种类不向你开放，非常多的国家不免签，短期签证你还要跑回来更新签证，不够折腾的\r\n\r\n然后就是发展问题，不管你是做超级个体还是未来打算往公司的角度发展，你终归是需要和人打交道的，你待在一个陌生的环境，或者你不断的",
@@ -2325,14 +2325,14 @@
       ],
       "difficulty": "进阶",
       "score": 1.2656,
-      "heat": 209747.0,
-      "published_at": "2026-12-12T09:08:49Z",
+      "heat": 209749.0,
+      "published_at": "2026-12-12T09:12:24Z",
       "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
       "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
       "key_points": [
         "The best code is the code you never wrote"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 209747，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 209749，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -2350,15 +2350,15 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2583,
-      "heat": 174301.0,
-      "published_at": "2026-12-12T08:47:30Z",
+      "score": 1.2586,
+      "heat": 174302.0,
+      "published_at": "2026-12-12T09:13:03Z",
       "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
       "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
       "key_points": [
         "Each agent is a specialized expert with personality, processes, and proven deliverables"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 174301，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 174302，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -2378,14 +2378,14 @@
       ],
       "difficulty": "进阶",
       "score": 1.256,
-      "heat": 162882.0,
-      "published_at": "2026-12-12T09:05:06Z",
+      "heat": 162883.0,
+      "published_at": "2026-12-12T09:11:53Z",
       "summary": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.",
       "one_liner": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace",
       "key_points": [
         "Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack"
       ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 162882，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent、RAG，热度 162883，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -2432,7 +2432,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.253,
+      "score": 1.2529,
       "heat": 150691.0,
       "published_at": "2026-12-12T09:04:07Z",
       "summary": "The agent engineering platform.",
@@ -2461,9 +2461,9 @@
         "RAG"
       ],
       "difficulty": "进阶",
-      "score": 1.2521,
-      "heat": 147682.0,
-      "published_at": "2026-12-12T08:54:14Z",
+      "score": 1.2523,
+      "heat": 147683.0,
+      "published_at": "2026-12-12T09:12:02Z",
       "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
       "one_liner": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source",
       "key_points": [
@@ -2471,7 +2471,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 147682，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent、RAG，热度 147683，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -2492,7 +2492,7 @@
       "difficulty": "进阶",
       "score": 1.247,
       "heat": 128479.0,
-      "published_at": "2026-12-12T09:09:04Z",
+      "published_at": "2026-12-12T09:13:17Z",
       "summary": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
       "one_liner": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
       "key_points": [
@@ -2520,8 +2520,8 @@
       ],
       "difficulty": "进阶",
       "score": 1.2465,
-      "heat": 126842.0,
-      "published_at": "2026-12-12T09:09:25Z",
+      "heat": 126844.0,
+      "published_at": "2026-12-12T09:10:33Z",
       "summary": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
       "one_liner": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
       "key_points": [
@@ -2529,7 +2529,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent、Backend，热度 126842，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent、Backend，热度 126844，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -2548,15 +2548,15 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.246,
-      "heat": 125570.0,
-      "published_at": "2026-12-12T08:57:22Z",
+      "score": 1.2461,
+      "heat": 125571.0,
+      "published_at": "2026-12-12T09:10:03Z",
       "summary": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
       "one_liner": "The design vocabulary for your coding agent",
       "key_points": [
         "Steer with polish and bolder, review with critique and audit, catch AI slop before it ships"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 125570，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 125571，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -2574,9 +2574,9 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2455,
+      "score": 1.2457,
       "heat": 124267.0,
-      "published_at": "2026-12-12T08:50:36Z",
+      "published_at": "2026-12-12T09:12:47Z",
       "summary": "Production-grade engineering skills for AI coding agents.",
       "one_liner": "Production-grade engineering skills for AI coding agents",
       "key_points": [
@@ -2591,7 +2591,7 @@
       ]
     }
   ],
-  "brief_markdown": "# 每日学习简报 · 2026-12-12\n\n共聚合 81 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 10 条。\n\n## 今日学习信号\n\n1. **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（github · AI、Agent · 分数 1.2656）\n   - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n2. **[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)**（github · AI、Agent · 分数 1.2583）\n   - A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.\n3. **[langgenius/dify](https://github.com/langgenius/dify)**（github · AI、Agent、RAG · 分数 1.256）\n   - Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.\n4. **[langflow-ai/langflow](https://github.com/langflow-ai/langflow)**（github · AI、Agent · 分数 1.2544）\n   - Langflow is a powerful tool for building and deploying AI-powered agents and workflows.\n5. **[langchain-ai/langchain](https://github.com/langchain-ai/langchain)**（github · AI、Agent · 分数 1.253）\n   - The agent engineering platform.\n6. **[Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)**（github · AI、Agent、RAG · 分数 1.2521）\n   - 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.\n7. **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)**（github · AI、Agent · 分数 1.247）\n   - Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages\n8. **[earendil-works/pi](https://github.com/earendil-works/pi)**（github · AI、Agent、Backend · 分数 1.2465）\n   - AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI\n9. **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)**（github · AI、Agent · 分数 1.246）\n   - The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.\n10. **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)**（github · AI、Agent · 分数 1.2455）\n   - Production-grade engineering skills for AI coding agents.\n\n## 按主题分组\n\n- **AI**：DietrichGebert/ponytail；msitarzewski/agency-agents；langgenius/dify；langflow-ai/langflow；langchain-ai/langchain；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills\n- **Agent**：DietrichGebert/ponytail；msitarzewski/agency-agents；langgenius/dify；langflow-ai/langflow；langchain-ai/langchain；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills\n- **Backend**：earendil-works/pi\n- **RAG**：langgenius/dify；Shubhamsaboo/awesome-llm-apps\n\n## 学习卡片（精选前 3 条）\n\n### DietrichGebert/ponytail\n\n- 一句话：Makes your AI agent think like the laziest senior dev in the room\n- 为什么值得学：来自 github，标签 AI、Agent，热度 209747，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：The best code is the code you never wrote\n- 小练习：用自己的话写 3 句总结「DietrichGebert/ponytail」，不许抄原文。\n\n### msitarzewski/agency-agents\n\n- 一句话：A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers\n- 为什么值得学：来自 github，标签 AI、Agent，热度 174301，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：Each agent is a specialized expert with personality, processes, and proven deliverables\n- 小练习：用自己的话写 3 句总结「msitarzewski/agency-agents」，不许抄原文。\n\n### langgenius/dify\n\n- 一句话：Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace\n- 为什么值得学：来自 github，标签 AI、Agent、RAG，热度 162882，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用；了解 embedding 和向量检索\n- 要点：Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack\n- 小练习：用自己的话写 3 句总结「langgenius/dify」，不许抄原文。\n\n## 今日 3 个小项目建议\n\n1. 工具型：把「langgenius/dify」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。\n2. 应用型：围绕「Shubhamsaboo/awesome-llm-apps」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。\n3. 学习型：复刻「DietrichGebert/ponytail」的最小版本，写清楚原理、踩坑和与原版的差异。\n\n## 学习路径\n\n运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` 生成按难度排序的学习路径。\n",
+  "brief_markdown": "# 每日学习简报 · 2026-12-12\n\n共聚合 81 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 10 条。\n\n## 今日学习信号\n\n1. **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（github · AI、Agent · 分数 1.2656）\n   - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n2. **[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)**（github · AI、Agent · 分数 1.2586）\n   - A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.\n3. **[langgenius/dify](https://github.com/langgenius/dify)**（github · AI、Agent、RAG · 分数 1.256）\n   - Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.\n4. **[langflow-ai/langflow](https://github.com/langflow-ai/langflow)**（github · AI、Agent · 分数 1.2544）\n   - Langflow is a powerful tool for building and deploying AI-powered agents and workflows.\n5. **[langchain-ai/langchain](https://github.com/langchain-ai/langchain)**（github · AI、Agent · 分数 1.2529）\n   - The agent engineering platform.\n6. **[Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)**（github · AI、Agent、RAG · 分数 1.2523）\n   - 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.\n7. **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)**（github · AI、Agent · 分数 1.247）\n   - Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages\n8. **[earendil-works/pi](https://github.com/earendil-works/pi)**（github · AI、Agent、Backend · 分数 1.2465）\n   - AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI\n9. **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)**（github · AI、Agent · 分数 1.2461）\n   - The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.\n10. **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)**（github · AI、Agent · 分数 1.2457）\n   - Production-grade engineering skills for AI coding agents.\n\n## 按主题分组\n\n- **AI**：DietrichGebert/ponytail；msitarzewski/agency-agents；langgenius/dify；langflow-ai/langflow；langchain-ai/langchain；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills\n- **Agent**：DietrichGebert/ponytail；msitarzewski/agency-agents；langgenius/dify；langflow-ai/langflow；langchain-ai/langchain；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills\n- **Backend**：earendil-works/pi\n- **RAG**：langgenius/dify；Shubhamsaboo/awesome-llm-apps\n\n## 学习卡片（精选前 3 条）\n\n### DietrichGebert/ponytail\n\n- 一句话：Makes your AI agent think like the laziest senior dev in the room\n- 为什么值得学：来自 github，标签 AI、Agent，热度 209749，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：The best code is the code you never wrote\n- 小练习：用自己的话写 3 句总结「DietrichGebert/ponytail」，不许抄原文。\n\n### msitarzewski/agency-agents\n\n- 一句话：A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers\n- 为什么值得学：来自 github，标签 AI、Agent，热度 174302，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：Each agent is a specialized expert with personality, processes, and proven deliverables\n- 小练习：用自己的话写 3 句总结「msitarzewski/agency-agents」，不许抄原文。\n\n### langgenius/dify\n\n- 一句话：Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace\n- 为什么值得学：来自 github，标签 AI、Agent、RAG，热度 162883，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用；了解 embedding 和向量检索\n- 要点：Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack\n- 小练习：用自己的话写 3 句总结「langgenius/dify」，不许抄原文。\n\n## 今日 3 个小项目建议\n\n1. 工具型：把「langgenius/dify」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。\n2. 应用型：围绕「Shubhamsaboo/awesome-llm-apps」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。\n3. 学习型：复刻「DietrichGebert/ponytail」的最小版本，写清楚原理、踩坑和与原版的差异。\n\n## 学习路径\n\n运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` 生成按难度排序的学习路径。\n",
   "project_ideas": [
     {
       "kind": "工具型",
@@ -2625,7 +2625,7 @@
         "Career"
       ],
       "difficulty": "入门",
-      "score": 1.0219,
+      "score": 1.0218,
       "goal": "学完能用自己的话讲清「Snailclimb/JavaGuide」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2783,7 +2783,7 @@
         "RAG"
       ],
       "difficulty": "进阶",
-      "score": 1.2521,
+      "score": 1.2523,
       "goal": "学完能用自己的话讲清「Shubhamsaboo/awesome-llm-apps」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2828,7 +2828,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.1416,
+      "score": 1.1419,
       "goal": "学完能用自己的话讲清「msitarzewski/agency-agents」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2842,7 +2842,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.1378,
+      "score": 1.1377,
       "goal": "学完能用自己的话讲清「langflow-ai/langflow」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2870,7 +2870,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.1303,
+      "score": 1.1304,
       "goal": "学完能用自己的话讲清「Leonxlnx/taste-skill」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2885,7 +2885,7 @@
         "Backend"
       ],
       "difficulty": "进阶",
-      "score": 1.1299,
+      "score": 1.1298,
       "goal": "学完能用自己的话讲清「earendil-works/pi」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2899,7 +2899,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.1293,
+      "score": 1.1294,
       "goal": "学完能用自己的话讲清「pbakaus/impeccable」的核心，并完成卡片里的小练习。"
     },
     {
@@ -2913,7 +2913,7 @@
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.1288,
+      "score": 1.1291,
       "goal": "学完能用自己的话讲清「addyosmani/agent-skills」的核心，并完成卡片里的小练习。"
     }
   ]
