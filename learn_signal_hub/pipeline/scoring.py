@@ -1,7 +1,7 @@
-"""模块 3a：学习信号评分排序。
+"""学习信号评分排序（含个人化）。
 
-分数 = 热度（对数） + 新鲜度衰减 + 与用户兴趣的相关性 + 可运行性加分。
-权重写在函数参数里，方便后面按个人反馈调整（个人化）。
+分数 = 热度（对数） + 新鲜度衰减 + 兴趣相关性（支持权重） + 可运行性
+     + 个人化：收藏/喜欢加分、不喜欢减分、与你收藏标签相似加分、已读降权。
 """
 from __future__ import annotations
 
@@ -22,24 +22,51 @@ def freshness_score(item: LearningItem, now: datetime | None = None) -> float:
     return math.exp(-days / 14)  # 两周左右衰减到约 37%
 
 
-def relevance_score(item: LearningItem, interests: list[str] | None = None) -> float:
-    interests = interests or DEFAULT_INTERESTS
+def relevance_score(item: LearningItem, interests: list[str] | dict[str, float] | None = None) -> float:
+    if interests is None:
+        interests = DEFAULT_INTERESTS
+    if isinstance(interests, dict):
+        if not interests:
+            return 0.0
+        total = sum(max(0.0, interests.get(tag, 0.0)) for tag in item.tags)
+        return min(1.0, total / 2.0)  # 命中两个高权重标签约等于满分
     if not interests:
         return 0.0
     hits = len(set(item.tags) & set(interests))
     return min(1.0, hits / max(1, min(3, len(interests))))
 
 
-def score_item(item: LearningItem, interests: list[str] | None = None,
-               now: datetime | None = None) -> float:
+def personal_score(item: LearningItem,
+                   personal_weights: dict[str, float] | None = None) -> float:
+    """个人化分：条目自身状态 + 与收藏/反馈标签的相似度。"""
+    score = 0.0
+    if item.extra.get("favorite") or item.source == "favorites":
+        score += 0.20
+    feedback = item.extra.get("feedback") or 0
+    score += 0.25 * feedback          # 喜欢 +0.25，不喜欢 -0.25
+    if item.extra.get("read"):
+        score -= 0.10                  # 已读的往后排，把位置让给新内容
+    if personal_weights:
+        affinity = sum(personal_weights.get(tag, 0.0) for tag in item.tags)
+        score += max(-0.20, min(0.20, affinity * 0.05))
+    return score
+
+
+def score_item(item: LearningItem, interests: list[str] | dict[str, float] | None = None,
+               now: datetime | None = None,
+               personal_weights: dict[str, float] | None = None) -> float:
     heat = math.log10(item.heat + 1) / 4          # 10000 热度约等于 1
     fresh = freshness_score(item, now)
     relevant = relevance_score(item, interests)
     runnable = 0.15 if item.source_type == "project" and item.extra.get("language") else 0.0
-    return round(0.35 * heat + 0.30 * fresh + 0.35 * relevant + runnable, 4)
+    personal = personal_score(item, personal_weights)
+    return round(0.35 * heat + 0.30 * fresh + 0.35 * relevant + runnable + personal, 4)
 
 
-def rank_items(items: list[LearningItem], interests: list[str] | None = None,
-               now: datetime | None = None) -> list[tuple[LearningItem, float]]:
-    scored = [(item, score_item(item, interests, now)) for item in items]
+def rank_items(items: list[LearningItem],
+               interests: list[str] | dict[str, float] | None = None,
+               now: datetime | None = None,
+               personal_weights: dict[str, float] | None = None
+               ) -> list[tuple[LearningItem, float]]:
+    scored = [(item, score_item(item, interests, now, personal_weights)) for item in items]
     return sorted(scored, key=lambda pair: pair[1], reverse=True)

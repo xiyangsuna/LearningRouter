@@ -51,7 +51,7 @@ def parse_search_response(data: dict) -> list[LearningItem]:
 def fetch_trending(query: str = "ai agent", per_page: int = 20, timeout: int = 15) -> list[LearningItem]:
     q = urllib.parse.urlencode({"q": query, "sort": "stars", "order": "desc", "per_page": per_page})
     req = urllib.request.Request(f"{API}?{q}", headers={
-        "User-Agent": "LearningRouter/0.1", "Accept": "application/vnd.github+json"})
+        "User-Agent": "LearningRouter/1.0", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - GitHub 官方 API
         return parse_search_response(json.loads(resp.read().decode("utf-8")))
 

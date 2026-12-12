@@ -1,0 +1,50 @@
+# API 说明
+
+本地 Web 服务（`python3 -m learn_signal_hub.cli serve --port 8000`）提供的 JSON API。本地单用户、无鉴权，不要暴露公网。
+
+## 条目
+
+```text
+GET /api/items?search=Agent&tag=AI&source=github&favorite=1&read=0&limit=50
+→ {"items": [{id, title, url, source, source_type, summary, author, tags,
+              published_at, heat, score, favorite, read, feedback, ...}], "total": n}
+   items 已按评分（含个人化）从高到低排序
+
+GET /api/items/<id>
+→ 条目详情，含 notes（笔记列表）和 card（学习卡片：one_liner/key_points/why/
+  prerequisites/difficulty/exercises）
+```
+
+## 个人状态（POST，JSON body）
+
+```text
+POST /api/items/<id>/favorite   {"favorite": true}
+POST /api/items/<id>/read       {"read": true}
+POST /api/items/<id>/feedback   {"value": 1}        # 1 喜欢 / -1 不喜欢 / 0 取消
+POST /api/items/<id>/notes      {"body": "笔记"}     # 201 返回新笔记
+→ 返回更新后的条目详情；条目不存在返回 404
+```
+
+## 简报 / 统计 / 路径
+
+```text
+GET /api/brief            → {"markdown": "...", "items": [排名前10]}
+GET /api/stats            → {total, by_source, tags, favorites, read, notes}
+GET /api/tags             → {"tags": {标签: 条数}}
+GET /api/path?topic=AI    → {"path": [{step, title, url, difficulty, score, goal}]}
+```
+
+## 采集与添加
+
+```text
+POST /api/collect  {"sample": true}                  # 离线样例采集入库
+POST /api/collect  {"sources": ["arxiv", "v2ex"]}    # 联网采集指定源
+→ {"inserted": n, "updated": n, "total": n, "errors": {源: 错误}}
+
+POST /api/add      {"url": "...", "title": "...", "summary": "...", "tags": ["AI"]}
+→ 201 返回新建收藏条目
+```
+
+## 页面
+
+`GET /` 返回仪表盘单页（`learn_signal_hub/web/static/index.html`），纯原生 JS 调用上面的 API。

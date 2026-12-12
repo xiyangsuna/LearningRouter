@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearningRouter · 个人学习聚合平台</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--line:#334155}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  h1{font-size:20px;margin:0} h1 span{color:var(--accent)} .sub{color:var(--muted);font-size:13px;width:100%}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  input,select,button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+  input[type=search]{flex:1;min-width:200px} button{cursor:pointer} button:hover{border-color:var(--accent)}
+  button.active{background:var(--accent);color:#082f49;border-color:var(--accent)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:999px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card.read{opacity:.55} .card a{color:var(--text);text-decoration:none;font-weight:600;line-height:1.4}
+  .card a:hover{color:var(--accent)} .meta{color:var(--muted);font-size:12px}
+  .summary{color:#cbd5e1;font-size:13px;line-height:1.6;flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:11px;background:#0b1220;border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--muted)}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:12px;padding:5px 10px}
+  pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;line-height:1.7;font-size:14px}
+  .empty{color:var(--muted);text-align:center;padding:48px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 Learning<span>Router</span></h1>
+  <span class="meta" id="stats"></span>
+  <div class="sub">把各个地方的学习信息聚合进来，处理成学习卡片、每日简报和可做的小项目。</div>
+</header>
+<main>
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜索标题、摘要、作者…">
+    <select id="source"><option value="">全部来源</option></select>
+    <button id="favOnly">⭐ 只看收藏</button>
+    <button id="collect">采集离线样例</button>
+    <button id="briefBtn">📰 每日简报</button>
+    <button id="pathBtn">🗺️ 学习路径</button>
+  </div>
+  <div class="tags" id="tags"></div>
+  <div id="view"><div class="grid" id="grid"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let activeTag="",favOnly=false,mode="list";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,opts){const r=await fetch(path,opts);if(!r.ok)throw new Error(await r.text());return r.json();}
+async function loadStats(){const s=await api("/api/stats");
+  $("stats").textContent=`共 ${s.total} 条 · 收藏 ${s.favorites} · 已读 ${s.read} · 笔记 ${s.notes}`;
+  const sel=$("source");const cur=sel.value;
+  sel.innerHTML='<option value="">全部来源</option>'+Object.keys(s.by_source).map(k=>`<option>${esc(k)}</option>`).join("");
+  sel.value=cur;
+  $("tags").innerHTML=Object.entries(s.tags).slice(0,24).map(([t,n])=>
+    `<button class="tag ${t===activeTag?'active':''}" data-tag="${esc(t)}">${esc(t)} ${n}</button>`).join("");
+  document.querySelectorAll(".tag").forEach(b=>b.onclick=()=>{activeTag=activeTag===b.dataset.tag?"":b.dataset.tag;load();});
+}
+async function load(){
+  if(mode!=="list")return;
+  const p=new URLSearchParams({search:$("q").value,tag:activeTag,source:$("source").value,limit:100});
+  if(favOnly)p.set("favorite","1");
+  const {items}=await api("/api/items?"+p);
+  $("view").innerHTML=items.length?`<div class="grid">${items.map(card).join("")}</div>`
+    :'<div class="empty">没有符合条件的学习信号。点「采集离线样例」先灌入样例数据。</div>';
+  bindActions();loadStats();
+}
+function card(i){return `<article class="card ${i.read?'read':''}">
+  <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+  <div class="meta">${esc(i.source)} · ${esc(i.source_type)} · 热度 ${i.heat} · 分数 ${i.score}${i.author?" · "+esc(i.author):""}</div>
+  <div class="summary">${esc(i.summary||"暂无摘要，打开原文看看。")}</div>
+  <div class="chips">${(i.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
+  <div class="actions">
+    <button data-act="favorite" data-id="${i.id}">${i.favorite?"⭐ 已收藏":"☆ 收藏"}</button>
+    <button data-act="read" data-id="${i.id}">${i.read?"✓ 已读":"标为已读"}</button>
+    <button data-act="like" data-id="${i.id}">👍</button>
+    <button data-act="dislike" data-id="${i.id}">👎</button>
+    <button data-act="note" data-id="${i.id}">📝 笔记</button>
+  </div></article>`;}
+function bindActions(){document.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.id,act=b.dataset.act;
+  const post=(path,body)=>api(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(act==="favorite")await post(`/api/items/${id}/favorite`,{favorite:!b.textContent.includes("已收藏")});
+  if(act==="read")await post(`/api/items/${id}/read`,{read:true});
+  if(act==="like")await post(`/api/items/${id}/feedback`,{value:1});
+  if(act==="dislike")await post(`/api/items/${id}/feedback`,{value:-1});
+  if(act==="note"){const body=prompt("写一条笔记：");if(!body)return;await post(`/api/items/${id}/notes`,{body});}
+  load();
+});}
+$("q").oninput=()=>{mode="list";load();};
+$("source").onchange=()=>{mode="list";load();};
+$("favOnly").onclick=e=>{favOnly=!favOnly;e.target.classList.toggle("active",favOnly);mode="list";load();};
+$("collect").onclick=async()=>{await api("/api/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sample:true})});mode="list";load();};
+$("briefBtn").onclick=async()=>{mode="brief";const b=await api("/api/brief");
+  $("view").innerHTML=`<pre>${esc(b.markdown)}</pre>`;};
+$("pathBtn").onclick=async()=>{mode="path";const topic=prompt("学习路径主题（留空为全部）：","AI")??"";
+  const {path}=await api("/api/path?topic="+encodeURIComponent(topic));
+  $("view").innerHTML=path.length?`<pre>${esc(path.map(s=>`第 ${s.step} 步（${s.difficulty}）${s.title}\n  ${s.url}\n  目标：${s.goal}`).join("\n\n"))}</pre>`
+    :'<div class="empty">该主题下暂无条目，先采集一些数据。</div>';};
+load();
+</script>
+</body>
+</html>

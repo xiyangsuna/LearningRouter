@@ -27,6 +27,15 @@ TAG_KEYWORDS: dict[str, list[str]] = {
     "Video": ["视频", "短视频", "抖音", "bilibili", "youtube", "字幕"],
     "Paper": ["论文", "arxiv", "paper", "研究"],
     "Project": ["开源", "github", "项目", "仓库", "star"],
+    "Data": ["数据分析", "sql", "sqlite", "pandas", "数据分析", "etl"],
+    "DevOps": ["devops", "kubernetes", "k8s", "ci/cd", "部署", "运维", "linux"],
+    "Security": ["安全", "security", "漏洞", "加密", "认证", "oauth"],
+    "Mobile": ["移动", "android", "ios", "flutter", "小程序", "app 开发"],
+    "Math": ["数学", "算法", "algorithm", "概率", "线性代数", "统计"],
+    "English": ["英语", "english", "口语", "听力", "单词"],
+    "Career": ["面试", "求职", "简历", "职业", "职场", "career"],
+    "Course": ["课程", "教程", "tutorial", "course", "入门", "学习路线"],
+    "Discussion": ["讨论", "热议", "ask hn", "show hn", "社区"],
 }
 
 
@@ -113,7 +122,7 @@ def parse_feed(xml_text: str, source: str = "rss") -> list[LearningItem]:
 
 
 def fetch_feed(url: str, timeout: int = 15) -> list[LearningItem]:
-    req = urllib.request.Request(url, headers={"User-Agent": "LearningRouter/0.1 (+rss reader)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "LearningRouter/1.0 (+rss reader)"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - 用户提供的 RSS 地址
         return parse_feed(resp.read().decode("utf-8", errors="ignore"), source=url)
 
