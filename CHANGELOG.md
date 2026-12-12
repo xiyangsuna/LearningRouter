@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### 新增（全平台扩展 Phase B + 前端重设计）
+- 前端全面重设计（设计记录 `docs/design-frontend.md`，前后对比截图 `docs/screenshots/`）：公网页与仪表盘改为「频道开关台 + 岗位技能雷达信号条 + 密集信号流」布局；IBM Plex Sans + JetBrains Mono 数据字体；深色模式（切换持久化、跟随系统）；键盘导航（频道方向键、`/` 聚焦搜索）；骨架屏/空状态/错误重试/toast；移动端 390px 验证。
+- 课程增量发现：DeepLearning.AI 官方 sitemap（/courses/ + /specializations/）与 Google Skills 公开目录子源，外部课程从 34 增至 97 门（联网实测：DLAI 42、Google Skills 16、MS Learn 27、种子 25 去重后 97）。
+- 链接存活检查（`liveness.py`）：HEAD/Range 顺序限量检查；课程/证书带存活状态（存活/失效/未知 + 检查时间），失效课程自动退出学习路径；`check-links` 命令；`cert-check` 命令复核 26 张证书官方链接并生成 `docs/cert-liveness-report.md`。
+- 证书↔课程备考映射：26 张证书全部有 `prep_courses`（引用课程目录真实条目，退役证书映射替代备考）；站点证书行可展开备考课程；简报「课程与证书动态」给出备考建议；测试保证每个引用可解析。
+- 模型目录：OpenRouter 公开 API（上下文/价格）与 Ollama 本地模型库（规模/拉取数）子源，站点显示价格、上下文、本地可跑徽章（联网实测 24 条）。
+- 雷达修复与趋势：English/Communication 等软性要求进独立非技能桶，不再污染技能排名（修复 Phase A 的 English 噪音）；14 天趋势按岗位发布日期回填历史（`job_signals` 分桶 + `radar --trend` + 站点趋势条与近 7 天涨跌）；`my_skills` 配置与技能差距（`radar --gap`、简报差距小节、学习路径差距加权）。
+- 测试从 69 增至 87（新增 `tests/test_phase_b.py` 18 个：sitemap/目录/OpenRouter/Ollama 解析、存活标记、证书报告、备考映射完整性、非技能桶、趋势与差距计算、失效课程退出路径、站点新字段）。
+
 ## [1.1.0] - 2026-12-12
 
 ### 新增（全平台扩展 Phase A，设计见 docs/design-all-platform.md）

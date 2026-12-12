@@ -50,3 +50,11 @@
 | `LEARNING_ROUTER_CONFIG` | 配置文件路径 | 否 |
 
 不要把密钥写进代码、config.json 或提交到 GitHub。
+
+## my_skills（技能差距）
+
+顶层 `my_skills` 是你已掌握的技能列表（如 `["Python", "Java", "Prompt"]`）。岗位雷达会把 Top 技能里不在此列表的算作「我的技能差距」，在简报、站点雷达、`radar --gap` 里展示，学习路径会优先排差距技能的条目。技能名与雷达词典对齐（AI/Agent/RAG/LLM/Python/Java/MCP/Eval/Frontend/Backend/Data/DevOps/Security/Prompt/Project 等）。
+
+## 课程与模型子源
+
+`sources.courses`：`sitemap_limit`（DeepLearning.AI sitemap 增量发现上限）、`google_limit`（Google Skills 目录上限）、`check_liveness`/`liveness_cap`（采集时链接存活检查开关与上限）。`sources.models`：`openrouter_limit`/`ollama_limit`（模型目录条数上限）。

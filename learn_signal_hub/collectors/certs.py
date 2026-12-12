@@ -124,9 +124,65 @@ CERT_CATALOG: list[dict] = [
 ]
 
 
+# 证书 → 备考课程映射：引用 courses.COURSE_SEEDS 的标题（保证引用可解析到真实课程条目）。
+# 退役证书映射到其替代证书的备考课（避坑也要给下一步）。
+PREP_MAP: dict[str, list[str]] = {
+    "AIF-C01": ["AWS 机器学习与 AI 学习入口（AIF-C01 备考）", "Generative AI Essentials on AWS",
+                "Introduction to Generative AI"],
+    "MLA-C01": ["AWS 机器学习与 AI 学习入口（AIF-C01 备考）", "Machine Learning Specialization（吴恩达）",
+                "Generative AI with Large Language Models"],
+    "AIP-C01": ["Amazon Bedrock Getting Started", "Building Systems with the ChatGPT API",
+                "AI Agents in LangGraph"],
+    "AI-901": ["Azure AI 基础学习路径（AI-901 备考）", "Introduction to Generative AI"],
+    "AI-103": ["在 Azure 上开发 AI 智能体学习路径（AI-103 备考）",
+               "Functions, Tools and Agents with LangChain", "Azure AI 应用与 Agent 入门路径（种子入口）"],
+    "GenAI Leader": ["Generative AI for Everyone（Andrew Ng）", "Introduction to Generative AI"],
+    "PMLE": ["Introduction to Large Language Models", "Machine Learning Specialization（吴恩达）"],
+    "TCA-AI": ["腾讯云教育培训入口（FDE/TCCA 备考）", "Introduction to Generative AI"],
+    "TCCA-AI": ["腾讯云教育培训入口（FDE/TCCA 备考）", "Machine Learning Specialization（吴恩达）"],
+    "FDE": ["腾讯云教育培训入口（FDE/TCCA 备考）", "AI Agents in LangGraph",
+            "Building Systems with the ChatGPT API"],
+    "ACP-AI": ["阿里云大学培训入口（ACP 备考）", "Generative AI with Large Language Models"],
+    "HCIP-AI": ["Machine Learning Specialization（吴恩达）",
+                "CS50's Introduction to Artificial Intelligence with Python（Harvard）"],
+    "BCE-AI": ["Introduction to Generative AI", "Prompt Design in Vertex AI"],
+    "CKA": ["Kubernetes 官方教程（CKA/CKAD 备考）"],
+    "CKAD": ["Kubernetes 官方教程（CKA/CKAD 备考）"],
+    "DB-MLA": ["Databricks Academy 培训入口", "Machine Learning Specialization（吴恩达）"],
+    "DB-GenAI": ["Databricks Academy 培训入口", "LangChain for LLM Application Development"],
+    "SnowPro Core": ["Databricks Academy 培训入口", "Machine Learning Specialization（吴恩达）"],
+    "NCA-GENL": ["Generative AI with Large Language Models", "Introduction to Large Language Models"],
+    "1Z0-829": ["Oracle Java 官方教程（OCP 备考）"],
+    "GH-900": ["GitHub Skills 官方练习（GH-900 备考）"],
+    "PMP": ["Generative AI for Everyone（Andrew Ng）", "Building Systems with the ChatGPT API"],
+    "软考高级": ["Oracle Java 官方教程（OCP 备考）", "阿里云大学培训入口（ACP 备考）"],
+    "MLS-C01": ["AWS 机器学习与 AI 学习入口（AIF-C01 备考）", "Machine Learning Specialization（吴恩达）"],
+    "AI-102": ["在 Azure 上开发 AI 智能体学习路径（AI-103 备考）", "Azure AI 基础学习路径（AI-901 备考）"],
+    "TF-Cert": ["Introduction to Large Language Models", "Machine Learning Specialization（吴恩达）"],
+}
+
+
+def prep_courses_for(code: str) -> list[dict]:
+    """解析某证书的备考课程引用 → [{title,url,platform,free}]（引用不到的标题跳过）。"""
+    from .courses import COURSE_SEEDS
+    by_title = {s["title"]: s for s in COURSE_SEEDS}
+    out = []
+    for title in PREP_MAP.get(code, []):
+        seed = by_title.get(title)
+        if seed:
+            out.append({"title": seed["title"], "url": seed["url"],
+                        "platform": seed["platform"], "free": bool(seed["free"])})
+    return out
+
+
 def cert_catalog() -> list[dict]:
-    """证书目录副本（结构化数据，供站点证书频道与测试使用）。"""
-    return [dict(c) for c in CERT_CATALOG]
+    """证书目录副本（结构化数据，供站点证书频道与测试使用），含备考映射。"""
+    catalog = []
+    for cert in CERT_CATALOG:
+        row = dict(cert)
+        row["prep_courses"] = prep_courses_for(cert["code"])
+        catalog.append(row)
+    return catalog
 
 
 def cert_to_item(cert: dict) -> LearningItem:
@@ -146,7 +202,9 @@ def cert_to_item(cert: dict) -> LearningItem:
                "level": cert["level"], "validity": cert["validity"],
                "status": status, "replaced_by": cert.get("replaced_by", ""),
                "official_url": cert["official_url"], "last_verified_at": VERIFIED_AT,
-               "cert_skills": list(cert["skills"])})
+               "cert_skills": list(cert["skills"]),
+               "prep_courses": prep_courses_for(cert["code"]),
+               "liveness_status": "unknown", "liveness_checked_at": ""})
     item = tag_item(item)
     item.tags = sorted({"Cert", "Career", *cert["skills"]})
     item.skills = list(cert["skills"])

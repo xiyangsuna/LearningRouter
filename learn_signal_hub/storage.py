@@ -364,6 +364,69 @@ class LearningStore:
                     (day, skill, int(mentions), int(total)))
             self.conn.commit()
 
+    def update_item_extra(self, item_id: str, patch: dict) -> bool:
+        """合并更新条目 extra（如存活检查结果），不覆盖其他字段。"""
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT extra_json FROM items WHERE id=?", (item_id,)).fetchone()
+            if not row:
+                return False
+            extra = _loads(row["extra_json"], {})
+            extra.update(patch or {})
+            self.conn.execute("UPDATE items SET extra_json=?, updated_at=? WHERE id=?",
+                              (json.dumps(extra, ensure_ascii=False), _now(), item_id))
+            self.conn.commit()
+            return True
+
+    def backfill_job_signals(self) -> int:
+        """按岗位发布日期回填 job_signals 历史（只用已存岗位条目，不补造）。
+
+        返回回填的（天×技能）行数。无日期的岗位跳过。
+        """
+        from .skills import extract_job_skills
+        buckets: dict[str, dict] = {}
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT title, summary, published_at, job_skills_json FROM items "
+                "WHERE item_type='job'").fetchall()
+        for row in rows:
+            day = str(row["published_at"] or "")[:10]
+            if len(day) != 10:
+                continue
+            skills = _loads(row["job_skills_json"], []) or \
+                extract_job_skills(f"{row['title']} {row['summary']}")
+            bucket = buckets.setdefault(day, {"counts": Counter(), "total": 0})
+            bucket["counts"].update(set(skills))
+            bucket["total"] += 1
+        written = 0
+        for day, bucket in buckets.items():
+            self.record_job_signals(day, bucket["counts"], bucket["total"])
+            written += len(bucket["counts"])
+        return written
+
+    def job_radar_trend(self, days: int = 14, top_n: int = 12) -> dict:
+        """job_signals 历史表 → 14 天趋势 {days, skills, delta7}（缺失日为 0）。"""
+        from datetime import date, timedelta
+        days = max(1, int(days))
+        end = date.today()
+        window = [end - timedelta(days=days - 1 - i) for i in range(days)]
+        index = {d.isoformat(): i for i, d in enumerate(window)}
+        series: dict[str, list[int]] = {}
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT day, skill, mentions FROM job_signals WHERE day>=?",
+                (window[0].isoformat(),)).fetchall()
+        for row in rows:
+            pos = index.get(row["day"])
+            if pos is None:
+                continue
+            series.setdefault(row["skill"], [0] * days)[pos] = int(row["mentions"] or 0)
+        top = sorted(series, key=lambda s: -sum(series[s]))[:max(1, int(top_n))]
+        half = days // 2
+        return {"days": [d.isoformat() for d in window],
+                "skills": {s: series[s] for s in top},
+                "delta7": {s: sum(series[s][half:]) - sum(series[s][:half]) for s in top}}
+
     def job_radar(self, days: int = 30, top_n: int = 12) -> list[dict]:
         """近 N 天岗位技能雷达；无历史表数据时回退到当前岗位条目现算。"""
         from datetime import date, timedelta

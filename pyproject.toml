@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "learning-router"
-version = "1.1.0"
+version = "1.2.0"
 description = "个人学习聚合平台：聚合各处学习信息，去重、打标、评分，生成每日学习简报和学习卡片"
 readme = "README.md"
 requires-python = ">=3.10"

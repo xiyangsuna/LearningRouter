@@ -16,7 +16,8 @@ from pathlib import Path
 
 from ..http_client import fetch_bytes
 from ..models import LearningItem
-from ..skills import extract_job_skills, job_radar, job_skill_counts
+from ..skills import (extract_job_skills, extract_non_skill_requirements,
+                      job_radar, job_skill_counts)
 from .rss_aggregator import tag_item
 
 HN_API = "https://hn.algolia.com/api/v1"
@@ -79,7 +80,9 @@ def _job_item(title: str, url: str, platform: str, summary: str,
         published_at=published_at, heat=float(len(skills) * 5),
         job_skills=skills,
         extra={"company": company, "location": location, "remote": remote,
-               "salary": salary, "attribution": platform})
+               "salary": salary, "attribution": platform,
+               "non_skill_requirements": extract_non_skill_requirements(
+                   f"{title} {summary}")})
     return tag_item(item)
 
 

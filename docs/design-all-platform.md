@@ -162,10 +162,11 @@ job_skills: list[str]# 岗位条目抽取的技能需求（仅 job 类型有意�
 - [ ] 证书目录 ≥20 张，MLS-C01/AI-102/TensorFlow 退役状态与替代正确
 - [ ] 旧数据库打开不报错（迁移守卫），收藏/已读不丢
 
-### Phase B：目录增量与模型动态细化
+### Phase B：目录增量与模型动态细化（✅ 已交付 v1.2.0，2026-12-12）
 
 范围：DeepLearning.AI/Google Skills Sitemap 增量发现新课；OpenRouter/Ollama 子源接入模型频道（价格/上下文/本地可跑标记）；证书链接月度存活复核脚本；课程死链自动标记。
 验收：外部课程 ≥60 门且存活状态可查；模型频道含价格与上下文信息；证书复核报告可一键生成。
+交付证据：联网实测外部课程 97 门（DeepLearning.AI sitemap 42、Google Skills 目录 16、Microsoft Learn 27、精选种子 25，去重后 97）；模型目录 24 条（OpenRouter 价格/上下文 + Ollama 规模/拉取数）；`cert-check` 复核 26 张证书官方链接：存活 23、失效 0、未知 3（报告 docs/cert-liveness-report.md）；`check-links` 首轮 60 门课程全部存活，失效课程自动退出学习路径。同期完成：证书↔课程备考映射（26 张全覆盖）、雷达非技能桶修复（English 不再污染排名）、14 天趋势（按发布日期回填）与技能差距、前端全面重设计（docs/design-frontend.md）。
 
 ### Phase C：信号深化
 

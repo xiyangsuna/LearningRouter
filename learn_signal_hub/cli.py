@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .collectors import SOURCE_NAMES, collect_all
 from .collectors.favorites import add_favorite, import_favorites
-from .config import interest_weights, load_config
+from .config import interest_weights, load_config, my_skills as config_my_skills
 from .models import LearningItem, normalize_url
 from .portability import parse_opml, render_bookmarks_html, render_csv, render_opml
 from .pipeline.daily_brief import load_sample_items, render_brief
@@ -176,6 +176,17 @@ def main(argv: list[str] | None = None) -> int:
     rd = sub.add_parser("radar", help="岗位技能雷达（市场在要什么技能）")
     rd.add_argument("--sample", action="store_true", help="用离线样例岗位计算")
     rd.add_argument("--days", type=_positive_int, default=30, help="统计天数（默认 30）")
+    rd.add_argument("--trend", action="store_true", help="显示 14 天趋势与 7 天涨跌")
+    rd.add_argument("--gap", action="store_true", help="只看我的技能差距（config.my_skills 之外）")
+
+    cl = sub.add_parser("check-links", help="检查课程/证书链接存活并写回数据库（顺序、限量）")
+    cl.add_argument("--type", choices=["course", "cert", "all"], default="course",
+                    help="检查哪类条目（默认 course）")
+    cl.add_argument("--limit", type=_positive_int, default=60, help="最多检查条数（默认 60）")
+
+    cc = sub.add_parser("cert-check", help="证书官方链接存活复核，生成 Markdown 报告")
+    cc.add_argument("--output", default="docs/cert-liveness-report.md",
+                    help="报告输出路径（默认 docs/cert-liveness-report.md）")
 
     io_ = sub.add_parser("import-opml", help="从 OPML 导入 RSS 订阅到 config.json（FreshRSS/Miniflux/Feedly 导出）")
     io_.add_argument("source", help="OPML 文件路径")
@@ -302,6 +313,8 @@ def main(argv: list[str] | None = None) -> int:
                     store.record_source_health(source, source not in errors,
                                                per_source.get(source, 0),
                                                errors.get(source, ""))
+                # 岗位信号按发布日期分桶回填历史（趋势的诚实来源），再补今日快照
+                store.backfill_job_signals()
                 from .skills import job_skill_counts as _jsc
                 from datetime import date as _date
                 job_items = [i for i in items if i.item_type == "job"]
@@ -312,20 +325,107 @@ def main(argv: list[str] | None = None) -> int:
                       f"去重更新 {result['updated']}，库中共 {store.count()} 条。")
             return 0
         if args.cmd == "radar":
+            from .skills import enriched_radar, radar_non_skill, skill_gap
+            mine = config_my_skills(config)
             if args.sample:
-                from .skills import job_radar as _radar
-                rows = _radar(load_sample_items())
-                total = sum(1 for i in load_sample_items() if i.item_type == "job")
+                items = load_sample_items()
+                total = sum(1 for i in items if i.item_type == "job")
             else:
-                rows = store.job_radar(days=args.days)
+                store.backfill_job_signals()
+                items = store.all_learning_items(limit=2000)
                 total = store.stats()["by_type"].get("job", 0)
+            if args.gap:
+                gaps = skill_gap(items, mine)
+                if not mine:
+                    print("尚未配置 my_skills：在 config.json 里写 \"my_skills\": [\"Python\", ...] 后再看差距。")
+                    return 0
+                if not gaps:
+                    print("暂无差距：雷达 Top 技能都在你的 my_skills 里，或岗位信号不足。")
+                    return 0
+                print(f"我的技能差距（已掌握：{'、'.join(mine)}；基于 {total} 条岗位信号）：")
+                for row in gaps:
+                    bar = "█" * max(1, round(row["share"] * 20))
+                    delta = row.get("delta7")
+                    dnote = f"，近7天 {'▲' if (delta or 0) > 0 else '▼' if (delta or 0) < 0 else '—'}{abs(delta)}" if delta is not None else ""
+                    print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）{dnote}")
+                return 0
+            rows = enriched_radar(items, my_skills=mine)
             if not rows:
                 print("暂无岗位信号：先运行 collect 采集岗位源（jobs），或 radar --sample 看样例。")
                 return 0
             print(f"岗位技能雷达（近 {args.days} 天，基于 {total} 条岗位信号）：")
             for row in rows:
                 bar = "█" * max(1, round(row["share"] * 20))
-                print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）")
+                gap_note = "（差距）" if row.get("gap") else ""
+                print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）{gap_note}")
+                if args.trend and row.get("trend"):
+                    blocks = "▁▂▃▄▅▆▇█"
+                    peak = max(1, max(row["trend"]))
+                    spark = "".join(blocks[min(7, round(7 * v / peak))] for v in row["trend"])
+                    delta = row.get("delta7")
+                    dnote = f"近7天 {'▲' if (delta or 0) > 0 else '▼' if (delta or 0) < 0 else '—'}{abs(delta)}" if delta is not None else "无历史"
+                    print(f"             14天 {spark} {dnote}")
+            non_skill = radar_non_skill(items)
+            if non_skill:
+                print("非技能要求（不进排名）：" +
+                      "、".join(f"{r['skill']} {r['mentions']} 次" for r in non_skill))
+            return 0
+        if args.cmd == "check-links":
+            from .liveness import check_urls
+            types = ("course", "cert") if args.type == "all" else (args.type,)
+            rows = [r for r in store.list_items(limit=1000) if r["item_type"] in types]
+            rows = rows[:args.limit]
+            if not rows:
+                print("库里没有可检查的条目：先运行 collect 采集课程/证书。")
+                return 0
+            print(f"顺序检查 {len(rows)} 条链接（带延迟，礼貌请求）…")
+            results = check_urls([r["url"] for r in rows], cap=args.limit)
+            counts = {"alive": 0, "dead": 0, "unknown": 0}
+            for row in rows:
+                res = results.get(row["url"])
+                if res is None:
+                    continue
+                store.update_item_extra(row["id"], {
+                    "liveness_status": res["status"],
+                    "liveness_checked_at": res["checked_at"],
+                    "liveness_http_status": res["http_status"],
+                    "liveness_final_url": res["final_url"],
+                    "liveness_redirected": res["redirected"]})
+                counts[res["status"]] += 1
+                if res["status"] == "dead":
+                    print(f"  失效：{row['title']}（{row['url']}，HTTP {res['http_status']}）")
+            print(f"检查完成：存活 {counts['alive']}，失效 {counts['dead']}，"
+                  f"未知 {counts['unknown']}。结果已写回数据库，失效课程会自动退出学习路径。")
+            return 0
+        if args.cmd == "cert-check":
+            from .collectors.certs import cert_catalog
+            from .liveness import check_urls, render_cert_liveness_report
+            catalog = cert_catalog()
+            print(f"顺序复核 {len(catalog)} 张证书的官方链接…")
+            results = check_urls([c["official_url"] for c in catalog], cap=len(catalog))
+            report = render_cert_liveness_report(catalog, results)
+            out = Path(args.output)
+            if not out.is_absolute():
+                out = ROOT / out
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(report, encoding="utf-8")
+            # 同步写回库中证书条目的存活状态（站点证书表用）
+            cert_rows = {r["extra"].get("code"): r
+                         for r in store.list_items(item_type="cert", limit=100)}
+            for cert in catalog:
+                res = results.get(cert["official_url"])
+                row = cert_rows.get(cert["code"])
+                if res and row:
+                    store.update_item_extra(row["id"], {
+                        "liveness_status": res["status"],
+                        "liveness_checked_at": res["checked_at"],
+                        "liveness_http_status": res["http_status"],
+                        "liveness_final_url": res["final_url"],
+                        "liveness_redirected": res["redirected"]})
+            alive = sum(1 for r in results.values() if r["status"] == "alive")
+            dead = sum(1 for r in results.values() if r["status"] == "dead")
+            print(f"复核完成：存活 {alive}，失效 {dead}，未知 {len(results) - alive - dead}。")
+            print(f"报告已写入 {out}")
             return 0
         if args.cmd == "brief":
             items = _items_for(args, config, store)
@@ -336,7 +436,8 @@ def main(argv: list[str] | None = None) -> int:
                 except (TypeError, ValueError):
                     top_n = 10
             brief = render_brief(items, weights, top_n=max(0, top_n),
-                                 personal_weights=store.personal_tag_weights())
+                                 personal_weights=store.personal_tag_weights(),
+                                 my_skills=config_my_skills(config))
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(brief, encoding="utf-8"); print(f"已写入 {args.output}")
@@ -383,9 +484,12 @@ def main(argv: list[str] | None = None) -> int:
                 _print_items(rows)
             return 0
         if args.cmd == "path":
+            from .skills import skill_gap as _gap
             items = _items_for(args, config, store)
+            gaps = [g["skill"] for g in _gap(items, config_my_skills(config))]
             text = render_path_markdown(
-                learning_path(items, topic=args.topic, interests=list(weights)), args.topic)
+                learning_path(items, topic=args.topic, interests=list(weights),
+                              gap_skills=gaps), args.topic)
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")

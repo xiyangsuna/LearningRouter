@@ -14,7 +14,7 @@ from pathlib import Path
 from ..collectors import collect_all
 from ..collectors.rss_aggregator import dedup_items, tag_item
 from ..models import ITEM_TYPE_LABELS, LearningItem
-from ..skills import job_radar
+from ..skills import enriched_radar, radar_non_skill, skill_gap
 from .learning import LEARNABLE_TYPES, make_card, project_ideas
 from .scoring import rank_items
 
@@ -40,7 +40,8 @@ def load_sample_items() -> list[LearningItem]:
 def render_brief(items: list[LearningItem],
                  interests: list[str] | dict[str, float] | None = None,
                  today: str | None = None, top_n: int = 10,
-                 personal_weights: dict[str, float] | None = None) -> str:
+                 personal_weights: dict[str, float] | None = None,
+                 my_skills: list[str] | None = None) -> str:
     today = today or date.today().isoformat()
     ranked = rank_items(items, interests, personal_weights=personal_weights)[:top_n]
     lines = [f"# 每日学习简报 · {today}", "",
@@ -63,13 +64,28 @@ def render_brief(items: list[LearningItem],
             lines.append(f"- **[{item.title}]({item.url})**（{item.platform or item.source} · 分数 {score}）")
             if item.summary:
                 lines.append(f"  - {item.summary}")
-    radar = job_radar(items)
+    radar = enriched_radar(items, my_skills=my_skills)
     if radar:
         job_total = sum(1 for i in items if i.item_type == "job")
         lines += ["", "## 岗位技能雷达", "",
                   f"近 {job_total} 条岗位信号中，技能需求 Top {len(radar)}（学什么先看市场要什么）：", ""]
         for row in radar:
-            lines.append(f"- **{row['skill']}**：{row['mentions']} 次提及（{row['share']:.0%}）")
+            delta = row.get("delta7")
+            trend_note = ""
+            if delta is not None:
+                trend_note = f"，近 7 天 {'▲' if delta > 0 else '▼' if delta < 0 else '—'}{abs(delta)}"
+            gap_note = "（我的差距）" if row.get("gap") else ""
+            lines.append(f"- **{row['skill']}**：{row['mentions']} 次提及（{row['share']:.0%}）{trend_note}{gap_note}")
+        non_skill = radar_non_skill(items)
+        if non_skill:
+            lines.append("- 非技能要求（不进排名）：" +
+                         "、".join(f"{r['skill']} {r['mentions']} 次" for r in non_skill))
+        gaps = skill_gap(items, my_skills)
+        if gaps:
+            lines += ["", "### 我的技能差距", "",
+                      "市场在要、你还没标记掌握的技能（学习路径已优先排这些）：", ""]
+            for row in gaps:
+                lines.append(f"- **{row['skill']}**：{row['mentions']} 次提及（{row['share']:.0%}）")
     courses_certs = [(i, s) for i, s in all_ranked if i.item_type in ("course", "cert")][:5]
     if courses_certs:
         lines += ["", "## 课程与证书动态", ""]
@@ -77,7 +93,19 @@ def render_brief(items: list[LearningItem],
             note = ""
             if item.item_type == "cert" and item.extra.get("status") == "retired":
                 note = f"（⚠ 已退役，替代：{item.extra.get('replaced_by', '')}）"
+            if item.item_type == "course" and item.extra.get("liveness_status") == "dead":
+                note = "（链接已失效）"
             lines.append(f"- **[{item.title}]({item.url})**（{item.platform or item.source}{note}）")
+        # 证书备考映射：挑在考证书里与差距技能最相关的两张给出备考课
+        gap_names = {g["skill"] for g in skill_gap(items, my_skills)}
+        active_certs = [i for i in items if i.item_type == "cert"
+                        and i.extra.get("status") != "retired"
+                        and i.extra.get("prep_courses")]
+        active_certs.sort(key=lambda i: -len(gap_names & set(i.extra.get("cert_skills") or [])))
+        for cert in active_certs[:2]:
+            prep = cert.extra.get("prep_courses") or []
+            lines.append(f"- {cert.extra.get('code', '')} 备考：" +
+                         "、".join(f"[{p['title']}]({p['url']})" for p in prep[:3]))
     lines += ["", "## 按主题分组", ""]
     groups: dict[str, list[str]] = defaultdict(list)
     for item, _ in ranked:

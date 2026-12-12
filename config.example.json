@@ -150,7 +150,11 @@
     },
     "courses": {
       "enabled": true,
-      "limit": 20
+      "limit": 25,
+      "sitemap_limit": 35,
+      "google_limit": 15,
+      "check_liveness": true,
+      "liveness_cap": 60
     },
     "jobs": {
       "enabled": true,
@@ -162,6 +166,11 @@
     "github_releases": {
       "enabled": true,
       "per_repo": 2
+    },
+    "models": {
+      "enabled": true,
+      "openrouter_limit": 16,
+      "ollama_limit": 16
     }
   },
   "database": "data/learning_router.db",
@@ -170,5 +179,10 @@
   },
   "storage": {
     "db_path": "data/learning_router.db"
-  }
+  },
+  "my_skills": [
+    "Python",
+    "Java",
+    "Prompt"
+  ]
 }

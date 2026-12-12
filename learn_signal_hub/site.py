@@ -23,7 +23,8 @@ from pathlib import Path
 from .collectors import PUBLIC_SOURCE_NAMES, collect_all
 from .collectors.rss_aggregator import dedup_items
 from .models import ITEM_TYPE_LABELS, LearningItem, is_safe_http_url
-from .skills import job_radar
+from .config import my_skills as _config_my_skills
+from .skills import enriched_radar, radar_non_skill, skill_gap
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
 from .pipeline.scoring import rank_items
@@ -54,7 +55,12 @@ _META_KEYS = ("language", "repo", "version", "server_name", "transport", "status
               "code", "issuer", "level", "validity", "replaced_by", "official_url",
               "free", "curated", "duration_minutes", "company", "location", "remote",
               "salary", "model_id", "likes", "downloads", "pipeline_tag",
-              "arxiv_id", "channel", "node", "subreddit")
+              "arxiv_id", "channel", "node", "subreddit",
+              # Phase B：存活状态 / 模型结构化字段 / 备考映射
+              "liveness_status", "liveness_checked_at", "liveness_http_status",
+              "model_kind", "context_length", "price_prompt_per_1m",
+              "price_completion_per_1m", "local_runnable", "sizes", "pulls",
+              "modality", "credential_type", "discovery")
 
 
 def item_to_public(item: LearningItem, score: float) -> dict:
@@ -94,7 +100,8 @@ def build_site_data(items: list[LearningItem],
                     data_source: str = "离线样例",
                     generated_at: str | None = None,
                     top_n: int = 10,
-                    errors: dict[str, str] | None = None) -> dict:
+                    errors: dict[str, str] | None = None,
+                    my_skills: list[str] | None = None) -> dict:
     """把条目组装成公网站点数据（条目、简报、路径、频道、雷达、证书、来源健康）。"""
     items = dedup_items(public_items(items))
     top_n = max(0, int(top_n))
@@ -115,14 +122,26 @@ def build_site_data(items: list[LearningItem],
             "degraded": source in (errors or {}),
             "error": (errors or {}).get(source, "")[:200],
         })
-    certs = [{"name": c["meta"].get("cert_name") or c["title"], "title": c["title"],
-              "url": c["url"], "issuer": c["meta"].get("issuer", c["platform"]),
-              "code": c["meta"].get("code", ""), "level": c["meta"].get("level", ""),
-              "validity": c["meta"].get("validity", ""),
-              "status": c["meta"].get("status", "active"),
-              "replaced_by": c["meta"].get("replaced_by", ""),
-              "skills": c["skills"]}
-             for c in cards if c["item_type"] == "cert"]
+    cert_by_id = {i.id: i for i in items}
+    certs = []
+    for c in cards:
+        if c["item_type"] != "cert":
+            continue
+        src = cert_by_id.get(c["id"])
+        extra = (src.extra if src else {}) or {}
+        certs.append({
+            "name": c["meta"].get("cert_name") or c["title"], "title": c["title"],
+            "url": c["url"], "issuer": c["meta"].get("issuer", c["platform"]),
+            "code": c["meta"].get("code", ""), "level": c["meta"].get("level", ""),
+            "validity": c["meta"].get("validity", ""),
+            "status": c["meta"].get("status", "active"),
+            "replaced_by": c["meta"].get("replaced_by", ""),
+            "skills": c["skills"],
+            "liveness": {"status": extra.get("liveness_status", "unknown"),
+                         "checked_at": extra.get("liveness_checked_at", ""),
+                         "http_status": extra.get("liveness_http_status")},
+            "prep_courses": extra.get("prep_courses") or [],
+        })
     brief_sections = {}
     for item_type in ITEM_TYPE_LABELS:
         section = [c for c in cards if c["item_type"] == item_type][:3]
@@ -139,17 +158,22 @@ def build_site_data(items: list[LearningItem],
             "platforms": dict(Counter(c["platform"] for c in cards)),
         },
         "channels": channels,
-        "job_radar": job_radar(items),
+        "job_radar": enriched_radar(items, my_skills=my_skills),
+        "skill_gap": skill_gap(items, my_skills),
+        "radar_non_skill": radar_non_skill(items),
+        "my_skills": list(my_skills or []),
         "certs": certs,
         "courses": [c for c in cards if c["item_type"] == "course"],
         "source_health": health,
         "brief_sections": brief_sections,
         "items": cards,
         "brief_top": cards[:top_n],
-        "brief_markdown": render_brief(items, interests, top_n=top_n),
+        "brief_markdown": render_brief(items, interests, top_n=top_n,
+                                       my_skills=my_skills),
         "project_ideas": project_ideas(items),
         # 公网页面只展示前 20 步，避免路径过长；完整路径本地 CLI 生成
-        "path": learning_path(items, interests=list(interests) if interests else None)[:20],
+        "path": learning_path(items, interests=list(interests) if interests else None,
+                              gap_skills=[g["skill"] for g in skill_gap(items, my_skills)])[:20],
     }
 
 
@@ -191,6 +215,14 @@ def collect_for_site(config: dict | None = None, sample: bool = False,
         return public_items(load_sample_items()), "离线样例", {}
     items, errors = collect_all(config, sources=PUBLIC_SOURCES, sample=False)
     items = public_items(items)
+    if items:
+        # 存活检查（顺序+限量）：课程死链自动标记、证书链接状态进站点。
+        # 检查本身失败不影响站点生成（状态保持 unknown）。
+        try:
+            from .liveness import annotate_liveness
+            annotate_liveness(items, cap=140, delay=0.12, item_types=("course", "cert"))
+        except Exception:
+            pass
     if not items:
         return public_items(load_sample_items()), "离线样例（联网采集无数据，自动兜底）", errors
     if errors:
@@ -205,7 +237,7 @@ def build_site(config: dict | None = None, sample: bool = False, store=None,
     """一键生成公网站点，返回 {条目数, 数据来源, 文件路径}。"""
     items, data_source, errors = collect_for_site(config, sample=sample, store=store)
     data = build_site_data(items, interests=interests, data_source=data_source,
-                           errors=errors)
+                           errors=errors, my_skills=_config_my_skills(config or {}))
     files = write_site(data, out_dir)
     return {"total": data["stats"]["total"], "data_source": data_source,
             "generated_at": data["generated_at"], "files": files, "data": data}

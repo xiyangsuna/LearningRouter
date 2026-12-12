@@ -66,12 +66,14 @@ def test_collect_all_sample_covers_all_sources():
     sources = {i.source for i in items}
     assert {"github", "arxiv", "hackernews", "v2ex", "reddit",
             "youtube", "bilibili", "favorites", "huggingface", "mcp_registry",
-            "producthunt", "courses", "jobs", "certs", "github_releases"} <= sources
+            "producthunt", "courses", "jobs", "certs", "github_releases",
+            "models"} <= sources
     assert len(items) >= 60
     assert set(SOURCE_NAMES) == {"github", "rss", "arxiv", "hackernews",
                                  "v2ex", "reddit", "video", "favorites",
                                  "huggingface", "mcp_registry", "producthunt",
-                                 "courses", "jobs", "certs", "github_releases"}
+                                 "courses", "jobs", "certs", "github_releases",
+                                 "models"}
     # 八类信息全部覆盖
     assert {i.item_type for i in items} == {"news", "paper", "project", "course",
                                             "cert", "job", "tool", "video"}

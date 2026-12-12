@@ -6,9 +6,10 @@
 - demo / doctor、OPML 与书签 HTML 导入导出、CSV 导出、人话报错、LICENSE/CI/Docker/贡献与变更文档。
 - **全平台扩展 Phase A（v1.1.0）**：八类信息体系（资讯/论文/项目/课程/证书/岗位/工具模型/视频）+ 7 个新采集通道（HF/MCP 注册表/Product Hunt/课程/岗位/证书/GitHub Releases）+ RSS 官方订阅包 + YouTube 频道 RSS + 岗位技能雷达 + 频道化界面与来源健康。设计与验收见 [docs/design-all-platform.md](docs/design-all-platform.md)。
 
-## 全平台扩展后续（Phase B/C，见设计文档）
-- Phase B：证书↔课程备考映射、岗位雷达周趋势与「我的技能差距」、课程完成状态、更多中文源（B 站 UP 主 RSSHub 式公开源评估）、来源健康历史曲线。
-- Phase C：技能图谱可视化、跨平台同一事件聚合（同一模型发布多源合并）、周报、个人技能画像与证书推荐。
+- **全平台扩展 Phase B（v1.2.0）**：课程增量发现（DeepLearning.AI sitemap + Google Skills 目录，外部课程 97 门）+ 链接存活检查（失效自动标记/退出路径、`cert-check` 报告）+ 证书↔课程备考映射（26 张全覆盖）+ OpenRouter/Ollama 模型目录 + 雷达非技能桶修复、14 天趋势与「我的技能差距」+ 前端全面重设计（频道开关台、雷达信号条、深色模式；见 docs/design-frontend.md）。证据：87/87 测试通过；联网实测课程 97 门（DLAI 42/Google 16）、模型 24 条、证书复核报告 docs/cert-liveness-report.md。
+
+## 全平台扩展后续（Phase C，见设计文档）
+- Phase C：技能图谱可视化、跨平台同一事件聚合（同一模型发布多源合并）、周报、个人技能画像与证书推荐、课程完成状态、来源健康历史曲线、更多中文源（B 站 UP 主 RSSHub 式公开源评估）。
 
 ## P2（后续，按价值排序，未承诺时间）
 1. **全文抓取与离线阅读**：对摘要型 RSS 抓原文正文提取（对标 Miniflux/FreshRSS 全文抓取、Karakeep 页面存档），存本地可搜索；需处理版权与 robots，只存个人使用。

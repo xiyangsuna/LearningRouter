@@ -25,7 +25,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from ..collectors import SOURCE_NAMES, collect_all
-from ..config import interest_weights, load_config
+from ..config import interest_weights, load_config, my_skills as config_my_skills
 from ..models import LearningItem, is_safe_http_url
 from ..pipeline.daily_brief import render_brief
 from ..pipeline.learning import learning_path, make_card
@@ -40,7 +40,9 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'unsafe-inline'; "
-        "style-src 'unsafe-inline'; img-src 'self' data: https:; "
+        "style-src 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: https:; "
         "connect-src 'self'; frame-ancestors 'none'"),
 }
 
@@ -180,12 +182,27 @@ def make_handler(store: LearningStore, config: dict):
                 items = store.all_learning_items()
                 personal = store.personal_tag_weights()
                 return self._send(200, {
-                    "markdown": render_brief(items, weights, personal_weights=personal),
+                    "markdown": render_brief(items, weights, personal_weights=personal,
+                                             my_skills=config_my_skills(config)),
                     "items": self._ranked_dicts(items)[:10]})
             if path == "/api/stats":
                 return self._send(200, store.stats())
             if path == "/api/radar":
-                return self._send(200, {"radar": store.job_radar(),
+                from ..skills import enriched_radar, radar_non_skill, skill_gap
+                store.backfill_job_signals()
+                items = store.all_learning_items(limit=2000)
+                mine = config_my_skills(config)
+                trend = store.job_radar_trend()
+                rows = enriched_radar(items, my_skills=mine)
+                # 趋势优先用历史表（跨采集积累），条目现算兜底
+                for row in rows:
+                    if row["skill"] in trend["skills"]:
+                        row["trend"] = trend["skills"][row["skill"]]
+                        row["delta7"] = trend["delta7"].get(row["skill"], row.get("delta7"))
+                return self._send(200, {"radar": rows,
+                                        "skill_gap": skill_gap(items, mine),
+                                        "radar_non_skill": radar_non_skill(items),
+                                        "trend_days": trend["days"],
                                         "jobs": store.stats()["by_type"].get("job", 0)})
             if path == "/api/sources":
                 return self._send(200, {"sources": store.source_health(),
@@ -193,9 +210,12 @@ def make_handler(store: LearningStore, config: dict):
             if path == "/api/tags":
                 return self._send(200, {"tags": store.stats()["tags"]})
             if path == "/api/path":
+                from ..skills import skill_gap
+                items = store.all_learning_items()
+                gaps = [g["skill"] for g in skill_gap(items, config_my_skills(config))]
                 return self._send(200, {"path": learning_path(
-                    store.all_learning_items(), topic=query.get("topic", ""),
-                    interests=list(weights))})
+                    items, topic=query.get("topic", ""),
+                    interests=list(weights), gap_skills=gaps)})
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):

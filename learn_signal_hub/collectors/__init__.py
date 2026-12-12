@@ -13,14 +13,14 @@ from pathlib import Path
 
 from ..models import LearningItem
 from . import (arxiv, certs, courses, favorites, github_releases, github_trending,
-               hackernews, huggingface, jobs, mcp_registry, producthunt, reddit,
-               rss_aggregator, v2ex, video)
+               hackernews, huggingface, jobs, mcp_registry, models_catalog,
+               producthunt, reddit, rss_aggregator, v2ex, video)
 from .rss_aggregator import dedup_items
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_NAMES = ["github", "rss", "arxiv", "hackernews", "v2ex", "reddit", "video",
                 "favorites", "huggingface", "mcp_registry", "producthunt",
-                "courses", "jobs", "certs", "github_releases"]
+                "courses", "jobs", "certs", "github_releases", "models"]
 # 公网可见来源（个人收藏永远不进公网数据）
 PUBLIC_SOURCE_NAMES = [s for s in SOURCE_NAMES if s != "favorites"]
 
@@ -39,7 +39,8 @@ def _sample(source: str) -> list[LearningItem]:
             "producthunt": producthunt.sample_items,
             "courses": courses.sample_items, "jobs": jobs.sample_items,
             "certs": certs.sample_items,
-            "github_releases": github_releases.sample_items}[source]()
+            "github_releases": github_releases.sample_items,
+            "models": models_catalog.sample_items}[source]()
 
 
 def _int_cfg(cfg: dict, key: str, default: int) -> int:
@@ -122,7 +123,15 @@ def collect_source(source: str, config: dict | None = None,
     if source == "producthunt":
         return producthunt.fetch_producthunt(_int_cfg(cfg, "limit", 15))
     if source == "courses":
-        return courses.fetch_courses(_int_cfg(cfg, "limit", 20))
+        return courses.fetch_courses(
+            _int_cfg(cfg, "limit", 25),
+            sitemap_limit=_int_cfg(cfg, "sitemap_limit", 35),
+            google_limit=_int_cfg(cfg, "google_limit", 15),
+            check_liveness=bool(cfg.get("check_liveness", False)),
+            liveness_cap=_int_cfg(cfg, "liveness_cap", 60))
+    if source == "models":
+        return models_catalog.fetch_models(_int_cfg(cfg, "openrouter_limit", 12),
+                                           _int_cfg(cfg, "ollama_limit", 12))
     if source == "jobs":
         return jobs.fetch_jobs(_int_cfg(cfg, "limit_per_source", 30))
     if source == "certs":

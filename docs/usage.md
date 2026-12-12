@@ -19,7 +19,7 @@ python3 -m learn_signal_hub.cli serve --port 8000  # 打开 http://127.0.0.1:800
 
 1. **采集**：`collect` 联网采集全部启用信息源并入库去重；`collect --sample` 用离线样例；`collect --source arxiv --source hackernews` 只采指定源。
 2. **看简报**：`brief` 输出 Markdown 每日简报（今日信号、分频道小节：今日资讯/论文/项目/工具与模型/视频、岗位技能雷达、课程与证书动态、主题分组、学习卡片、3 个小项目建议）；`brief --output output/brief.md` 写文件。
-3. **看市场要什么技能**：`radar` 输出岗位技能雷达（近 30 天岗位信号的技能提及排行，`--sample` 离线样例、`--days N` 改窗口）；网页仪表盘与公网页面也有雷达视图。学什么先看市场要什么，再用 `path --topic <技能>` 排学习路径。
+3. **看市场要什么技能**：`radar` 输出岗位技能雷达（近 30 天岗位信号的技能提及排行，`--sample` 离线样例、`--days N` 改窗口）；`radar --trend` 看 14 天趋势与近 7 天涨跌（按岗位发布日期回填，无历史的日子不补造）；在 config.json 写 `my_skills` 后 `radar --gap` 只看你的技能差距，学习路径会自动优先排差距技能；网页仪表盘与公网页面也有雷达视图。学什么先看市场要什么，再用 `path --topic <技能>` 排学习路径。课程/证书链接失效可用 `check-links` 复查（失效课程自动退出路径），证书官方链接用 `cert-check` 生成复核报告（docs/cert-liveness-report.md），站点证书表点「备考 N 门」可展开每张证书的备考课程。
 4. **收藏与反馈**：网页仪表盘里点收藏/已读/👍/👎/笔记，或 CLI `add <url> --title ... --tags AI,Python`。反馈会反哺排序：喜欢的同类内容往前排，不喜欢的往后排。
 5. **学习路径**：`path --topic AI` 按难度（入门→进阶→高级）生成路径；网页里点「学习路径」也可看。
 6. **导出**：`export --format md|json|csv|html --output <文件>`（html 为浏览器书签格式）。

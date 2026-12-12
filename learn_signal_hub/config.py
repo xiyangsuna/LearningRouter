@@ -49,13 +49,18 @@ DEFAULT_CONFIG: dict = {
         "huggingface": {"enabled": True, "papers_limit": 10, "models_limit": 10},
         "mcp_registry": {"enabled": True, "limit": 15},
         "producthunt": {"enabled": True, "limit": 15},
-        "courses": {"enabled": True, "limit": 20},
+        "courses": {"enabled": True, "limit": 25, "sitemap_limit": 35,
+                    "google_limit": 15, "check_liveness": True, "liveness_cap": 60},
         "jobs": {"enabled": True, "limit_per_source": 30},
         "certs": {"enabled": True},
         "github_releases": {"enabled": True, "per_repo": 2},
+        "models": {"enabled": True, "openrouter_limit": 16, "ollama_limit": 16},
     },
     "database": "data/learning_router.db",
     "brief": {"top_n": 10},
+    # 你已掌握的技能（技能名与雷达词典一致）：雷达据此算「我的技能差距」。
+    # 改成你自己的真实技能；为空则不计算差距。
+    "my_skills": ["Python", "Java", "Prompt"],
 }
 
 
@@ -91,6 +96,16 @@ def load_config(path: str | Path | None = None) -> dict:
                 config["interests"] = data["interests"]
             return config
     return deepcopy(DEFAULT_CONFIG)
+
+
+def my_skills(config: dict) -> list[str]:
+    """用户已掌握技能（config.my_skills），供技能差距计算；写错类型时安全回退空。"""
+    raw = (config or {}).get("my_skills") or []
+    if isinstance(raw, str):
+        return [s.strip() for s in raw.split(",") if s.strip()]
+    if isinstance(raw, list):
+        return [str(s) for s in raw if str(s).strip()]
+    return []
 
 
 def interest_list(config: dict) -> list[str]:

@@ -34,7 +34,7 @@ GET /api/brief            → {"markdown": "...", "items": [排名前10]}（简�
 GET /api/stats            → {total, by_source, by_type, by_platform, tags, favorites, read, notes}
 GET /api/tags             → {"tags": {标签: 条数}}
 GET /api/path?topic=AI    → {"path": [{step, title, url, difficulty, score, goal}]}（只含可学类型）
-GET /api/radar            → {"radar": [{skill, mentions, share}], "jobs": n}  岗位技能雷达
+GET /api/radar            → {"radar": [{skill, mentions, share, trend[14], delta7, gap}], "skill_gap": [...], "radar_non_skill": [...], "jobs": n}  岗位技能雷达（含 14 天趋势与技能差距；English 等软性要求在 radar_non_skill，不进排名）
 GET /api/sources          → {"sources": [{source, items, healthy, last_ok_at, last_error}],
                               "channels": {item_type: 条数}}  来源健康
 ```
