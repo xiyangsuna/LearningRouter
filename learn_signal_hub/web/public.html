@@ -246,6 +246,51 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
 .row.done h3 a{color:var(--muted)}
 .badge.done-b{color:var(--good);border-color:var(--good)}
 @media (max-width:767px){.rec-row{grid-template-columns:44px minmax(0,1fr)}.rec-row .row-actions{grid-column:2;flex-direction:row;flex-wrap:wrap}.profile-grid{grid-template-columns:1fr}.mastery-row{grid-template-columns:82px minmax(0,1fr) 88px}}
+
+/* ===== 完整推荐路线（v1.4） ===== */
+.view-toggle{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-s);overflow:hidden;flex:none}
+.view-toggle button{min-height:44px;padding:8px 16px;border:0;background:var(--surface);color:var(--muted);font-size:13px;font-weight:600}
+.view-toggle button[aria-pressed="true"]{background:var(--primary-ink);color:#fff}
+[data-theme="dark"] .view-toggle button[aria-pressed="true"]{background:var(--primary);color:#04211D}
+.route-panel{border-top:3px solid var(--primary)}
+.route-summary{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:6px 0 4px}
+.route-summary .big{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--primary-ink)}
+.route-summary .lab{font-size:12px;color:var(--muted)}
+.route-progress{height:10px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.route-progress i{display:block;height:100%;background:var(--primary)}
+.route-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 16px}
+.route-controls select{min-height:40px;padding:7px 9px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit}
+.route-stage{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:14px;background:var(--surface)}
+.route-stage.current-stage{border-color:var(--primary)}
+.stage-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.stage-head h3{margin:0;font-size:15px;font-weight:700}
+.stage-head .snum{font-family:var(--mono);font-size:12px;color:var(--primary-ink);font-weight:700}
+.stage-head .smeta{font-size:12px;color:var(--muted);margin-left:auto}
+.stage-bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.stage-bar i{display:block;height:100%;background:var(--primary)}
+.timeline{position:relative;margin:10px 0 2px;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line-strong)}
+.rstep{position:relative;padding:11px 0 11px 6px;border-bottom:1px solid var(--line)}
+.rstep:last-child{border-bottom:0}
+.rstep .dot{position:absolute;left:-24px;top:14px;width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--good);font-size:11px;font-weight:700}
+.rstep.done .dot{border-color:var(--good);background:var(--primary-soft)}
+.rstep.current .dot{border-color:var(--primary);background:var(--primary);color:#fff}
+.rstep.current{background:var(--surface-2);border-radius:var(--radius-s);padding-left:12px;margin-left:-6px}
+.rstep.done h4 a{color:var(--muted)}
+.rstep h4{margin:0;font-size:14px;font-weight:600;line-height:1.45}
+.rstep h4 a{color:var(--ink)}
+.rstep h4 a:hover{color:var(--primary-ink);text-decoration:none}
+.rstep .sno{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:700;margin-right:6px}
+.heat-chip{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px;background:var(--accent-soft)}
+.new-chip{font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:1px 6px;margin-left:6px}
+.cur-chip{font-size:11px;font-weight:700;color:var(--primary-ink);border:1px solid var(--primary);border-radius:4px;padding:1px 6px;margin-left:6px}
+.rstep .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.week-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.week-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 13px;background:var(--surface-2);font-size:12px;color:var(--muted)}
+.week-card b{color:var(--ink);font-size:13px}
+.route-notes{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}
+.route-notes li{margin:3px 0}
+.checkpoint{font-size:12px;color:var(--muted);padding:6px 0 0 6px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:1023px){
@@ -310,6 +355,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
         <input type="search" id="q" placeholder="搜索标题、摘要、标签、技能" aria-label="搜索学习信号">
         <kbd aria-hidden="true">/</kbd>
       </div>
+      <div class="view-toggle" role="group" aria-label="视图切换"><button type="button" data-main-view="feed" aria-pressed="true">信号流</button><button type="button" data-main-view="route" aria-pressed="false">完整路线</button></div>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深色模式"></button>
       <div class="updated" id="updated">正在加载数据…</div>
     </header>
@@ -319,7 +365,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       <button class="btn" id="retryBtn" type="button">重试</button>
     </div>
 
-    <section aria-label="今日简报精选">
+    <section aria-label="今日简报精选" id="briefSection">
       <div class="brief-strip" id="briefStrip">
         <div class="brief-cell"><span class="rank">01</span><a>加载中</a><p>正在读取今日信号…</p></div>
       </div>
@@ -337,6 +383,12 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
         <button class="btn primary" id="saveProfile" type="button">保存画像</button>
         <button class="btn" id="skipOnboard" type="button">先跳过</button>
       </div>
+    </section>
+
+
+    <section class="panel route-panel" id="routePanel" aria-label="完整推荐路线" hidden>
+      <div class="panel-head"><h2>完整推荐路线</h2><span class="hint">从你的当前学习状态走到目标岗位/证书：基础补齐 → 核心技能 → 项目实战 → 证书备考 → 面试冲刺</span></div>
+      <div id="routeBody"><p class="panel-sub">正在按你的学习情况生成路线…</p></div>
     </section>
 
     <section class="panel rec-panel" id="recPanel" aria-label="为你推荐">
@@ -376,7 +428,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       <p class="panel-sub" style="margin-top:10px">信号来源：HN Who is Hiring、Remote OK、Arbeitnow 的公开岗位。条长为提及占比，趋势柱为近 14 天每日提及（无历史的日子不补造）。</p>
     </section>
 
-    <div class="feed-tools" role="group" aria-label="信息流过滤">
+    <div class="feed-tools" id="feedTools" role="group" aria-label="信息流过滤">
       <select id="tagSel" aria-label="按标签过滤"><option value="">全部标签</option></select>
       <select id="srcSel" aria-label="按来源过滤"><option value="">全部来源</option></select>
       <select id="platSel" aria-label="按平台过滤"><option value="">全部平台</option></select>
@@ -400,7 +452,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
     </div>
     <div class="more-wrap" id="moreWrap"></div>
 
-    <section class="panel" aria-label="每日简报">
+    <section class="panel" id="briefPanel" aria-label="每日简报">
       <div class="panel-head"><h2>每日简报</h2><span class="hint">精选信号与今日小项目</span></div>
       <ol class="brief" id="briefList"></ol>
       <h3 style="font-size:14px;margin:16px 0 6px">今日小项目建议</h3>
@@ -408,12 +460,12 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       <details><summary>简报全文（Markdown）</summary><pre id="briefMd"></pre></details>
     </section>
 
-    <section class="panel" aria-label="学习路径">
-      <div class="panel-head"><h2>学习路径</h2><span class="hint">按难度从入门到高级，失效课程不进路径</span></div>
+    <section class="panel" id="pathPanel" aria-label="简版学习路径">
+      <div class="panel-head"><h2>简版学习路径</h2><span class="hint">按难度排序的简版；分阶段完整路线点上方「完整路线」</span></div>
       <ol class="path" id="pathList"></ol>
     </section>
 
-    <section class="panel" aria-label="证书目录">
+    <section class="panel" id="certPanel" aria-label="证书目录">
       <div class="panel-head"><h2>证书目录</h2><span class="hint">存活状态与备考课程映射，报考前请核对官方页面</span></div>
       <div class="tblwrap"><table>
         <thead><tr><th>证书</th><th>颁发机构</th><th>级别</th><th>有效期</th><th>技能</th><th>状态</th><th>备考</th></tr></thead>
@@ -421,17 +473,17 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       </table></div>
     </section>
 
-    <section class="panel" aria-label="课程频道">
+    <section class="panel" id="coursePanel" aria-label="课程频道">
       <div class="panel-head"><h2>课程频道</h2><span class="hint">外部课程目录，失效链接自动标记</span><span class="spacer"></span><span class="hint mono" id="courseCount"></span></div>
       <div id="courseList"></div>
     </section>
 
-    <section class="panel" aria-label="模型动态">
+    <section class="panel" id="modelPanel" aria-label="模型动态">
       <div class="panel-head"><h2>模型动态</h2><span class="hint">价格、上下文与本地可跑标记</span></div>
       <div id="modelList"></div>
     </section>
 
-    <section class="panel" aria-label="来源健康">
+    <section class="panel" id="healthPanel" aria-label="来源健康">
       <div class="panel-head"><h2>来源健康</h2><span class="hint">每源本轮条数，降级样例如实标注</span></div>
       <div class="health-grid" id="healthGrid"></div>
     </section>
@@ -485,6 +537,12 @@ let favs=new Set(), reads=new Set(), dones=new Set(), skips=new Set();
 syncSets();
 let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{},channels:[],job_radar:[],skill_gap:[],radar_non_skill:[],certs:[],courses:[],source_health:[]};
 let activeChannel="";
+let ROUTE_PREFS={variant:"full",hours:5};
+try{const rp=JSON.parse(localStorage.getItem("lr_route_prefs")||"{}");if(rp.variant==="fast"||rp.variant==="full")ROUTE_PREFS.variant=rp.variant;if(+rp.hours>0)ROUTE_PREFS.hours=Math.min(80,+rp.hours)}catch(e){}
+let ROUTE_PREV_SKILLS=[];
+try{ROUTE_PREV_SKILLS=JSON.parse(localStorage.getItem("lr_route_prev")||"{}").skills||[]}catch(e){}
+let MAIN_VIEW=new URLSearchParams(location.search).get("view")==="route"?"route":"feed";
+function saveRoutePrefs(){try{localStorage.setItem("lr_route_prefs",JSON.stringify(ROUTE_PREFS))}catch(e){}}
 const ICON={
   star:f=>'<svg width="14" height="14" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -500,7 +558,7 @@ const REC_BAND_LABELS=["未接触","入门","进阶","熟练"];
 const REC_DESIRED=[0,1,2,2];
 const REC_NEXT_TABLE={"-2":0.12,"-1":0.45,"0":1.0,"1":0.28,"2":0.05};
 const REC_NOISE_SKILLS=new Set(["Course","Video","Project","Paper","English","Math","Communication","Teamwork","Leadership","Presentation","Documentation","Chinese","Writing"]);
-const REC_ROLE_SKILLS={"Agent 开发工程师":["Agent","RAG","LLM","Python","Eval","MCP"],"AI 应用开发":["AI","LLM","Prompt","RAG","Python"],"Java 开发":["Java","Backend","Data"],"FDE":["FDE","Agent","LLM","Backend"],"前端开发":["Frontend"],"数据工程师":["Data","Python","Backend"]};
+const REC_ROLE_SKILLS={"Agent 开发工程师":["Agent","RAG","LLM","Python","Eval","MCP"],"AI 应用开发":["AI","LLM","Prompt","RAG","Python","Backend","Eval"],"Java 开发":["Java","Backend","Data","DevOps","Security"],"Java后端":["Java","Backend","Data","DevOps","Security"],"FDE":["FDE","Agent","LLM","Backend","Eval","DevOps","Security"],"AI产品经理":["AI","LLM","Prompt","Eval","Data"],"前端开发":["Frontend","Backend"],"数据工程师":["Data","Python","Backend","DevOps"]};
 const REC_HALF_LIFE={course:90,cert:180,job:21,paper:21};
 const REC_DIFF_HINTS={"入门":["入门","beginner","getting started","教程","tutorial","基础"],"进阶":["实战","advanced","深入","架构","原理","production"],"高级":["论文","paper","arxiv","研究","research","证明"]};
 const REC_DIFF_ORDER={"入门":0,"进阶":1,"高级":2};
@@ -783,6 +841,314 @@ function recBundle(items,stateMap,profile,radar,path,certs,topN,nowMs){
 }
 /* RECOMMEND_CORE_END */
 
+/* ROUTE_CORE_START */
+// 与 Python pipeline/route.py 对齐的路线核心（parity 测试守卫：同输入同序 step ids）
+const ROUTE_SKILLS=["AI","LLM","Agent","MCP","RAG","Prompt","Eval","Python","Java","Frontend","Backend","Data","DevOps","Security","FDE","Mobile","Math"];
+const ROUTE_DEPS={"AI":[],"LLM":["AI"],"Prompt":["LLM"],"RAG":["Prompt","LLM","Data","Python"],"Agent":["LLM","Prompt","Python"],"MCP":["Agent","Backend"],"Eval":["RAG","LLM"],"Python":[],"Java":[],"Frontend":[],"Backend":["Data"],"Data":[],"DevOps":["Backend"],"Security":["Backend"],"FDE":["Agent","Backend","Eval"],"Mobile":["Frontend"],"Math":[]};
+const ROUTE_STAGES=[["foundation","基础补齐"],["core","核心技能"],["project","项目实战"],["cert","证书备考"],["interview","面试冲刺"]];
+const ROUTE_EST={course:4.0,video:0.5,paper:1.0,project:6.0,news:0.5,tool:2.0,cert:0.0,job:0.0};
+const ROUTE_INTERVIEW=["面试","面经","interview","八股","刷题","校招","社招","笔试","算法题","leetcode"];
+const ROUTE_SLOT={course:0,learn:0,deepening:1,project:2,cert_prep:0,interview:0};
+function routeCmp(a,b){return a<b?-1:a>b?1:0}
+function routeRound2(v){return Math.round((+v||0)*100)/100}
+function routeLiveness(v){const e=v.extra||{};return e.liveness_status||((e.liveness||{}).status||"")}
+function routeEstHours(v){const e=v.extra||{};const m=+e.duration_minutes||0;if(m>0)return routeRound2(Math.max(0.1,m/60));const h=+e.duration_hours||0;if(h>0)return routeRound2(h);return ROUTE_EST[v.item_type]!==undefined?ROUTE_EST[v.item_type]:1.0}
+const ROUTE_ALIASES={"AI":["ai","人工智能","generative ai"],"LLM":["llm","大模型","language model","大语言模型"],"Agent":["agent","智能体"],"MCP":["mcp","model context"],"RAG":["rag","retrieval","检索增强"],"Prompt":["prompt","提示"],"Eval":["eval","评测","evaluation"],"Python":["python"],"Java":["java","spring"],"Frontend":["frontend","前端","react","vue","typescript"],"Backend":["backend","后端","api","fastapi"],"Data":["data","数据","sql","database"],"DevOps":["devops","kubernetes","docker","k8s"],"Security":["security","安全"],"FDE":["fde","forward deployed"],"Mobile":["mobile","android","ios","移动"],"Math":["math","数学"]};
+function routeAliasHit(title,skill){const aliases=ROUTE_ALIASES[skill]||[skill.toLowerCase()];return aliases.some(a=>{if(/^[\x00-\x7F]+$/.test(a)){const esc=a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp("\\b"+esc+"\\b").test(title)}return title.includes(a)})}
+function routeSelScore(v,skill,raw){let s=raw;const title=(v.title||"").toLowerCase();if(routeAliasHit(title,skill))s+=0.08;const skills=v.skills||[];if(skills[0]===skill)s+=0.03;else if(skills.slice(0,2).includes(skill))s+=0.02;s-=0.015*Math.min(4,Math.max(0,skills.length-1));if(v.item_type==="course"){const e=v.extra||{};if(+e.duration_minutes>0)s+=0.05;if((v.title||"").includes("入口")||title.includes("seed"))s-=0.04}return s}
+function routePrimarySkill(v,active){const cands=(v.skills||[]).filter(s=>active.has(s));if(!cands.length)return null;const order={};(v.skills||[]).forEach((s,i)=>order[s]=i);return cands.sort((a,b)=>routeSelScore(v,b,0)-routeSelScore(v,a,0)||((order[a]!==undefined?order[a]:99)-(order[b]!==undefined?order[b]:99))||routeCmp(a,b))[0]}
+function routeHeatText(h){const pct=Math.round((h.share||0)*100);const d=h.delta7;if(typeof d==="number"&&d)return "市场 "+pct+"% "+(d>0?"↑":"↓")+Math.abs(Math.trunc(d));return "市场 "+pct+"%"}
+function routeCertEntries(views,certs){
+  if(certs&&certs.length)return certs.map(c=>({code:String(c.code||""),title:String(c.title||c.name||""),
+    skills:(c.skills||[]).filter(s=>ROUTE_SKILLS.includes(s)),prep_courses:c.prep_courses||[],
+    status:String(c.status||"active"),replaced_by:String(c.replaced_by||"")}));
+  return views.filter(v=>v.item_type==="cert").map(v=>({code:String((v.extra||{}).code||""),title:v.title,
+    skills:(((v.extra||{}).cert_skills)||v.skills||[]).filter(s=>ROUTE_SKILLS.includes(s)),
+    prep_courses:(v.extra||{}).prep_courses||[],status:String((v.extra||{}).status||"active"),
+    replaced_by:String((v.extra||{}).replaced_by||"")}));
+}
+function routeResolveCerts(entries,targets){
+  const byCode={},byTitle={};entries.forEach(e=>{if(e.code)byCode[e.code.toLowerCase()]=e;if(e.title)byTitle[e.title.toLowerCase()]=e});
+  const out=[],notes=[],seen=new Set();
+  (targets||[]).forEach(t=>{
+    let e=byCode[String(t).toLowerCase()]||byTitle[String(t).toLowerCase()];
+    if(!e){notes.push("目标证书 "+t+" 不在证书目录中，路线未纳入其备考步骤");return}
+    if(e.status==="retired"&&e.replaced_by){
+      const rep=byCode[e.replaced_by.toLowerCase()];
+      if(rep){notes.push(e.code+" 已退役，路线改按替代证书 "+rep.code+" 备考");e={...rep,replaced_from:e.code}}
+      else notes.push(e.code+" 已退役（替代："+e.replaced_by+"），目录中暂无替代证书条目");
+    }
+    const key=(e.code||e.title).toLowerCase();
+    if(!seen.has(key)){seen.add(key);out.push(e)}
+  });
+  return{certs:out,notes};
+}
+function routeClosure(skills,deps){const out=new Set(skills),stack=[...skills];while(stack.length){const s=stack.pop();(deps[s]||[]).forEach(p=>{if(!out.has(p)){out.add(p);stack.push(p)}})}return out}
+function routeDepth(skill,deps,seen){seen=seen||new Set();if(seen.has(skill))return 0;const pre=deps[skill]||[];if(!pre.length)return 0;const next=new Set(seen);next.add(skill);return 1+Math.max(...pre.map(p=>routeDepth(p,deps,next)))}
+function routeBuild(items,stateMap,profile,radar,certs,opts){
+  opts=opts||{};
+  const defaults=opts.defaults||{};
+  const deps=defaults.skill_deps||ROUTE_DEPS;
+  const roleSkills=defaults.role_skills||REC_ROLE_SKILLS;
+  const gapThreshold=opts.gapThreshold!==undefined?opts.gapThreshold:(defaults.gap_threshold!==undefined?defaults.gap_threshold:0.15);
+  const variant=String(opts.variant||"full").toLowerCase()==="fast"?"fast":"full";
+  const hpw=Math.max(0.5,+opts.hoursPerWeek||5);
+  const nowMs=opts.nowMs||Date.now();
+  const built=recBuildProfile(items,stateMap,profile,radar,nowMs);
+  const views=built.views,prof=built.profile,mastery=built.mastery;
+  const radarMap={};
+  (radar||[]).filter(r=>r&&r.skill).forEach(r=>{radarMap[String(r.skill)]={skill:String(r.skill),mentions:+r.mentions||0,share:+r.share||0,delta7:(r.delta7===undefined?null:r.delta7),trend:r.trend||[]}});
+  if(!Object.keys(radarMap).length){built.radar.forEach(r=>{radarMap[r.skill]={...r,delta7:null,trend:[]}})}
+  const notes=[];
+  const effectiveRole=prof.role||"Agent 开发工程师";
+  if(!prof.role)notes.push("未设目标岗位，路线按默认岗位「Agent 开发工程师」生成；在学习画像里选岗位后会按你的目标重排");
+  else if(!roleSkills[effectiveRole])notes.push("岗位「"+effectiveRole+"」不在岗位技能映射中，路线按证书与市场差距生成");
+  const roleSkillList=(roleSkills[effectiveRole]||[]).filter(s=>ROUTE_SKILLS.includes(s));
+  const certEntries=routeCertEntries(views,certs);
+  const resolved=routeResolveCerts(certEntries,prof.target_certs);
+  notes.push(...resolved.notes);
+  const certSkills=new Set();resolved.certs.forEach(c=>c.skills.forEach(s=>certSkills.add(s)));
+  const radarGap=Object.keys(radarMap).filter(s=>ROUTE_SKILLS.includes(s)&&(radarMap[s].share||0)>=gapThreshold&&(mastery[s]||0)<REC_BAND_THRESHOLDS[2]&&!(typeof radarMap[s].delta7==="number"&&radarMap[s].delta7<=-5))
+    .sort((a,b)=>-((radarMap[a].share||0)-(radarMap[b].share||0))||-(((typeof radarMap[a].delta7==="number"?radarMap[a].delta7:0))-((typeof radarMap[b].delta7==="number"?radarMap[b].delta7:0)))||routeCmp(a,b)).slice(0,5);
+  let desired;
+  if(variant==="fast"){desired=routeClosure(new Set([...radarGap,...certSkills]),deps);notes.push("快速版：只排高差距与证书必需技能，每技能选最短存活课程")}
+  else desired=routeClosure(new Set([...roleSkillList,...certSkills,...radarGap]),deps);
+  const satisfied=new Set([...desired].filter(s=>(mastery[s]||0)>=REC_BAND_THRESHOLDS[2]));
+  const active=new Set([...desired].filter(s=>!satisfied.has(s)));
+  const dependents={};
+  desired.forEach(s=>{(deps[s]||[]).forEach(p=>{if(desired.has(p)){(dependents[p]=dependents[p]||[]).push(s)}})});
+  Object.values(dependents).forEach(v=>v.sort());
+  function topoKey(s){const r=radarMap[s]||{};const d=typeof r.delta7==="number"?r.delta7:0;return[-(r.share||0),-d,s]}
+  const ordered=[],done=new Set(satisfied),remaining=new Set(active);
+  while(remaining.size){
+    let avail=[...remaining].filter(s=>(deps[s]||[]).every(p=>done.has(p)||!active.has(p)));
+    if(!avail.length)avail=[...remaining];
+    avail.sort((a,b)=>{const ka=topoKey(a),kb=topoKey(b);return ka[0]-kb[0]||ka[1]-kb[1]||routeCmp(ka[2],kb[2])});
+    const pick=avail[0];ordered.push(pick);done.add(pick);remaining.delete(pick);
+  }
+  const topoIndex={};ordered.forEach((s,i)=>topoIndex[s]=i);
+  const foundation=new Set([...active].filter(s=>(dependents[s]||[]).length&&recBand(mastery[s]||0)===0&&routeDepth(s,deps)<=1));
+  const prevSkills=new Set(opts.previousSkills||[]);
+  const newSkills=new Set([...active].filter(s=>prevSkills.size&&!prevSkills.has(s)));
+  const certEntriesRec=recCertEntries(views,certs);
+  const totalWeight=Object.values(RECOMMEND_WEIGHTS).reduce((a,b)=>a+b,0);
+  const byUrl={},byTitle={};views.forEach(v=>{byUrl[recNormalizeUrl(v.url)]=v;byTitle[v.title]=v});
+  const certCodesByItem={};
+  resolved.certs.forEach(cert=>{(cert.prep_courses||[]).forEach(p=>{const m=byUrl[recNormalizeUrl(p.url||"")]||byTitle[String(p.title||"")];if(m){(certCodesByItem[m.id]=certCodesByItem[m.id]||[]).push(cert.code)}})});
+  function heat(skill){const r=radarMap[skill]||{};return{share:+r.share||0,mentions:+r.mentions||0,delta7:(r.delta7===undefined?null:r.delta7)}}
+  function makeStep(v,skill,kind,stage,scored,certCodes,isNew,extraReasons){
+    const m=mastery[skill]||0,band=recBand(m),h=heat(skill),reasons=[];
+    if(isNew)reasons.push("新增：市场新信号把 "+skill+" 带进路线");
+    if(kind==="cert_prep"&&certCodes&&certCodes.length)reasons.push(certCodes[0]+" 备考映射课程");
+    if(kind==="project")reasons.push("项目实战：把 "+skill+" 用到可展示的项目里");
+    if(kind==="interview")reasons.push("面试冲刺：复盘 "+skill+" 高热考点");
+    const dep=(dependents[skill]||[])[0];if(dep)reasons.push("前置技能：为 "+dep+" 打基础");
+    if(h.share>=gapThreshold&&m<REC_BAND_THRESHOLDS[2])reasons.push("补你的 "+skill+" 差距（市场 "+Math.round(h.share*100)+"%）");
+    if(certCodes&&certCodes.length&&kind!=="cert_prep")reasons.push("与目标证书 "+certCodes[0]+" 的技能相关");
+    if(v.difficulty_idx===REC_DESIRED[band])reasons.push("难度正好：你的 "+skill+" 在"+REC_BAND_LABELS[band]+"阶段，这条是"+v.difficulty);
+    if(h.share>=gapThreshold)reasons.push("市场热度 "+routeHeatText(h));
+    (extraReasons||[]).forEach(x=>{if(!reasons.includes(x))reasons.push(x)});
+    if(v.state.completed)reasons.push("已学完，计入路线进度");
+    if(!reasons.length)reasons.push("路线步骤：补齐 "+skill);
+    const raw=scored?scored.raw:0;
+    return{id:v.id,item_id:v.id,title:v.title,url:v.url,source:v.source,platform:v.platform,item_type:v.item_type,
+      skill,skills:v.skills||[],difficulty:v.difficulty,difficulty_idx:v.difficulty_idx,kind,stage,
+      est_hours:routeEstHours(v),status:v.state.completed?"completed":"pending",completed:!!v.state.completed,read:!!v.state.read,
+      score:scored?recRound4(recClamp(raw/totalWeight)):0,raw_score:raw,components:scored?scored.components:{},
+      reasons:reasons.slice(0,4),reason:reasons[0],market_heat:h,cert_codes:certCodes||[],is_new:!!isNew,external:false,week:null,is_current:false};
+  }
+  const primaryMap={};views.forEach(v=>{if(REC_LEARNABLE.includes(v.item_type))primaryMap[v.id]=routePrimarySkill(v,active)});
+  function selectSkillSteps(skill){
+    const m=mastery[skill]||0,band=recBand(m),desiredDiff=REC_DESIRED[band];
+    const pool=views.filter(v=>(v.skills||[]).includes(skill)&&REC_LEARNABLE.includes(v.item_type)&&!v.state.skipped&&routeLiveness(v)!=="dead"&&(!primaryMap||primaryMap[v.id]===null||primaryMap[v.id]===undefined||primaryMap[v.id]===skill));
+    const scored={};pool.forEach(v=>scored[v.id]=recScoreCandidate(v,built,{},certEntriesRec));
+    const raw=v=>scored[v.id].raw;
+    const sraw=v=>routeSelScore(v,skill,raw(v));
+    const certsOf=v=>certCodesByItem[v.id]||[];
+    const steps=[],used=new Set();let missingCourse=false;
+    const courses=pool.filter(v=>v.item_type==="course"&&routeLiveness(v)==="alive");
+    const completedCourses=courses.filter(v=>v.state.completed).sort((a,b)=>a.difficulty_idx-b.difficulty_idx||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id));
+    let included=completedCourses.filter(v=>v.difficulty_idx<=desiredDiff).slice(0,2);
+    if(!included.length&&completedCourses.length)included=completedCourses.slice(0,1);
+    included.forEach(v=>{steps.push(makeStep(v,skill,"course","",scored[v.id],certsOf(v),newSkills.has(skill)));used.add(v.id)});
+    const incomplete=courses.filter(v=>!v.state.completed&&!used.has(v.id));
+    const picked=[];
+    if(variant==="fast"){
+      if(incomplete.length){
+        const tier=v=>v.difficulty_idx===desiredDiff?0:(v.difficulty_idx>desiredDiff?1:2);
+        picked.push([...incomplete].sort((a,b)=>tier(a)-tier(b)||routeEstHours(a)-routeEstHours(b)||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0]);
+      }
+    }else{
+      const targets=[desiredDiff];if(desiredDiff<2)targets.push(desiredDiff+1);
+      targets.forEach(target=>{
+        const exact=incomplete.filter(v=>v.difficulty_idx===target&&!picked.includes(v));
+        if(exact.length)picked.push(exact.sort((a,b)=>sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0]);
+        else if(target===desiredDiff){
+          const above=incomplete.filter(v=>v.difficulty_idx>target&&!picked.includes(v));
+          if(above.length)picked.push(above.sort((a,b)=>a.difficulty_idx-b.difficulty_idx||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0]);
+          else{const below=incomplete.filter(v=>v.difficulty_idx<target&&!picked.includes(v));if(below.length&&!included.length)picked.push(below.sort((a,b)=>b.difficulty_idx-a.difficulty_idx||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0])}
+        }
+      });
+    }
+    picked.forEach(v=>{steps.push(makeStep(v,skill,"course","",scored[v.id],certsOf(v),newSkills.has(skill)));used.add(v.id)});
+    if(!steps.length){
+      missingCourse=true;
+      const subs=pool.filter(v=>["video","news","tool","paper"].includes(v.item_type));
+      if(subs.length){
+        const v=subs.sort((a,b)=>Math.abs(a.difficulty_idx-desiredDiff)-Math.abs(b.difficulty_idx-desiredDiff)||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0];
+        steps.push(makeStep(v,skill,"learn","",scored[v.id],certsOf(v),newSkills.has(skill),["暂无存活课程，先用这条打基础"]));used.add(v.id);
+      }
+    }
+    const projects=pool.filter(v=>v.item_type==="project"&&!used.has(v.id));
+    if(projects.length){
+      const doneP=projects.filter(v=>v.state.completed);
+      let v;
+      if(doneP.length)v=doneP.sort((a,b)=>sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0];
+      else{const target=Math.min(2,desiredDiff+1);v=projects.sort((a,b)=>Math.abs(a.difficulty_idx-target)-Math.abs(b.difficulty_idx-target)||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0]}
+      steps.push(makeStep(v,skill,"project","project",scored[v.id],certsOf(v),newSkills.has(skill)));used.add(v.id);
+    }
+    if(variant==="full"){
+      let deep=pool.filter(v=>["paper","video","news","tool"].includes(v.item_type)&&!used.has(v.id));
+      const nonInterview=deep.filter(v=>!ROUTE_INTERVIEW.some(k=>(v.title+" "+v.summary).toLowerCase().includes(k)));
+      if(nonInterview.length)deep=nonInterview;
+      if(deep.length){
+        const doneD=deep.filter(v=>v.state.completed);
+        let v;
+        if(doneD.length)v=doneD.sort((a,b)=>sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0];
+        else{const tr={paper:0,video:1,tool:2,news:3};v=deep.sort((a,b)=>((a.difficulty_idx>=desiredDiff?0:1)-(b.difficulty_idx>=desiredDiff?0:1))||((tr[a.item_type]!==undefined?tr[a.item_type]:4)-(tr[b.item_type]!==undefined?tr[b.item_type]:4))||sraw(b)-sraw(a)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0]}
+        steps.push(makeStep(v,skill,"deepening","",scored[v.id],certsOf(v),newSkills.has(skill)));used.add(v.id);
+      }
+    }
+    return{steps,missingCourse};
+  }
+  const stageSteps={foundation:[],core:[],project:[],cert:[],interview:[]};
+  const skillNotes={},selected=new Set();
+  ordered.forEach(skill=>{
+    const res=selectSkillSteps(skill);skillNotes[skill]={missing_course:res.missingCourse};
+    const skillStage=foundation.has(skill)?"foundation":"core";
+    res.steps.forEach(step=>{
+      if(selected.has(step.id))return;
+      if(step.stage!=="project")step.stage=skillStage;
+      step._topo=topoIndex[skill];stageSteps[step.stage].push(step);selected.add(step.id);
+    });
+  });
+  const certSummaries=[],certCheckpoints=[];
+  resolved.certs.forEach(cert=>{
+    const code=cert.code,prep=cert.prep_courses||[];let doneCount=0;
+    prep.forEach((course,idx)=>{
+      const matched=byUrl[recNormalizeUrl(course.url||"")]||byTitle[String(course.title||"")];
+      if(matched&&matched.state.completed)doneCount++;
+      if(matched&&selected.has(matched.id)){
+        certCheckpoints.push({cert_code:code,prep_index:idx,item_id:matched.id,step_id:matched.id,title:matched.title,url:matched.url,counted:false,status:matched.state.completed?"completed":"pending",label:code+" 备考第 "+(idx+1)+" 门（已在路线中）"});
+        return;
+      }
+      const skill=cert.skills.find(s=>active.has(s))||cert.skills[0]||"AI";
+      let step=null;
+      if(matched&&!matched.state.skipped&&routeLiveness(matched)!=="dead"){
+        step=makeStep(matched,skill,"cert_prep","cert",recScoreCandidate(matched,built,{},certEntriesRec),[code],newSkills.has(skill));
+      }else if(matched){
+        const subs=views.filter(v=>v.item_type==="course"&&routeLiveness(v)==="alive"&&!v.state.skipped&&!selected.has(v.id)&&(v.skills||[]).some(s=>cert.skills.includes(s)));
+        if(!subs.length){certCheckpoints.push({cert_code:code,prep_index:idx,item_id:matched.id,step_id:"",title:matched.title,url:matched.url,counted:false,status:"skipped",label:code+" 备考第 "+(idx+1)+" 门（已跳过/失效，暂无替代）"});return}
+        const v=subs.sort((a,b)=>recScoreCandidate(b,built,{},certEntriesRec).raw-recScoreCandidate(a,built,{},certEntriesRec).raw||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0];
+        step=makeStep(v,skill,"cert_prep","cert",recScoreCandidate(v,built,{},certEntriesRec),[code],newSkills.has(skill),["备考替代：原备考课已跳过或失效"]);
+      }else{
+        const title=String(course.title||""),url=String(course.url||"");
+        step={id:"prep:"+recNormalizeUrl(url),item_id:"prep:"+recNormalizeUrl(url),title,url,source:"certs",
+          platform:String(course.platform||"证书备考"),item_type:"course",skill,skills:[skill],difficulty:"进阶",difficulty_idx:1,
+          kind:"cert_prep",stage:"cert",est_hours:ROUTE_EST.course,status:"pending",completed:false,read:false,
+          score:0,raw_score:0,components:{},reasons:[code+" 备考映射课程"],reason:code+" 备考映射课程",
+          market_heat:heat(skill),cert_codes:[code],is_new:newSkills.has(skill),external:true,week:null,is_current:false};
+      }
+      step._topo=topoIndex[skill]!==undefined?topoIndex[skill]:ordered.length;
+      step._prep_index=idx;stageSteps.cert.push(step);selected.add(step.id);
+    });
+    if(prep.length)certSummaries.push({code,title:cert.title,done:doneCount,total:prep.length,label:code+" 备考进度 "+doneCount+"/"+prep.length,replaced_from:cert.replaced_from||""});
+  });
+  const highHeat=new Set(Object.keys(radarMap).filter(s=>(radarMap[s].share||0)>=0.30&&(mastery[s]||0)<REC_BAND_THRESHOLDS[2]));
+  const interviewCands=[];
+  views.forEach(v=>{
+    if(!REC_LEARNABLE.includes(v.item_type)||v.state.skipped||routeLiveness(v)==="dead"||selected.has(v.id))return;
+    const text=(v.title+" "+v.summary+" "+(v.tags||[]).join(" ")).toLowerCase();
+    const keyword=ROUTE_INTERVIEW.some(k=>text.includes(k));
+    const heatSkills=(v.skills||[]).filter(s=>highHeat.has(s));
+    const reviewish=["指南","guide","题库","考点","总结","复盘","checklist","roadmap","路线图","知识图谱"].some(k=>text.includes(k));
+    if(!keyword&&!(heatSkills.length&&reviewish&&["news","video","paper","project"].includes(v.item_type)))return;
+    let skill=heatSkills[0]||(v.skills||[]).find(s=>active.has(s));
+    if(!skill)skill=(v.skills||[]).find(s=>ROUTE_SKILLS.includes(s))||ordered[0]||"AI";
+    interviewCands.push({kw:keyword?0:1,v,skill,scored:recScoreCandidate(v,built,{},certEntriesRec)});
+  });
+  interviewCands.sort((a,b)=>a.kw-b.kw||b.scored.raw-a.scored.raw||routeCmp(a.v.title,b.v.title)||routeCmp(a.v.id,b.v.id));
+  interviewCands.slice(0,variant==="fast"?2:3).forEach(c=>{
+    const step=makeStep(c.v,c.skill,"interview","interview",c.scored,certCodesByItem[c.v.id]||[],newSkills.has(c.skill));
+    step._topo=topoIndex[c.skill]!==undefined?topoIndex[c.skill]:ordered.length;
+    stageSteps.interview.push(step);selected.add(step.id);
+  });
+  const stages=[],allSteps=[];
+  ROUTE_STAGES.forEach(([key,label])=>{
+    const steps=stageSteps[key];
+    if(key==="cert")steps.sort((a,b)=>(a._prep_index||0)-(b._prep_index||0)||routeCmp(a.title,b.title)||routeCmp(a.id,b.id));
+    else steps.sort((a,b)=>(a._topo||0)-(b._topo||0)||((ROUTE_SLOT[a.kind]!==undefined?ROUTE_SLOT[a.kind]:9)-(ROUTE_SLOT[b.kind]!==undefined?ROUTE_SLOT[b.kind]:9))||a.difficulty_idx-b.difficulty_idx||b.raw_score-a.raw_score||routeCmp(a.title,b.title)||routeCmp(a.id,b.id));
+    if(!steps.length&&key!=="cert")return;
+    if(key==="cert"&&!steps.length&&!certCheckpoints.length)return;
+    const doneCount=steps.filter(s=>s.completed).length;
+    stages.push({key,label,steps,total:steps.length,completed:doneCount,
+      progress_pct:steps.length?recRound4(doneCount/steps.length):0,
+      hours:routeRound2(steps.reduce((a,s)=>a+s.est_hours,0)),
+      remaining_hours:routeRound2(steps.filter(s=>!s.completed).reduce((a,s)=>a+s.est_hours,0)),
+      checkpoints:key==="cert"?certCheckpoints:[],cert_summaries:key==="cert"?certSummaries:[]});
+    allSteps.push(...steps);
+  });
+  const current=allSteps.find(s=>!s.completed)||null;
+  allSteps.forEach((step,i)=>{step.step=i+1;step.step_number=i+1;step.is_current=!!current&&step.id===current.id;if(step.is_current)step.status="current";delete step._topo;delete step._prep_index});
+  const remainingSteps=allSteps.filter(s=>!s.completed);
+  const remainingHours=routeRound2(remainingSteps.reduce((a,s)=>a+s.est_hours,0));
+  const weeksMap={};let offset=0;
+  remainingSteps.forEach(step=>{
+    const week=Math.floor(offset/hpw)+1;step.week=week;
+    const endOffset=offset+step.est_hours;step.spans_weeks=Math.floor((endOffset-1e-9)/hpw)+1>week;
+    const bucket=weeksMap[week]||(weeksMap[week]={week,step_ids:[],titles:[],hours:0});
+    bucket.step_ids.push(step.id);bucket.titles.push(step.title);bucket.hours=routeRound2(bucket.hours+step.est_hours);
+    offset=endOffset;
+  });
+  const startDate=new Date(nowMs);startDate.setUTCHours(0,0,0,0);
+  let finishDate,totalWeeks=0;
+  if(remainingHours>0){totalWeeks=Math.ceil(remainingHours/hpw);finishDate=new Date(startDate.getTime()+Math.ceil(remainingHours/hpw*7)*864e5)}
+  else finishDate=startDate;
+  let firstWeekFinish=0,acc=0;
+  for(const step of remainingSteps){acc+=step.est_hours;if(acc<=hpw+1e-9)firstWeekFinish++;else break}
+  const weekList=[];
+  for(let w=1;w<=totalWeeks;w++){if(weeksMap[w])weekList.push(weeksMap[w]);else weekList.push({week:w,step_ids:[],titles:["继续上周的跨周步骤"],hours:0,continuation:true})}
+  const weekly={hours_per_week:hpw,remaining_hours:remainingHours,total_weeks:totalWeeks,
+    projected_finish_date:finishDate.toISOString().slice(0,10),first_week_finish_count:firstWeekFinish,
+    weeks:weekList};
+  const completedSteps=allSteps.filter(s=>s.completed).length;
+  const skillSummaries=[...desired].sort((a,b)=>((topoIndex[a]!==undefined?topoIndex[a]:999)-(topoIndex[b]!==undefined?topoIndex[b]:999))||routeCmp(a,b)).map(skill=>{
+    const value=mastery[skill]||0,band=recBand(value),h=heat(skill);
+    const stepIds=allSteps.filter(s=>s.skill===skill).map(s=>s.id);
+    return{skill,mastery:value,band:REC_BAND_LABELS[band],band_idx:band,share:h.share,mentions:h.mentions,delta7:h.delta7,
+      status:satisfied.has(skill)?"satisfied":(stepIds.length?"active":"missing"),
+      stage:foundation.has(skill)?"foundation":"core",is_new:newSkills.has(skill),step_ids:stepIds,
+      prerequisites:deps[skill]||[],dependents:dependents[skill]||[],missing_course:!!(skillNotes[skill]||{}).missing_course};
+  });
+  const missing=skillSummaries.filter(s=>s.status==="missing").map(s=>s.skill);
+  if(missing.length)notes.push("以下技能暂无可用学习材料，路线未排步："+missing.join("、"));
+  const noAlive=skillSummaries.filter(s=>s.missing_course).map(s=>s.skill);
+  if(noAlive.length)notes.push("以下技能暂无存活课程（链接未检查或已失效），已用其他材料打基础："+noAlive.join("、"));
+  if(built.coldStart)notes.push("冷启动路线：还没有你的学习状态，先按岗位与市场差距排；学完几步后路线会按你的掌握度重排");
+  const currentStage=current?current.stage:(stages.length?stages[stages.length-1].key:"");
+  const stageLabel=(ROUTE_STAGES.find(s=>s[0]===currentStage)||[])[1]||"";
+  return{variant,role:effectiveRole,cold_start:built.coldStart,target_skills:[...desired].sort(),
+    active_skills:ordered,satisfied_skills:[...satisfied].sort(),new_skills:[...newSkills].sort(),
+    stages,steps:allSteps,skill_summaries:skillSummaries,cert_summaries:certSummaries,
+    progress:{total_steps:allSteps.length,completed_steps:completedSteps,
+      progress_pct:allSteps.length?recRound4(completedSteps/allSteps.length):0,
+      total_hours:routeRound2(allSteps.reduce((a,s)=>a+s.est_hours,0)),remaining_hours:remainingHours,
+      current_step_id:current?current.id:"",current_stage:currentStage,current_stage_label:stageLabel},
+    weekly_plan:weekly,notes,profile:prof,generated_at:new Date(nowMs).toISOString()};
+}
+/* ROUTE_CORE_END */
+
+
 let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");$("liveRegion").textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)}
 function fmtTime(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return iso;
@@ -1037,11 +1403,79 @@ function importStateJson(text){
   toast("导入完成：应用 "+applied+" 条"+(missing?"，未找到 "+missing+" 条":""));
 }
 
-function renderAll(){renderChannels();renderBriefStrip();renderRecommend();renderRadar();renderFeed();renderCourses();renderModels();renderHealth()}
+
+function heatChip(h){return '<span class="heat-chip" title="岗位雷达占比与近 7 天涨跌">'+esc(routeHeatText(h||{}))+"</span>"}
+function renderRoute(){
+  const body=$("routeBody");if(!body)return;
+  const route=routeBuild(DATA.items||[],STATE.states,PROFILE,DATA.job_radar||[],DATA.certs||[],
+    {variant:ROUTE_PREFS.variant,hoursPerWeek:ROUTE_PREFS.hours,previousSkills:ROUTE_PREV_SKILLS,defaults:DATA.route_defaults||{}});
+  try{const prev=JSON.parse(localStorage.getItem("lr_route_prev")||"{}");
+    if(prev.generated_at!==DATA.generated_at)localStorage.setItem("lr_route_prev",JSON.stringify({generated_at:DATA.generated_at||"",skills:route.target_skills}))}catch(e){}
+  const prog=route.progress,weekly=route.weekly_plan;
+  const finish=weekly.projected_finish_date||"";
+  const finishText=finish?finish.slice(0,4)+" 年 "+(+finish.slice(5,7))+" 月 "+(+finish.slice(8,10))+" 日":"";
+  let h='<div class="route-summary"><span><span class="big">'+Math.round(prog.progress_pct*100)+'%</span> <span class="lab">已完成 '+prog.completed_steps+'/'+prog.total_steps+' 步</span></span>'+
+    '<span><span class="big">'+prog.remaining_hours+'</span> <span class="lab">剩余预计小时</span></span>'+
+    '<span><span class="big">'+esc(finishText)+'</span> <span class="lab">预计完成全程</span></span>'+
+    '<span class="lab">目标岗位 '+esc(route.role)+(route.cold_start?" · 冷启动":"")+' · 当前阶段 '+esc(prog.current_stage_label||"—")+'</span></div>'+
+    '<div class="route-progress" role="img" aria-label="路线总进度 '+Math.round(prog.progress_pct*100)+'%"><i style="width:'+Math.round(prog.progress_pct*100)+'%"></i></div>'+
+    '<div class="route-controls"><span class="view-toggle" role="group" aria-label="路线版本"><button type="button" data-route-variant="full" aria-pressed="'+(route.variant==="full")+'">完整版</button><button type="button" data-route-variant="fast" aria-pressed="'+(route.variant==="fast")+'">快速版</button></span>'+
+    '<label class="lab">每周投入 <select data-route-hours aria-label="每周可投入小时">'+[2,3,5,8,10,15,20].map(x=>'<option value="'+x+'"'+(+ROUTE_PREFS.hours===x?" selected":"")+'>'+x+' 小时</option>').join("")+'</select></label>'+
+    '<span class="lab">本周路线：完成 '+weekly.first_week_finish_count+' 步，预计 '+esc(finishText)+' 完成全程</span></div>';
+  if(!route.steps.length)h+='<p class="panel-sub">暂时排不出路线：条目里缺少可用课程/材料。先采集一轮，或在学习画像里设目标岗位与证书后重试。</p>';
+  route.stages.forEach(stage=>{
+    const isCurrent=stage.key===prog.current_stage;
+    h+='<div class="route-stage'+(isCurrent?" current-stage":"")+'"><div class="stage-head"><span class="snum">'+esc(stage.key.toUpperCase())+'</span><h3>'+esc(stage.label)+'</h3>'+
+      (stage.cert_summaries||[]).map(c=>'<span class="badge">'+esc(c.label)+'</span>').join("")+
+      '<span class="smeta">'+stage.completed+'/'+stage.total+' 步 · 约 '+stage.hours+' 小时'+(stage.remaining_hours?' · 剩余 '+stage.remaining_hours+' 小时':"")+'</span></div>'+
+      '<div class="stage-bar"><i style="width:'+Math.round(stage.progress_pct*100)+'%"></i></div><div class="timeline">';
+    stage.steps.forEach(step=>{
+      h+='<div class="rstep'+(step.completed?" done":"")+(step.is_current?" current":"")+'"><span class="dot" aria-hidden="true">'+(step.completed?"✓":step.is_current?"▶":"")+'</span>'+
+        '<h4><span class="sno">第 '+step.step+' 步</span><a href="'+safeUrl(step.url)+'" target="_blank" rel="noopener noreferrer">'+esc(step.title)+'</a>'+
+        (step.is_current?'<span class="cur-chip">当前步</span>':"")+(step.is_new?'<span class="new-chip">新增</span>':"")+'</h4>'+
+        '<div class="meta"><span class="badge">'+esc(step.skill)+'</span><span>'+esc(step.difficulty)+'</span><span class="mono">约 '+step.est_hours+' 小时</span>'+heatChip(step.market_heat)+
+        '<span>'+esc(step.platform||step.source)+'</span>'+(step.week?'<span class="mono">第 '+step.week+' 周</span>':"")+(step.external?'<span class="badge">备考外链</span>':"")+'</div>'+
+        '<div class="reasons">'+step.reasons.map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div>'+
+        '<div class="actions"><button class="actbtn" data-act="done" data-id="'+esc(step.id)+'" aria-pressed="'+step.completed+'">'+ICON.check+(step.completed?"已学完":"学完了")+'</button>'+
+        '<button class="actbtn" data-act="skip" data-id="'+esc(step.id)+'">跳过（自动换一步）</button></div></div>';
+    });
+    (stage.checkpoints||[]).forEach(cp=>{h+='<div class="checkpoint">检查点：'+esc(cp.label)+' — <a href="'+safeUrl(cp.url)+'" target="_blank" rel="noopener noreferrer">'+esc(cp.title)+'</a>'+(cp.status==="completed"?"（已学完）":"")+"</div>"});
+    h+="</div></div>";
+  });
+  if(weekly.weeks.length){
+    h+='<h3 style="font-size:15px;margin:20px 0 4px">周计划（每周 '+weekly.hours_per_week+' 小时）</h3><div class="week-grid">'+
+      weekly.weeks.map(w=>'<div class="week-card"><b>第 '+w.week+' 周</b> · '+w.step_ids.length+' 步 · 约 '+w.hours+' 小时<br>'+w.titles.slice(0,4).map(esc).join("<br>")+(w.titles.length>4?"<br>…":"")+"</div>").join("")+"</div>";
+  }
+  const activeSkills=route.skill_summaries.filter(s=>s.status!=="satisfied");
+  if(activeSkills.length){
+    h+='<h3 style="font-size:15px;margin:20px 0 4px">目标技能与市场热度</h3>'+activeSkills.map(s=>
+      '<div class="mastery-row'+(s.share>=0.15?" gap":"")+'"><span>'+esc(s.skill)+(s.is_new?' <span class="new-chip">新增</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+' · '+esc(routeHeatText(s))+"</span></div>").join("");
+  }
+  if(route.satisfied_skills.length)h+='<p class="panel-sub" style="margin-top:10px">已熟练（不再排步）：'+esc(route.satisfied_skills.join("、"))+"</p>";
+  if(route.notes.length)h+='<ul class="route-notes">'+route.notes.map(n=>"<li>"+esc(n)+"</li>").join("")+"</ul>";
+  h+='<p class="route-notes">预计学时为估算（课程有真实时长时用真实时长；默认课程 4h / 视频 0.5h / 论文 1h / 项目 6h）；技能依赖图为人工策展。学完或跳过一步后，路线会按新掌握度自动重排。</p>';
+  body.innerHTML=h;
+}
+function applyMainView(){
+  const routeOn=MAIN_VIEW==="route";
+  document.querySelectorAll("[data-main-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mainView===MAIN_VIEW)));
+  $("routePanel").hidden=!routeOn;
+  ["briefSection","recPanel","continuePanel","profilePanel","radarPanel","feedTools","feed","moreWrap","briefPanel","pathPanel","certPanel","coursePanel","modelPanel","healthPanel"]
+    .forEach(id=>{const el=$(id);if(el)el.hidden=routeOn});
+  if(routeOn)$("empty").hidden=true;
+  else renderFeed();
+  if(routeOn)renderRoute();
+}
+
+function renderAll(){renderChannels();renderBriefStrip();renderRecommend();renderRadar();renderFeed();renderCourses();renderModels();renderHealth();applyMainView()}
 function clearFilters(){activeChannel="";$("q").value="";$("tagSel").value="";$("srcSel").value="";$("platSel").value="";$("favOnly").checked=false;$("hideRead").checked=false;renderChannels();renderFeed(true);toast("过滤已清除")}
 $("clearBtn").addEventListener("click",clearFilters);
 $("retryBtn").addEventListener("click",()=>location.reload());
 document.addEventListener("click",e=>{
+  const mv=e.target.closest("[data-main-view]");
+  if(mv){MAIN_VIEW=mv.dataset.mainView;applyMainView();window.scrollTo({top:0,behavior:"smooth"});return}
+  const rv=e.target.closest("[data-route-variant]");
+  if(rv){ROUTE_PREFS.variant=rv.dataset.routeVariant;saveRoutePrefs();renderRoute();toast(ROUTE_PREFS.variant==="fast"?"已切换快速版路线":"已切换完整版路线");return}
   const ch=e.target.closest("[data-channel]");
   if(ch){activeChannel=ch.dataset.channel;renderChannels();renderFeed(true);return}
   const prep=e.target.closest("[data-prep]");
@@ -1065,6 +1499,7 @@ document.addEventListener("click",e=>{
   renderAll();
 });
 ["q","tagSel","srcSel","platSel","sortSel","favOnly","hideRead","showSkipped"].forEach(id=>{$(id).addEventListener("input",()=>renderFeed(true));$(id).addEventListener("change",()=>renderFeed(true))});
+document.addEventListener("change",e=>{const hs=e.target.closest("[data-route-hours]");if(hs){ROUTE_PREFS.hours=+hs.value||5;saveRoutePrefs();renderRoute();toast("已按每周 "+ROUTE_PREFS.hours+" 小时重排周计划")}});
 $("moreWrap").addEventListener("click",e=>{if(e.target.id==="moreBtn"){feedLimit+=60;renderFeed()}});
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||"");

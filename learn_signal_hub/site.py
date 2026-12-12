@@ -30,6 +30,7 @@ from .pipeline.recommend import (BAND_LABELS, BAND_THRESHOLDS, PENALTIES,
 from .skills import enriched_radar, radar_non_skill, skill_gap
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
+from .pipeline.route import route_defaults as _route_defaults
 from .pipeline.scoring import rank_items
 from .pipeline.summarize import classify_difficulty, rule_summary
 
@@ -183,6 +184,15 @@ def build_site_data(items: list[LearningItem],
             "band_thresholds": list(BAND_THRESHOLDS), "band_labels": list(BAND_LABELS),
             "mastery_half_life_days": 90,
             "review_favorite_days": 7, "review_completed_days": 14,
+        },
+        # 完整推荐路线：公网页用 route_defaults（岗位技能/依赖图/学时默认值）
+        # 在浏览器本地按你的学习状态计算分阶段路线；path 字段保留简版兼容。
+        "route_defaults": _route_defaults(),
+        "route_schema": {
+            "version": 2,
+            "note": "v1.4 路线数据：route_defaults 提供岗位技能映射、技能依赖图、"
+                    "阶段与预计学时默认值；path 保留 v1.x 简版路径字段兼容旧消费方",
+            "stages": ["foundation", "core", "project", "cert", "interview"],
         },
         "certs": certs,
         "courses": [c for c in cards if c["item_type"] == "course"],

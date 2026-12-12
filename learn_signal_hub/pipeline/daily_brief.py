@@ -78,6 +78,35 @@ def render_brief(items: list[LearningItem],
             nxt = f"，下一步：[{prog['next']['title']}]({prog['next']['url']})" \
                 if prog.get("next") else "，备考课程已全部学完"
             lines.append(f"- {prog['label']}{nxt}")
+    # 完整推荐路线进度：当前阶段、完成率、下 3 步与周计划
+    try:
+        from .route import build_route
+        route = build_route(items, state_map=state_map,
+                            profile=effective_profile,
+                            radar=enriched_radar(
+                                items, my_skills=effective_profile.get("my_skills")))
+    except Exception:
+        route = None
+    if route and route["progress"]["total_steps"]:
+        prog = route["progress"]
+        weekly = route["weekly_plan"]
+        finish = weekly["projected_finish_date"]
+        y, m, d = finish[:4], int(finish[5:7]), int(finish[8:10])
+        lines += ["", "## 学习路线进度", "",
+                  f"目标岗位 {route['role']} · 当前阶段 {prog['current_stage_label']} · "
+                  f"已完成 {prog['completed_steps']}/{prog['total_steps']} 步"
+                  f"（{prog['progress_pct']:.0%}）· 剩余约 {prog['remaining_hours']:g} 小时", "",
+                  f"本周路线：完成 {weekly['first_week_finish_count']} 步，"
+                  f"预计 {y} 年 {m} 月 {d} 日完成全程"
+                  f"（每周投入 {weekly['hours_per_week']:g} 小时）。", "",
+                  "接下来 3 步：", ""]
+        upcoming = [s for s in route["steps"] if not s["completed"]][:3]
+        for step in upcoming:
+            lines.append(f"- 第 {step['step']} 步 [{step['title']}]({step['url']})"
+                         f"（{step['skill']} · {step['difficulty']} · "
+                         f"约 {step['est_hours']:g} 小时）— {step['reason']}")
+        lines.append("")
+        lines.append("完整路线：运行 `python3 -m learn_signal_hub.cli route` 查看全部阶段与周计划。")
     lines += ["", "## 今日学习信号", ""]
     for rank, (item, score) in enumerate(ranked, 1):
         tags = "、".join(item.tags) if item.tags else "未分类"
@@ -159,8 +188,9 @@ def render_brief(items: list[LearningItem],
     for n, idea in enumerate(project_ideas([i for i, _ in ranked]), 1):
         lines.append(f"{n}. {idea['kind']}：{idea['idea']}")
     lines += ["", "## 学习路径", "",
-              "运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` "
-              "生成按难度排序的学习路径。", ""]
+              "运行 `python3 -m learn_signal_hub.cli route` 生成完整分阶段推荐路线"
+              "（基础补齐 → 核心技能 → 项目实战 → 证书备考 → 面试冲刺）；"
+              "`path --topic AI --sample` 仍可生成按难度排序的简版路径。", ""]
     return "\n".join(lines)
 
 

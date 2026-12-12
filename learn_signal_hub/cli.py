@@ -196,6 +196,16 @@ def main(argv: list[str] | None = None) -> int:
     eo = sub.add_parser("export-opml", help="把当前 RSS 订阅导出为 OPML（可迁移到其他阅读器）")
     eo.add_argument("--output", help="写到文件（默认打印到终端）")
 
+    rt = sub.add_parser("route", help="完整推荐路线：从当前学习状态到目标岗位/证书的分阶段路线")
+    rt.add_argument("--variant", choices=["full", "fast"], default=None,
+                    help="full 完整版（默认）/ fast 快速版（只排高差距与证书技能）")
+    rt.add_argument("--hours", type=float, default=None,
+                    help="每周可投入小时数（默认取 config.route.hours_per_week，默认 5）")
+    rt.add_argument("--explain", action="store_true", help="显示每步的推荐分量")
+    rt.add_argument("--json", action="store_true", help="以 JSON 输出")
+    rt.add_argument("--sample", action="store_true", help="用离线样例 + 演示画像")
+    rt.add_argument("--output", help="写到文件")
+
     rc = sub.add_parser("recommend", help="个性化推荐：根据你的学习情况推荐下一步学什么")
     rc.add_argument("--top-n", type=_positive_int, default=6, help="推荐条数（默认 6）")
     rc.add_argument("--explain", action="store_true", help="显示每条的推荐分量与惩罚")
@@ -697,6 +707,42 @@ def main(argv: list[str] | None = None) -> int:
                 for prog in bundle["cert_progress"][:3]:
                     print(f"  - {prog['label']}" +
                           (f"，下一步：{prog['next']['title']}" if prog.get("next") else ""))
+            return 0
+        if args.cmd == "route":
+            from .config import route_settings
+            from .pipeline.route import build_route, render_route_markdown
+            from .skills import enriched_radar
+            settings = route_settings(config)
+            variant = args.variant or settings["variant"]
+            hours = args.hours if args.hours is not None else settings["hours_per_week"]
+            if args.sample:
+                items = load_sample_items()
+                profile = {"role": "Agent 开发工程师",
+                           "my_skills": ["Python", "Java", "Prompt"],
+                           "target_certs": ["AI-103"], "onboarded": True}
+                state_map = {}
+                print("（离线演示画像：Agent 开发工程师，已掌握 Python/Java/Prompt，目标证书 AI-103）")
+            else:
+                items = store.all_learning_items(limit=2000)
+                if not items:
+                    print("库里还没有条目：先运行 collect --sample 或 collect 采集。")
+                    return 0
+                profile = resolve_profile(config, store)
+                state_map = store.state_map()
+            route = build_route(
+                items, state_map=state_map, profile=profile,
+                radar=enriched_radar(items, my_skills=profile.get("my_skills")),
+                variant=variant, hours_per_week=hours,
+                gap_threshold=settings["gap_threshold"])
+            if args.json:
+                text = json.dumps(route, ensure_ascii=False, indent=2)
+            else:
+                text = render_route_markdown(route, explain=args.explain)
+            if args.output:
+                out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")
+            else:
+                print(text)
             return 0
         if args.cmd == "build-site":
             from .site import DEFAULT_OUT, build_site

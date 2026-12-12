@@ -81,5 +81,7 @@ python3 -m learn_signal_hub.cli profile init          # 引导：目标岗位/�
 python3 -m learn_signal_hub.cli profile show          # 看掌握度与差距
 python3 -m learn_signal_hub.cli state mark <id或URL> completed   # 学完了（另有 read/favorite/skipped）
 python3 -m learn_signal_hub.cli recommend --explain   # 推荐 + 中文理由 + 分量
+python3 -m learn_signal_hub.cli route                 # 完整推荐路线（分阶段 + 周计划）
+python3 -m learn_signal_hub.cli route --variant fast --hours 8 --explain  # 快速版 + 分量
 python3 -m learn_signal_hub.cli state export --output state.json  # 导出到公网页导入
 ```

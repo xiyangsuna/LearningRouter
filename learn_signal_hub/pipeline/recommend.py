@@ -36,11 +36,13 @@ NOISE_SKILLS = {"Course", "Video", "Project", "Paper", "English", "Math",
 
 ROLE_SKILLS = {
     "Agent 开发工程师": ["Agent", "RAG", "LLM", "Python", "Eval", "MCP"],
-    "AI 应用开发": ["AI", "LLM", "Prompt", "RAG", "Python"],
-    "Java 开发": ["Java", "Backend", "Data"],
-    "FDE": ["FDE", "Agent", "LLM", "Backend"],
-    "前端开发": ["Frontend"],
-    "数据工程师": ["Data", "Python", "Backend"],
+    "AI 应用开发": ["AI", "LLM", "Prompt", "RAG", "Python", "Backend", "Eval"],
+    "Java 开发": ["Java", "Backend", "Data", "DevOps", "Security"],
+    "Java后端": ["Java", "Backend", "Data", "DevOps", "Security"],
+    "FDE": ["FDE", "Agent", "LLM", "Backend", "Eval", "DevOps", "Security"],
+    "AI产品经理": ["AI", "LLM", "Prompt", "Eval", "Data"],
+    "前端开发": ["Frontend", "Backend"],
+    "数据工程师": ["Data", "Python", "Backend", "DevOps"],
 }
 _HALF_LIFE_DAYS = {"course": 90.0, "cert": 180.0, "job": 21.0, "paper": 21.0}
 _DIFFICULTY_HINTS = {

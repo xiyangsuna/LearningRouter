@@ -66,6 +66,9 @@ DEFAULT_CONFIG: dict = {
     "goal_role": "",
     "target_certs": [],
     "recommend": {"top_n": 6, "review_favorite_days": 7, "review_completed_days": 14},
+    # 完整推荐路线：variant full 完整版 / fast 快速版；hours_per_week 每周可投入小时；
+    # gap_threshold 雷达占比达到该值且未熟练的技能自动进路线目标。
+    "route": {"variant": "full", "hours_per_week": 5, "gap_threshold": 0.15},
 }
 
 
@@ -150,6 +153,27 @@ def resolve_profile(config: dict, store=None) -> dict:
                        "target_certs": saved.get("target_certs") or [],
                        "onboarded": bool(saved.get("onboarded"))}
     return profile
+
+
+def route_settings(config: dict) -> dict:
+    """路线配置（variant/hours_per_week/gap_threshold），写错时安全回退默认。"""
+    raw = (config or {}).get("route") or {}
+    if not isinstance(raw, dict):
+        raw = {}
+    variant = str(raw.get("variant") or "full").strip().lower()
+    if variant not in ("full", "fast"):
+        variant = "full"
+    try:
+        hours = float(raw.get("hours_per_week") or 5)
+    except (TypeError, ValueError):
+        hours = 5.0
+    hours = max(0.5, min(80.0, hours))
+    try:
+        threshold = float(raw.get("gap_threshold", 0.15))
+    except (TypeError, ValueError):
+        threshold = 0.15
+    threshold = max(0.0, min(1.0, threshold))
+    return {"variant": variant, "hours_per_week": hours, "gap_threshold": threshold}
 
 
 def interest_list(config: dict) -> list[str]:

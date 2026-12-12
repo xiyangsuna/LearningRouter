@@ -193,5 +193,10 @@
     "top_n": 6,
     "review_favorite_days": 7,
     "review_completed_days": 14
+  },
+  "route": {
+    "variant": "full",
+    "hours_per_week": 5,
+    "gap_threshold": 0.15
   }
 }

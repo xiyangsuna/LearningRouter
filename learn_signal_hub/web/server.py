@@ -12,7 +12,8 @@
   GET  /api/stats /api/tags           统计与标签
   GET  /api/radar                     岗位技能雷达
   GET  /api/sources                   来源健康（每源条数/最近成功/失败）
-  GET  /api/path?topic=AI             学习路径
+  GET  /api/path?topic=AI             学习路径（简版，按难度排序）
+  GET  /api/route?variant=full&hours=5 完整推荐路线（分阶段/自适应/周计划）
   GET  /api/recommend                 个性化推荐（推荐/继续学习/复习/证书进度/画像）
   GET  /api/profile                   学习画像与技能掌握度
   POST /api/profile                   设置画像 {role, my_skills, target_certs}
@@ -238,6 +239,28 @@ def make_handler(store: LearningStore, config: dict):
                                         "channels": store.stats()["by_type"]})
             if path == "/api/tags":
                 return self._send(200, {"tags": store.stats()["tags"]})
+            if path == "/api/route":
+                from ..config import route_settings
+                from ..pipeline.route import build_route
+                from ..skills import enriched_radar
+                settings = route_settings(config)
+                variant = str(query.get("variant") or settings["variant"]).lower()
+                if variant not in ("full", "fast"):
+                    raise BadRequest("variant 必须是 full 或 fast")
+                try:
+                    hours = float(query.get("hours") or settings["hours_per_week"])
+                except (TypeError, ValueError):
+                    raise BadRequest("hours 必须是数字")
+                if not (0 < hours <= 80):
+                    raise BadRequest("hours 必须在 0 到 80 之间")
+                items = store.all_learning_items(limit=2000)
+                profile = resolve_profile(config, store)
+                route = build_route(
+                    items, state_map=store.state_map(), profile=profile,
+                    radar=enriched_radar(items, my_skills=profile.get("my_skills")),
+                    variant=variant, hours_per_week=hours,
+                    gap_threshold=settings["gap_threshold"])
+                return self._send(200, {"route": route})
             if path == "/api/path":
                 from ..skills import skill_gap
                 items = store.all_learning_items()
