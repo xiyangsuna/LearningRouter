@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-12T09:13:23.043187+00:00",
-  "data_source": "真实采集（reddit 失败，已降级样例）",
+  "generated_at": "2026-12-12T09:13:47.283387+00:00",
+  "data_source": "真实采集（github、reddit 失败，已降级样例）",
   "stats": {
-    "total": 81,
+    "total": 64,
     "sources": {
-      "github": 20,
+      "github": 3,
       "bilibili": 19,
       "v2ex": 10,
       "hackernews": 20,
@@ -12,567 +12,48 @@
       "reddit": 2
     },
     "tags": {
-      "AI": 62,
-      "Agent": 59,
-      "RAG": 5,
-      "Backend": 5,
-      "Project": 10,
-      "Video": 21,
-      "Career": 1,
+      "AI": 48,
+      "Agent": 41,
       "Course": 12,
+      "Video": 21,
       "DevOps": 3,
+      "Project": 9,
       "Math": 3,
       "Data": 2,
       "Frontend": 2,
       "Paper": 10,
+      "RAG": 3,
       "Discussion": 1,
+      "Backend": 2,
       "Python": 1
     }
   },
   "items": [
     {
-      "id": "b36e87fc809719c1",
-      "title": "DietrichGebert/ponytail",
-      "url": "https://github.com/DietrichGebert/ponytail",
+      "id": "badce3d48893560c",
+      "title": "example/agent-memory",
+      "url": "https://github.com/example/agent-memory",
       "source": "github",
       "source_type": "project",
-      "author": "DietrichGebert",
+      "author": "example",
       "tags": [
         "AI",
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2656,
-      "heat": 209749.0,
-      "published_at": "2026-12-12T09:12:24Z",
-      "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
-      "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
-      "key_points": [
-        "The best code is the code you never wrote"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 209749，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "55934249a0c8f1a2",
-      "title": "msitarzewski/agency-agents",
-      "url": "https://github.com/msitarzewski/agency-agents",
-      "source": "github",
-      "source_type": "project",
-      "author": "msitarzewski",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2586,
-      "heat": 174302.0,
-      "published_at": "2026-12-12T09:13:03Z",
-      "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
-      "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
-      "key_points": [
-        "Each agent is a specialized expert with personality, processes, and proven deliverables"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 174302，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "c84a9ba33da6a3cf",
-      "title": "langgenius/dify",
-      "url": "https://github.com/langgenius/dify",
-      "source": "github",
-      "source_type": "project",
-      "author": "langgenius",
-      "tags": [
-        "AI",
-        "Agent",
-        "RAG"
-      ],
-      "difficulty": "进阶",
-      "score": 1.256,
-      "heat": 162883.0,
-      "published_at": "2026-12-12T09:11:53Z",
-      "summary": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.",
-      "one_liner": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace",
-      "key_points": [
-        "Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack"
-      ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 162883，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用",
-        "了解 embedding 和向量检索"
-      ]
-    },
-    {
-      "id": "7789e870bc76b892",
-      "title": "langflow-ai/langflow",
-      "url": "https://github.com/langflow-ai/langflow",
-      "source": "github",
-      "source_type": "project",
-      "author": "langflow-ai",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2544,
-      "heat": 157235.0,
-      "published_at": "2026-12-12T08:51:10Z",
-      "summary": "Langflow is a powerful tool for building and deploying AI-powered agents and workflows.",
-      "one_liner": "Langflow is a powerful tool for building and deploying AI-powered agents and workflows",
+      "score": 1.0731,
+      "heat": 2236.0,
+      "published_at": "2026-12-11T10:00:00Z",
+      "summary": "Agent memory and context compression for LLM apps",
+      "one_liner": "Agent memory and context compression for LLM apps",
       "key_points": [
         "主题：AI、Agent",
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 157235，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 2236，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "04627b08ff1ad2b7",
-      "title": "langchain-ai/langchain",
-      "url": "https://github.com/langchain-ai/langchain",
-      "source": "github",
-      "source_type": "project",
-      "author": "langchain-ai",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2529,
-      "heat": 150691.0,
-      "published_at": "2026-12-12T09:04:07Z",
-      "summary": "The agent engineering platform.",
-      "one_liner": "The agent engineering platform",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 150691，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "822d3a63660b65a4",
-      "title": "Shubhamsaboo/awesome-llm-apps",
-      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
-      "source": "github",
-      "source_type": "project",
-      "author": "Shubhamsaboo",
-      "tags": [
-        "AI",
-        "Agent",
-        "RAG"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2523,
-      "heat": 147683.0,
-      "published_at": "2026-12-12T09:12:02Z",
-      "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
-      "one_liner": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source",
-      "key_points": [
-        "主题：AI、Agent、RAG",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 147683，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用",
-        "了解 embedding 和向量检索"
-      ]
-    },
-    {
-      "id": "5dd072266f3c09c3",
-      "title": "Leonxlnx/taste-skill",
-      "url": "https://github.com/Leonxlnx/taste-skill",
-      "source": "github",
-      "source_type": "project",
-      "author": "Leonxlnx",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.247,
-      "heat": 128479.0,
-      "published_at": "2026-12-12T09:13:17Z",
-      "summary": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
-      "one_liner": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 128479，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "0839aecf311215f7",
-      "title": "earendil-works/pi",
-      "url": "https://github.com/earendil-works/pi",
-      "source": "github",
-      "source_type": "project",
-      "author": "earendil-works",
-      "tags": [
-        "AI",
-        "Agent",
-        "Backend"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2465,
-      "heat": 126844.0,
-      "published_at": "2026-12-12T09:10:33Z",
-      "summary": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
-      "one_liner": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
-      "key_points": [
-        "主题：AI、Agent、Backend",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent、Backend，热度 126844，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用",
-        "HTTP 与数据库基础"
-      ]
-    },
-    {
-      "id": "8eebb4d068ff109f",
-      "title": "pbakaus/impeccable",
-      "url": "https://github.com/pbakaus/impeccable",
-      "source": "github",
-      "source_type": "project",
-      "author": "pbakaus",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2461,
-      "heat": 125571.0,
-      "published_at": "2026-12-12T09:10:03Z",
-      "summary": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
-      "one_liner": "The design vocabulary for your coding agent",
-      "key_points": [
-        "Steer with polish and bolder, review with critique and audit, catch AI slop before it ships"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 125571，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "b6d2d6d05071d292",
-      "title": "addyosmani/agent-skills",
-      "url": "https://github.com/addyosmani/agent-skills",
-      "source": "github",
-      "source_type": "project",
-      "author": "addyosmani",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2457,
-      "heat": 124267.0,
-      "published_at": "2026-12-12T09:12:47Z",
-      "summary": "Production-grade engineering skills for AI coding agents.",
-      "one_liner": "Production-grade engineering skills for AI coding agents",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 124267，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "21543dc7aef8b0be",
-      "title": "browser-use/browser-use",
-      "url": "https://github.com/browser-use/browser-use",
-      "source": "github",
-      "source_type": "project",
-      "author": "browser-use",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2454,
-      "heat": 123286.0,
-      "published_at": "2026-12-12T09:07:00Z",
-      "summary": "Stealth browser infrastructure for AI agents. 90.5% through bot walls on Stealth Bench V2, #1 of 7.",
-      "one_liner": "Stealth browser infrastructure for AI agents",
-      "key_points": [
-        "5% through bot walls on Stealth Bench V2, #1 of 7"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 123286，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "e5352e3466202a2d",
-      "title": "thedotmack/claude-mem",
-      "url": "https://github.com/thedotmack/claude-mem",
-      "source": "github",
-      "source_type": "project",
-      "author": "thedotmack",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2452,
-      "heat": 122636.0,
-      "published_at": "2026-12-12T09:11:31Z",
-      "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
-      "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
-      "key_points": [
-        "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 122636，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "55b0924e8b512bbb",
-      "title": "Panniantong/Agent-Reach",
-      "url": "https://github.com/Panniantong/Agent-Reach",
-      "source": "github",
-      "source_type": "project",
-      "author": "Panniantong",
-      "tags": [
-        "AI",
-        "Agent",
-        "Backend",
-        "Project",
-        "Video"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2443,
-      "heat": 119714.0,
-      "published_at": "2026-12-12T09:09:02Z",
-      "summary": "Give your AI agent eyes to see the entire internet. Read & search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees.",
-      "one_liner": "Give your AI agent eyes to see the entire internet",
-      "key_points": [
-        "Read & search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees"
-      ],
-      "why": "来自 github，标签 AI、Agent、Backend、Project、Video，热度 119714，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用",
-        "HTTP 与数据库基础",
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "7f62129102efdb45",
-      "title": "nexu-io/open-design",
-      "url": "https://github.com/nexu-io/open-design",
-      "source": "github",
-      "source_type": "project",
-      "author": "nexu-io",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2409,
-      "heat": 112005.0,
-      "published_at": "2026-12-12T08:11:04Z",
-      "summary": "The 1st Collaborative AI Design Agent Workspace. Local-first and open source. Create motion, prototypes, websites, apps, dashboards, presentations, images, and videos with your team and AI agents. Share work, exchange feedback, and iterate together in one workspace.",
-      "one_liner": "The 1st Collaborative AI Design Agent Workspace",
-      "key_points": [
-        "Local-first and open source",
-        "Create motion, prototypes, websites, apps, dashboards, presentations, images, and videos with your team and AI agents",
-        "Share work, exchange feedback, and iterate together in one workspace"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 112005，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "43f2c98db36faf7e",
-      "title": "obra/superpowers",
-      "url": "https://github.com/obra/superpowers",
-      "source": "github",
-      "source_type": "project",
-      "author": "obra",
-      "tags": [
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.1086,
-      "heat": 336599.0,
-      "published_at": "2026-12-12T09:10:32Z",
-      "summary": "An agentic skills framework & software development methodology that works.",
-      "one_liner": "An agentic skills framework & software development methodology that works",
-      "key_points": [
-        "主题：Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 Agent，热度 336599，适合加入今日学习清单。",
-      "prerequisites": [
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "481512b038538621",
-      "title": "x1xhlol/system-prompts-and-models-of-ai-tools",
-      "url": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools",
-      "source": "github",
-      "source_type": "project",
-      "author": "x1xhlol",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.1013,
-      "heat": 145138.0,
-      "published_at": "2026-12-12T08:50:14Z",
-      "summary": "FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap.new, Lovable, Manus, NotionAI, Orchids.app, Perplexity, Poke, Qoder, Replit, Same.dev, Trae, Traycer AI, VSCode Agent, Warp.dev, Windsurf, Xcode, Z.ai Code, Dia & v0. (And other Open Sourced) System Prompts, Internal Tools & AI Models",
-      "one_liner": "FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap",
-      "key_points": [
-        "new, Lovable, Manus, NotionAI, Orchids",
-        "app, Perplexity, Poke, Qoder, Replit, Same",
-        "dev, Trae, Traycer AI, VSCode Agent, Warp"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 145138，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "2ea6bdb2001c63b2",
-      "title": "NousResearch/hermes-agent",
-      "url": "https://github.com/NousResearch/hermes-agent",
-      "source": "github",
-      "source_type": "project",
-      "author": "NousResearch",
-      "tags": [
-        "Agent"
-      ],
-      "difficulty": "高级",
-      "score": 1.1002,
-      "heat": 270796.0,
-      "published_at": "2026-12-12T09:01:25Z",
-      "summary": "The agent that grows with you",
-      "one_liner": "The agent that grows with you",
-      "key_points": [
-        "主题：Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 Agent，热度 270796，适合加入今日学习清单。",
-      "prerequisites": [
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "3be13f9734642d3f",
-      "title": "firecrawl/firecrawl",
-      "url": "https://github.com/firecrawl/firecrawl",
-      "source": "github",
-      "source_type": "project",
-      "author": "firecrawl",
-      "tags": [
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.0923,
-      "heat": 219582.0,
-      "published_at": "2026-12-12T09:07:42Z",
-      "summary": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.",
-      "one_liner": "Firecrawl is the knowledge infrastructure to make your agents smarter",
-      "key_points": [
-        "It connects your agents to the web, and to Alexandria, our library of everything else"
-      ],
-      "why": "来自 github，标签 Agent，热度 219582，适合加入今日学习清单。",
-      "prerequisites": [
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "0cbb9c35a785a0b4",
-      "title": "Snailclimb/JavaGuide",
-      "url": "https://github.com/Snailclimb/JavaGuide",
-      "source": "github",
-      "source_type": "project",
-      "author": "Snailclimb",
-      "tags": [
-        "AI",
-        "Backend",
-        "Career"
-      ],
-      "difficulty": "入门",
-      "score": 1.0802,
-      "heat": 159861.0,
-      "published_at": "2026-12-12T09:02:27Z",
-      "summary": "Java 面试 & 后端通用面试指南，覆盖计算机基础、数据库、分布式、高并发、系统设计与 AI 应用开发",
-      "one_liner": "Java 面试 & 后端通用面试指南，覆盖计算机基础、数据库、分布式、高并发、系统设计与 AI 应用开发",
-      "key_points": [
-        "主题：AI、Backend、Career",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Backend、Career，热度 159861，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "HTTP 与数据库基础"
-      ]
-    },
-    {
-      "id": "f8d3ca5d5270543d",
-      "title": "JuliusBrussee/caveman",
-      "url": "https://github.com/JuliusBrussee/caveman",
-      "source": "github",
-      "source_type": "project",
-      "author": "JuliusBrussee",
-      "tags": [
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.0713,
-      "heat": 126277.0,
-      "published_at": "2026-12-12T09:10:59Z",
-      "summary": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable.",
-      "one_liner": "why use many token when few token do trick",
-      "key_points": [
-        "Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable"
-      ],
-      "why": "来自 github，标签 Agent，热度 126277，适合加入今日学习清单。",
-      "prerequisites": [
         "会调用 LLM API、理解工具调用"
       ]
     },
@@ -591,7 +72,7 @@
       ],
       "difficulty": "入门",
       "score": 0.9856,
-      "heat": 1718582.0,
+      "heat": 1718590.0,
       "published_at": "",
       "summary": "视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦",
       "one_liner": "视频配套仔料+大模型入门到进阶全套仔料",
@@ -599,7 +80,7 @@
         "已经整理打包好",
         "如果视频对你有用的话请一键三连【长按点赞】支持一下up哦"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.71858e+06，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.71859e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -757,6 +238,32 @@
       ]
     },
     {
+      "id": "2af5e843b9621a31",
+      "title": "example/rss-reader-ai",
+      "url": "https://github.com/example/rss-reader-ai",
+      "source": "github",
+      "source_type": "project",
+      "author": "example",
+      "tags": [
+        "AI"
+      ],
+      "difficulty": "进阶",
+      "score": 0.8425,
+      "heat": 860.0,
+      "published_at": "2026-12-10T10:00:00Z",
+      "summary": "AI RSS reader with summarization and tagging",
+      "one_liner": "AI RSS reader with summarization and tagging",
+      "key_points": [
+        "主题：AI",
+        "来源：github（project）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 github，标签 AI，热度 860，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念"
+      ]
+    },
+    {
       "id": "0a664a62fd5e28d0",
       "title": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！",
       "url": "http://www.bilibili.com/video/av117585181936417",
@@ -827,7 +334,7 @@
       ],
       "difficulty": "进阶",
       "score": 0.8184,
-      "heat": 21101.0,
+      "heat": 21102.0,
       "published_at": "",
       "summary": "Comfy MCP 本地版正式发布，完全开源！\n\n把 Claude / Codex / Cursor 等任意 Agent 连上你的本地 ComfyUI：\n✅ 用自然语言构建、编辑、运行工作流\n✅ Agent 自动检测 GPU 显存\n✅ 自动下载模型、自动配置工作流\n✅ 全程本地运行，数据不出门\n\n安装只需三样：独显电脑 + ComfyUI + MCP 客户端\n新手也能轻松上手 ⚡\n\n文档：docs.comfy.org/agent-tools/mcp\n\n安装指南（二选一）：\n1. 将下面这段粘贴给你的 Ag",
       "one_liner": "Comfy MCP 本地版正式发布，完全开源",
@@ -836,7 +343,7 @@
         "✅ 用自然语言构建、编辑、运行工作流",
         "✅ Agent 自动检测 GPU 显存"
       ],
-      "why": "来自 bilibili，标签 Agent、Project、Video，热度 21101，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Agent、Project、Video，热度 21102，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用",
         "无特殊前置"
@@ -991,6 +498,32 @@
       "why": "来自 bilibili，标签 Agent、Project、Video，热度 3221，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用",
+        "无特殊前置"
+      ]
+    },
+    {
+      "id": "40f173c064a270d2",
+      "title": "example/video-subtitle-tool",
+      "url": "https://github.com/example/video-subtitle-tool",
+      "source": "github",
+      "source_type": "project",
+      "author": "example",
+      "tags": [
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.7348,
+      "heat": 512.0,
+      "published_at": "2026-12-09T10:00:00Z",
+      "summary": "短视频字幕提取与摘要工具，支持 Bilibili / YouTube 元数据",
+      "one_liner": "短视频字幕提取与摘要工具，支持 Bilibili / YouTube 元数据",
+      "key_points": [
+        "主题：Video",
+        "来源：github（project）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 github，标签 Video，热度 512，适合加入今日学习清单。",
+      "prerequisites": [
         "无特殊前置"
       ]
     },
@@ -2313,323 +1846,321 @@
   ],
   "brief_top": [
     {
-      "id": "b36e87fc809719c1",
-      "title": "DietrichGebert/ponytail",
-      "url": "https://github.com/DietrichGebert/ponytail",
+      "id": "badce3d48893560c",
+      "title": "example/agent-memory",
+      "url": "https://github.com/example/agent-memory",
       "source": "github",
       "source_type": "project",
-      "author": "DietrichGebert",
+      "author": "example",
       "tags": [
         "AI",
         "Agent"
       ],
       "difficulty": "进阶",
-      "score": 1.2656,
-      "heat": 209749.0,
-      "published_at": "2026-12-12T09:12:24Z",
-      "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
-      "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
+      "score": 1.0731,
+      "heat": 2236.0,
+      "published_at": "2026-12-11T10:00:00Z",
+      "summary": "Agent memory and context compression for LLM apps",
+      "one_liner": "Agent memory and context compression for LLM apps",
       "key_points": [
-        "The best code is the code you never wrote"
+        "主题：AI、Agent",
+        "来源：github（project）",
+        "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 209749，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 2236，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
       ]
     },
     {
-      "id": "55934249a0c8f1a2",
-      "title": "msitarzewski/agency-agents",
-      "url": "https://github.com/msitarzewski/agency-agents",
-      "source": "github",
-      "source_type": "project",
-      "author": "msitarzewski",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2586,
-      "heat": 174302.0,
-      "published_at": "2026-12-12T09:13:03Z",
-      "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
-      "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
-      "key_points": [
-        "Each agent is a specialized expert with personality, processes, and proven deliverables"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 174302，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "c84a9ba33da6a3cf",
-      "title": "langgenius/dify",
-      "url": "https://github.com/langgenius/dify",
-      "source": "github",
-      "source_type": "project",
-      "author": "langgenius",
+      "id": "9ea4d16e6d5fc2f8",
+      "title": "【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！",
+      "url": "http://www.bilibili.com/video/av116680671890321",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "AI大模型码农",
       "tags": [
         "AI",
         "Agent",
-        "RAG"
+        "Course",
+        "Video"
       ],
-      "difficulty": "进阶",
-      "score": 1.256,
-      "heat": 162883.0,
-      "published_at": "2026-12-12T09:11:53Z",
-      "summary": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.",
-      "one_liner": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace",
+      "difficulty": "入门",
+      "score": 0.9856,
+      "heat": 1718590.0,
+      "published_at": "",
+      "summary": "视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦",
+      "one_liner": "视频配套仔料+大模型入门到进阶全套仔料",
       "key_points": [
-        "Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack"
+        "已经整理打包好",
+        "如果视频对你有用的话请一键三连【长按点赞】支持一下up哦"
       ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 162883，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.71859e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
-        "了解 embedding 和向量检索"
+        "无特殊前置"
       ]
     },
     {
-      "id": "7789e870bc76b892",
-      "title": "langflow-ai/langflow",
-      "url": "https://github.com/langflow-ai/langflow",
-      "source": "github",
-      "source_type": "project",
-      "author": "langflow-ai",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2544,
-      "heat": 157235.0,
-      "published_at": "2026-12-12T08:51:10Z",
-      "summary": "Langflow is a powerful tool for building and deploying AI-powered agents and workflows.",
-      "one_liner": "Langflow is a powerful tool for building and deploying AI-powered agents and workflows",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 157235，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "04627b08ff1ad2b7",
-      "title": "langchain-ai/langchain",
-      "url": "https://github.com/langchain-ai/langchain",
-      "source": "github",
-      "source_type": "project",
-      "author": "langchain-ai",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2529,
-      "heat": 150691.0,
-      "published_at": "2026-12-12T09:04:07Z",
-      "summary": "The agent engineering platform.",
-      "one_liner": "The agent engineering platform",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 150691，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "822d3a63660b65a4",
-      "title": "Shubhamsaboo/awesome-llm-apps",
-      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
-      "source": "github",
-      "source_type": "project",
-      "author": "Shubhamsaboo",
+      "id": "4c9cb294fceb59b4",
+      "title": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
+      "url": "http://www.bilibili.com/video/av116187623069851",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "AI-智能体搭建教程",
       "tags": [
         "AI",
         "Agent",
-        "RAG"
+        "Course",
+        "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.2523,
-      "heat": 147683.0,
-      "published_at": "2026-12-12T09:12:02Z",
-      "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
-      "one_liner": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source",
+      "score": 0.9814,
+      "heat": 1539259.0,
+      "published_at": "",
+      "summary": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
+      "one_liner": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战",
       "key_points": [
-        "主题：AI、Agent、RAG",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
+        "手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍"
       ],
-      "why": "来自 github，标签 AI、Agent、RAG，热度 147683，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 1.53926e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
-        "了解 embedding 和向量检索"
+        "无特殊前置"
       ]
     },
     {
-      "id": "5dd072266f3c09c3",
-      "title": "Leonxlnx/taste-skill",
-      "url": "https://github.com/Leonxlnx/taste-skill",
-      "source": "github",
-      "source_type": "project",
-      "author": "Leonxlnx",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.247,
-      "heat": 128479.0,
-      "published_at": "2026-12-12T09:13:17Z",
-      "summary": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
-      "one_liner": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 128479，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "0839aecf311215f7",
-      "title": "earendil-works/pi",
-      "url": "https://github.com/earendil-works/pi",
-      "source": "github",
-      "source_type": "project",
-      "author": "earendil-works",
+      "id": "d1755ae9f6bc552b",
+      "title": "Hermes Agent零基础、保姆级教程，小白也能轻松玩转",
+      "url": "http://www.bilibili.com/video/av116503638706867",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "iwenwiki",
       "tags": [
         "AI",
         "Agent",
-        "Backend"
+        "Course",
+        "DevOps",
+        "Video"
       ],
-      "difficulty": "进阶",
-      "score": 1.2465,
-      "heat": 126844.0,
-      "published_at": "2026-12-12T09:10:33Z",
-      "summary": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
-      "one_liner": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
+      "difficulty": "入门",
+      "score": 0.9342,
+      "heat": 445067.0,
+      "published_at": "",
+      "summary": "全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！",
+      "one_liner": "全B站最详细的Hermes Agent教程，从部署到玩转",
       "key_points": [
-        "主题：AI、Agent、Backend",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
+        "零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯"
       ],
-      "why": "来自 github，标签 AI、Agent、Backend，热度 126844，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445067，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
-        "HTTP 与数据库基础"
+        "无特殊前置"
       ]
     },
     {
-      "id": "8eebb4d068ff109f",
-      "title": "pbakaus/impeccable",
-      "url": "https://github.com/pbakaus/impeccable",
-      "source": "github",
-      "source_type": "project",
-      "author": "pbakaus",
+      "id": "4c7cc37959ef8cc3",
+      "title": "【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~",
+      "url": "http://www.bilibili.com/video/av117234722740875",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "哔哩学院AI教程",
       "tags": [
         "AI",
-        "Agent"
+        "Course",
+        "Video"
       ],
-      "difficulty": "进阶",
-      "score": 1.2461,
-      "heat": 125571.0,
-      "published_at": "2026-12-12T09:10:03Z",
-      "summary": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
-      "one_liner": "The design vocabulary for your coding agent",
+      "difficulty": "入门",
+      "score": 0.8959,
+      "heat": 1023578.0,
+      "published_at": "",
+      "summary": "本套教程从零开始讲解，手把手教学，无论是新手小白，还是有一定经验的选手，皆可学习~\n配套工具软件 | 素材 | AIGC | 即梦AI | SD2.0等学习路线\n分享给各位还在寻找资料宝子们！一键三联抱走吖\n视频制作不易，同学们觉得对你有帮助的话记得点点关注，一键三连【666】感谢支持！！",
+      "one_liner": "本套教程从零开始讲解，手把手教学，无论是新手小白，还是有一定经验的选手，皆可学习~",
       "key_points": [
-        "Steer with polish and bolder, review with critique and audit, catch AI slop before it ships"
+        "配套工具软件 | 素材 | AIGC | 即梦AI | SD2",
+        "0等学习路线",
+        "分享给各位还在寻找资料宝子们"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 125571，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Course、Video，热度 1.02358e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
+        "无特殊前置"
       ]
     },
     {
-      "id": "b6d2d6d05071d292",
-      "title": "addyosmani/agent-skills",
-      "url": "https://github.com/addyosmani/agent-skills",
-      "source": "github",
-      "source_type": "project",
-      "author": "addyosmani",
+      "id": "d67d99e07741eff8",
+      "title": "【AI时代的STM32教程】AI Agent 初体验",
+      "url": "http://www.bilibili.com/video/av117529699682124",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "keysking",
       "tags": [
         "AI",
-        "Agent"
+        "Agent",
+        "Course",
+        "Project",
+        "Video"
+      ],
+      "difficulty": "入门",
+      "score": 0.8555,
+      "heat": 56090.0,
+      "published_at": "",
+      "summary": "一句话，让 AI 帮我们完成第一个 STM32C5 程序！🚀\n本期我们一起认识 AI Agent，学习如何描述开发需求，并借助开源的 STM32C5DevSkills，让 AI 完成工程创建、芯片配置、代码编写和编译烧录，让律动小板上的小灯闪烁起来！\n也特别感谢 @意法半导体中国   对本系列教程的支持～下期我们再亲手走一遍开发流程，把 Agent 替我们完成的工作，一步步搞明白！",
+      "one_liner": "一句话，让 AI 帮我们完成第一个 STM32C5 程序",
+      "key_points": [
+        "本期我们一起认识 AI Agent，学习如何描述开发需求，并借助开源的 STM32C5DevSkills，让 AI 完成工程创建、芯片配置、代码编写和编译烧录，让律动小板上的小灯闪烁起来",
+        "也特别感谢 @意法半导体中国   对本系列教程的支持～下期我们再亲手走一遍开发流程，把 Agent 替我们完成的工作，一步步搞明白"
+      ],
+      "why": "来自 bilibili，标签 AI、Agent、Course、Project、Video，热度 56090，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念",
+        "会调用 LLM API、理解工具调用",
+        "无特殊前置"
+      ]
+    },
+    {
+      "id": "355ffb353997ba68",
+      "title": "本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI",
+      "url": "http://www.bilibili.com/video/av117126056643965",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "老陈爱刷机",
+      "tags": [
+        "AI",
+        "Agent",
+        "Course",
+        "Video"
+      ],
+      "difficulty": "入门",
+      "score": 0.8477,
+      "heat": 45699.0,
+      "published_at": "",
+      "summary": "",
+      "one_liner": "本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI",
+      "key_points": [
+        "主题：AI、Agent、Course、Video",
+        "来源：bilibili（video）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 bilibili，标签 AI、Agent、Course、Video，热度 45699，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念",
+        "会调用 LLM API、理解工具调用",
+        "无特殊前置"
+      ]
+    },
+    {
+      "id": "2af5e843b9621a31",
+      "title": "example/rss-reader-ai",
+      "url": "https://github.com/example/rss-reader-ai",
+      "source": "github",
+      "source_type": "project",
+      "author": "example",
+      "tags": [
+        "AI"
       ],
       "difficulty": "进阶",
-      "score": 1.2457,
-      "heat": 124267.0,
-      "published_at": "2026-12-12T09:12:47Z",
-      "summary": "Production-grade engineering skills for AI coding agents.",
-      "one_liner": "Production-grade engineering skills for AI coding agents",
+      "score": 0.8425,
+      "heat": 860.0,
+      "published_at": "2026-12-10T10:00:00Z",
+      "summary": "AI RSS reader with summarization and tagging",
+      "one_liner": "AI RSS reader with summarization and tagging",
       "key_points": [
-        "主题：AI、Agent",
+        "主题：AI",
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 124267，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI，热度 860，适合加入今日学习清单。",
       "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
+        "了解大模型基本概念"
+      ]
+    },
+    {
+      "id": "0a664a62fd5e28d0",
+      "title": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！",
+      "url": "http://www.bilibili.com/video/av117585181936417",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "Agent智能体教程-",
+      "tags": [
+        "Agent",
+        "Course",
+        "Project",
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.8332,
+      "heat": 31127.0,
+      "published_at": "",
+      "summary": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！！",
+      "one_liner": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路",
+      "key_points": [
+        "存下吧，很难找全"
+      ],
+      "why": "来自 bilibili，标签 Agent、Course、Project、Video，热度 31127，适合加入今日学习清单。",
+      "prerequisites": [
+        "会调用 LLM API、理解工具调用",
+        "无特殊前置"
+      ]
+    },
+    {
+      "id": "e308972736a0f10b",
+      "title": "从零实现自己的agent第十一期：多agent协作",
+      "url": "http://www.bilibili.com/video/av117496514418485",
+      "source": "bilibili",
+      "source_type": "video",
+      "author": "小单说AI",
+      "tags": [
+        "Agent",
+        "Project",
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.8274,
+      "heat": 26771.0,
+      "published_at": "",
+      "summary": "源码地址放这里了：\n📦 教学仓库：https:// github.com/TheSyart/claude-agent-examples\n⚔️ 实战项目：https://github.com/TheSyart/emperor-agent\n我会持续更新 Agent 教学与实战内容。\n觉得有用的话，帮忙点个 Star ⭐\n谢谢大家支持。",
+      "one_liner": "源码地址放这里了：",
+      "key_points": [
+        "📦 教学仓库：https:// github",
+        "com/TheSyart/claude-agent-examples",
+        "⚔️ 实战项目：https://github"
+      ],
+      "why": "来自 bilibili，标签 Agent、Project、Video，热度 26771，适合加入今日学习清单。",
+      "prerequisites": [
+        "会调用 LLM API、理解工具调用",
+        "无特殊前置"
       ]
     }
   ],
-  "brief_markdown": "# 每日学习简报 · 2026-12-12\n\n共聚合 81 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 10 条。\n\n## 今日学习信号\n\n1. **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（github · AI、Agent · 分数 1.2656）\n   - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n2. **[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)**（github · AI、Agent · 分数 1.2586）\n   - A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.\n3. **[langgenius/dify](https://github.com/langgenius/dify)**（github · AI、Agent、RAG · 分数 1.256）\n   - Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.\n4. **[langflow-ai/langflow](https://github.com/langflow-ai/langflow)**（github · AI、Agent · 分数 1.2544）\n   - Langflow is a powerful tool for building and deploying AI-powered agents and workflows.\n5. **[langchain-ai/langchain](https://github.com/langchain-ai/langchain)**（github · AI、Agent · 分数 1.2529）\n   - The agent engineering platform.\n6. **[Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)**（github · AI、Agent、RAG · 分数 1.2523）\n   - 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.\n7. **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)**（github · AI、Agent · 分数 1.247）\n   - Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages\n8. **[earendil-works/pi](https://github.com/earendil-works/pi)**（github · AI、Agent、Backend · 分数 1.2465）\n   - AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI\n9. **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)**（github · AI、Agent · 分数 1.2461）\n   - The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.\n10. **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)**（github · AI、Agent · 分数 1.2457）\n   - Production-grade engineering skills for AI coding agents.\n\n## 按主题分组\n\n- **AI**：DietrichGebert/ponytail；msitarzewski/agency-agents；langgenius/dify；langflow-ai/langflow；langchain-ai/langchain；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills\n- **Agent**：DietrichGebert/ponytail；msitarzewski/agency-agents；langgenius/dify；langflow-ai/langflow；langchain-ai/langchain；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills\n- **Backend**：earendil-works/pi\n- **RAG**：langgenius/dify；Shubhamsaboo/awesome-llm-apps\n\n## 学习卡片（精选前 3 条）\n\n### DietrichGebert/ponytail\n\n- 一句话：Makes your AI agent think like the laziest senior dev in the room\n- 为什么值得学：来自 github，标签 AI、Agent，热度 209749，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：The best code is the code you never wrote\n- 小练习：用自己的话写 3 句总结「DietrichGebert/ponytail」，不许抄原文。\n\n### msitarzewski/agency-agents\n\n- 一句话：A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers\n- 为什么值得学：来自 github，标签 AI、Agent，热度 174302，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：Each agent is a specialized expert with personality, processes, and proven deliverables\n- 小练习：用自己的话写 3 句总结「msitarzewski/agency-agents」，不许抄原文。\n\n### langgenius/dify\n\n- 一句话：Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace\n- 为什么值得学：来自 github，标签 AI、Agent、RAG，热度 162883，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用；了解 embedding 和向量检索\n- 要点：Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack\n- 小练习：用自己的话写 3 句总结「langgenius/dify」，不许抄原文。\n\n## 今日 3 个小项目建议\n\n1. 工具型：把「langgenius/dify」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。\n2. 应用型：围绕「Shubhamsaboo/awesome-llm-apps」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。\n3. 学习型：复刻「DietrichGebert/ponytail」的最小版本，写清楚原理、踩坑和与原版的差异。\n\n## 学习路径\n\n运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` 生成按难度排序的学习路径。\n",
+  "brief_markdown": "# 每日学习简报 · 2026-12-12\n\n共聚合 64 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 10 条。\n\n## 今日学习信号\n\n1. **[example/agent-memory](https://github.com/example/agent-memory)**（github · AI、Agent · 分数 1.0731）\n   - Agent memory and context compression for LLM apps\n2. **[【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！](http://www.bilibili.com/video/av116680671890321)**（bilibili · AI、Agent、Course、Video · 分数 0.9856）\n   - 视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦\n3. **[【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！](http://www.bilibili.com/video/av116187623069851)**（bilibili · AI、Agent、Course、Video · 分数 0.9814）\n   - 【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！\n4. **[Hermes Agent零基础、保姆级教程，小白也能轻松玩转](http://www.bilibili.com/video/av116503638706867)**（bilibili · AI、Agent、Course、DevOps、Video · 分数 0.9342）\n   - 全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！\n5. **[【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~](http://www.bilibili.com/video/av117234722740875)**（bilibili · AI、Course、Video · 分数 0.8959）\n   - 本套教程从零开始讲解，手把手教学，无论是新手小白，还是有一定经验的选手，皆可学习~\n配套工具软件 | 素材 | AIGC | 即梦AI | SD2.0等学习路线\n分享给各位还在寻找资料宝子们！一键三联抱走吖\n视频制作不易，同学们觉得对你有帮助的话记得点点关注，一键三连【666】感谢支持！！\n6. **[【AI时代的STM32教程】AI Agent 初体验](http://www.bilibili.com/video/av117529699682124)**（bilibili · AI、Agent、Course、Project、Video · 分数 0.8555）\n   - 一句话，让 AI 帮我们完成第一个 STM32C5 程序！🚀\n本期我们一起认识 AI Agent，学习如何描述开发需求，并借助开源的 STM32C5DevSkills，让 AI 完成工程创建、芯片配置、代码编写和编译烧录，让律动小板上的小灯闪烁起来！\n也特别感谢 @意法半导体中国   对本系列教程的支持～下期我们再亲手走一遍开发流程，把 Agent 替我们完成的工作，一步步搞明白！\n7. **[本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI](http://www.bilibili.com/video/av117126056643965)**（bilibili · AI、Agent、Course、Video · 分数 0.8477）\n8. **[example/rss-reader-ai](https://github.com/example/rss-reader-ai)**（github · AI · 分数 0.8425）\n   - AI RSS reader with summarization and tagging\n9. **[这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！](http://www.bilibili.com/video/av117585181936417)**（bilibili · Agent、Course、Project、Video · 分数 0.8332）\n   - 这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！！\n10. **[从零实现自己的agent第十一期：多agent协作](http://www.bilibili.com/video/av117496514418485)**（bilibili · Agent、Project、Video · 分数 0.8274）\n   - 源码地址放这里了：\n📦 教学仓库：https:// github.com/TheSyart/claude-agent-examples\n⚔️ 实战项目：https://github.com/TheSyart/emperor-agent\n我会持续更新 Agent 教学与实战内容。\n觉得有用的话，帮忙点个 Star ⭐\n谢谢大家支持。\n\n## 按主题分组\n\n- **AI**：example/agent-memory；【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！；【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！；Hermes Agent零基础、保姆级教程，小白也能轻松玩转；【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~；【AI时代的STM32教程】AI Agent 初体验；本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI；example/rss-reader-ai\n- **Agent**：example/agent-memory；【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！；【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！；Hermes Agent零基础、保姆级教程，小白也能轻松玩转；【AI时代的STM32教程】AI Agent 初体验；本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI；这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！；从零实现自己的agent第十一期：多agent协作\n- **Course**：【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！；【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！；Hermes Agent零基础、保姆级教程，小白也能轻松玩转；【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~；【AI时代的STM32教程】AI Agent 初体验；本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI；这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！\n- **DevOps**：Hermes Agent零基础、保姆级教程，小白也能轻松玩转\n- **Project**：【AI时代的STM32教程】AI Agent 初体验；这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！；从零实现自己的agent第十一期：多agent协作\n- **Video**：【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！；【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！；Hermes Agent零基础、保姆级教程，小白也能轻松玩转；【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~；【AI时代的STM32教程】AI Agent 初体验；本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI；这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！；从零实现自己的agent第十一期：多agent协作\n\n## 学习卡片（精选前 3 条）\n\n### example/agent-memory\n\n- 一句话：Agent memory and context compression for LLM apps\n- 为什么值得学：来自 github，标签 AI、Agent，热度 2236，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：主题：AI、Agent；来源：github（project）；打开原文确认细节后，用自己的话复述一遍。\n- 小练习：用自己的话写 3 句总结「example/agent-memory」，不许抄原文。\n\n### 【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！\n\n- 一句话：视频配套仔料+大模型入门到进阶全套仔料\n- 为什么值得学：来自 bilibili，标签 AI、Agent、Course、Video，热度 1.71859e+06，适合加入今日学习清单。\n- 难度：入门 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用；无特殊前置\n- 要点：已经整理打包好；如果视频对你有用的话请一键三连【长按点赞】支持一下up哦\n- 小练习：用自己的话写 3 句总结「【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！」，不许抄原文。\n\n### 【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！\n\n- 一句话：【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战\n- 为什么值得学：来自 bilibili，标签 AI、Agent、Course、Video，热度 1.53926e+06，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用；无特殊前置\n- 要点：手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍\n- 小练习：用自己的话写 3 句总结「【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！」，不许抄原文。\n\n## 今日 3 个小项目建议\n\n1. 工具型：把「【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。\n2. 应用型：围绕「【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。\n3. 学习型：复刻「example/agent-memory」的最小版本，写清楚原理、踩坑和与原版的差异。\n\n## 学习路径\n\n运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` 生成按难度排序的学习路径。\n",
   "project_ideas": [
     {
       "kind": "工具型",
-      "based_on": "langgenius/dify",
-      "url": "https://github.com/langgenius/dify",
-      "idea": "把「langgenius/dify」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。"
+      "based_on": "【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！",
+      "url": "http://www.bilibili.com/video/av116680671890321",
+      "idea": "把「【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。"
     },
     {
       "kind": "应用型",
-      "based_on": "Shubhamsaboo/awesome-llm-apps",
-      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
-      "idea": "围绕「Shubhamsaboo/awesome-llm-apps」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。"
+      "based_on": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
+      "url": "http://www.bilibili.com/video/av116187623069851",
+      "idea": "围绕「【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。"
     },
     {
       "kind": "学习型",
-      "based_on": "Panniantong/Agent-Reach",
-      "url": "https://github.com/Panniantong/Agent-Reach",
-      "idea": "复刻「Panniantong/Agent-Reach」的最小版本，写清楚原理、踩坑和与原版的差异。"
+      "based_on": "example/agent-memory",
+      "url": "https://github.com/example/agent-memory",
+      "idea": "复刻「example/agent-memory」的最小版本，写清楚原理、踩坑和与原版的差异。"
     }
   ],
   "path": [
     {
       "step": 1,
-      "id": "0cbb9c35a785a0b4",
-      "title": "Snailclimb/JavaGuide",
-      "url": "https://github.com/Snailclimb/JavaGuide",
-      "source": "github",
-      "tags": [
-        "AI",
-        "Backend",
-        "Career"
-      ],
-      "difficulty": "入门",
-      "score": 1.0218,
-      "goal": "学完能用自己的话讲清「Snailclimb/JavaGuide」的核心，并完成卡片里的小练习。"
-    },
-    {
-      "step": 2,
       "id": "9ea4d16e6d5fc2f8",
       "title": "【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！",
       "url": "http://www.bilibili.com/video/av116680671890321",
@@ -2645,7 +2176,7 @@
       "goal": "学完能用自己的话讲清「【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 3,
+      "step": 2,
       "id": "d1755ae9f6bc552b",
       "title": "Hermes Agent零基础、保姆级教程，小白也能轻松玩转",
       "url": "http://www.bilibili.com/video/av116503638706867",
@@ -2662,7 +2193,7 @@
       "goal": "学完能用自己的话讲清「Hermes Agent零基础、保姆级教程，小白也能轻松玩转」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 4,
+      "step": 3,
       "id": "d67d99e07741eff8",
       "title": "【AI时代的STM32教程】AI Agent 初体验",
       "url": "http://www.bilibili.com/video/av117529699682124",
@@ -2679,7 +2210,7 @@
       "goal": "学完能用自己的话讲清「【AI时代的STM32教程】AI Agent 初体验」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 5,
+      "step": 4,
       "id": "4c7cc37959ef8cc3",
       "title": "【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~",
       "url": "http://www.bilibili.com/video/av117234722740875",
@@ -2694,7 +2225,7 @@
       "goal": "学完能用自己的话讲清「【全30集】“番茄+豆包+即梦+红果”从零开始学AI漫剧制作教程！附全流程操作演示！让零基础也能学会AI漫剧制作技巧！更多AI漫剧变现方法拿走不谢~」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 6,
+      "step": 5,
       "id": "355ffb353997ba68",
       "title": "本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI",
       "url": "http://www.bilibili.com/video/av117126056643965",
@@ -2710,7 +2241,7 @@
       "goal": "学完能用自己的话讲清「本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 7,
+      "step": 6,
       "id": "80a4db5774a37963",
       "title": "Codex做亚马逊运营｜AI自动化从安装到MCP接入·实操合集（持续更新）",
       "url": "http://www.bilibili.com/video/av117476432022910",
@@ -2726,7 +2257,7 @@
       "goal": "学完能用自己的话讲清「Codex做亚马逊运营｜AI自动化从安装到MCP接入·实操合集（持续更新）」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 8,
+      "step": 7,
       "id": "eb729c494f588958",
       "title": "三个Agent的安装教程",
       "url": "http://www.bilibili.com/video/av117270592360500",
@@ -2741,7 +2272,7 @@
       "goal": "学完能用自己的话讲清「三个Agent的安装教程」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 9,
+      "step": 8,
       "id": "7b2f5487530c475d",
       "title": "【豆包工作保姆级AI Agent教程】把一个想法做成自带接单属性的漫剧",
       "url": "http://www.bilibili.com/video/av117765033757266",
@@ -2757,164 +2288,183 @@
       "goal": "学完能用自己的话讲清「【豆包工作保姆级AI Agent教程】把一个想法做成自带接单属性的漫剧」的核心，并完成卡片里的小练习。"
     },
     {
-      "step": 10,
-      "id": "c84a9ba33da6a3cf",
-      "title": "langgenius/dify",
-      "url": "https://github.com/langgenius/dify",
-      "source": "github",
+      "step": 9,
+      "id": "4c9cb294fceb59b4",
+      "title": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
+      "url": "http://www.bilibili.com/video/av116187623069851",
+      "source": "bilibili",
       "tags": [
         "AI",
         "Agent",
-        "RAG"
+        "Course",
+        "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.256,
-      "goal": "学完能用自己的话讲清「langgenius/dify」的核心，并完成卡片里的小练习。"
+      "score": 0.9814,
+      "goal": "学完能用自己的话讲清「【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！」的核心，并完成卡片里的小练习。"
+    },
+    {
+      "step": 10,
+      "id": "badce3d48893560c",
+      "title": "example/agent-memory",
+      "url": "https://github.com/example/agent-memory",
+      "source": "github",
+      "tags": [
+        "AI",
+        "Agent"
+      ],
+      "difficulty": "进阶",
+      "score": 0.9564,
+      "goal": "学完能用自己的话讲清「example/agent-memory」的核心，并完成卡片里的小练习。"
     },
     {
       "step": 11,
-      "id": "822d3a63660b65a4",
-      "title": "Shubhamsaboo/awesome-llm-apps",
-      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
-      "source": "github",
+      "id": "0a664a62fd5e28d0",
+      "title": "这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！",
+      "url": "http://www.bilibili.com/video/av117585181936417",
+      "source": "bilibili",
       "tags": [
-        "AI",
         "Agent",
-        "RAG"
-      ],
-      "difficulty": "进阶",
-      "score": 1.2523,
-      "goal": "学完能用自己的话讲清「Shubhamsaboo/awesome-llm-apps」的核心，并完成卡片里的小练习。"
-    },
-    {
-      "step": 12,
-      "id": "55b0924e8b512bbb",
-      "title": "Panniantong/Agent-Reach",
-      "url": "https://github.com/Panniantong/Agent-Reach",
-      "source": "github",
-      "tags": [
-        "AI",
-        "Agent",
-        "Backend",
+        "Course",
         "Project",
         "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.2443,
-      "goal": "学完能用自己的话讲清「Panniantong/Agent-Reach」的核心，并完成卡片里的小练习。"
+      "score": 0.8332,
+      "goal": "学完能用自己的话讲清「这绝对是B站讲的最好的Agent Skills教程，从入门到项目实战彻底讲透，比付费效果强百倍，少走99%弯路！存下吧，很难找全！」的核心，并完成卡片里的小练习。"
+    },
+    {
+      "step": 12,
+      "id": "e308972736a0f10b",
+      "title": "从零实现自己的agent第十一期：多agent协作",
+      "url": "http://www.bilibili.com/video/av117496514418485",
+      "source": "bilibili",
+      "tags": [
+        "Agent",
+        "Project",
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.8274,
+      "goal": "学完能用自己的话讲清「从零实现自己的agent第十一期：多agent协作」的核心，并完成卡片里的小练习。"
     },
     {
       "step": 13,
-      "id": "b36e87fc809719c1",
-      "title": "DietrichGebert/ponytail",
-      "url": "https://github.com/DietrichGebert/ponytail",
-      "source": "github",
+      "id": "38a4992f3d9f7f7b",
+      "title": "把 Agent 连上本地 ComfyUI！：让 Agent 帮你把 ComfyUI 自动玩明白！",
+      "url": "http://www.bilibili.com/video/av117120721489651",
+      "source": "bilibili",
       "tags": [
-        "AI",
-        "Agent"
+        "Agent",
+        "Project",
+        "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.149,
-      "goal": "学完能用自己的话讲清「DietrichGebert/ponytail」的核心，并完成卡片里的小练习。"
+      "score": 0.8184,
+      "goal": "学完能用自己的话讲清「把 Agent 连上本地 ComfyUI！：让 Agent 帮你把 ComfyUI 自动玩明白！」的核心，并完成卡片里的小练习。"
     },
     {
       "step": 14,
-      "id": "55934249a0c8f1a2",
-      "title": "msitarzewski/agency-agents",
-      "url": "https://github.com/msitarzewski/agency-agents",
-      "source": "github",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.1419,
-      "goal": "学完能用自己的话讲清「msitarzewski/agency-agents」的核心，并完成卡片里的小练习。"
-    },
-    {
-      "step": 15,
-      "id": "7789e870bc76b892",
-      "title": "langflow-ai/langflow",
-      "url": "https://github.com/langflow-ai/langflow",
-      "source": "github",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.1377,
-      "goal": "学完能用自己的话讲清「langflow-ai/langflow」的核心，并完成卡片里的小练习。"
-    },
-    {
-      "step": 16,
-      "id": "04627b08ff1ad2b7",
-      "title": "langchain-ai/langchain",
-      "url": "https://github.com/langchain-ai/langchain",
-      "source": "github",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.1363,
-      "goal": "学完能用自己的话讲清「langchain-ai/langchain」的核心，并完成卡片里的小练习。"
-    },
-    {
-      "step": 17,
-      "id": "5dd072266f3c09c3",
-      "title": "Leonxlnx/taste-skill",
-      "url": "https://github.com/Leonxlnx/taste-skill",
-      "source": "github",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "difficulty": "进阶",
-      "score": 1.1304,
-      "goal": "学完能用自己的话讲清「Leonxlnx/taste-skill」的核心，并完成卡片里的小练习。"
-    },
-    {
-      "step": 18,
-      "id": "0839aecf311215f7",
-      "title": "earendil-works/pi",
-      "url": "https://github.com/earendil-works/pi",
-      "source": "github",
+      "id": "39a72ebbe71af977",
+      "title": "【开源】让手机自己操作 App！手上的 ai Agent！GitHub开源安卓App推荐",
+      "url": "http://www.bilibili.com/video/av117394643097499",
+      "source": "bilibili",
       "tags": [
         "AI",
         "Agent",
-        "Backend"
+        "Math",
+        "Project",
+        "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.1298,
-      "goal": "学完能用自己的话讲清「earendil-works/pi」的核心，并完成卡片里的小练习。"
+      "score": 0.8073,
+      "goal": "学完能用自己的话讲清「【开源】让手机自己操作 App！手上的 ai Agent！GitHub开源安卓App推荐」的核心，并完成卡片里的小练习。"
+    },
+    {
+      "step": 15,
+      "id": "2af5e843b9621a31",
+      "title": "example/rss-reader-ai",
+      "url": "https://github.com/example/rss-reader-ai",
+      "source": "github",
+      "tags": [
+        "AI"
+      ],
+      "difficulty": "进阶",
+      "score": 0.7841,
+      "goal": "学完能用自己的话讲清「example/rss-reader-ai」的核心，并完成卡片里的小练习。"
+    },
+    {
+      "step": 16,
+      "id": "01af00a9f4222031",
+      "title": "agent-desktop：AI接管电脑桌面（GitHub日榜冠军）",
+      "url": "http://www.bilibili.com/video/av117553288451614",
+      "source": "bilibili",
+      "tags": [
+        "AI",
+        "Agent",
+        "Project",
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.769,
+      "goal": "学完能用自己的话讲清「agent-desktop：AI接管电脑桌面（GitHub日榜冠军）」的核心，并完成卡片里的小练习。"
+    },
+    {
+      "step": 17,
+      "id": "bc148590f377e3ea",
+      "title": "DClaw 龙虾 原生直通 DeepSeek V4.1F Qwen4 Max接进你所有的 agent白饭管够",
+      "url": "http://www.bilibili.com/video/av117649589667883",
+      "source": "bilibili",
+      "tags": [
+        "Agent",
+        "Project",
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.747,
+      "goal": "学完能用自己的话讲清「DClaw 龙虾 原生直通 DeepSeek V4.1F Qwen4 Max接进你所有的 agent白饭管够」的核心，并完成卡片里的小练习。"
+    },
+    {
+      "step": 18,
+      "id": "40f173c064a270d2",
+      "title": "example/video-subtitle-tool",
+      "url": "https://github.com/example/video-subtitle-tool",
+      "source": "github",
+      "tags": [
+        "Video"
+      ],
+      "difficulty": "进阶",
+      "score": 0.7465,
+      "goal": "学完能用自己的话讲清「example/video-subtitle-tool」的核心，并完成卡片里的小练习。"
     },
     {
       "step": 19,
-      "id": "8eebb4d068ff109f",
-      "title": "pbakaus/impeccable",
-      "url": "https://github.com/pbakaus/impeccable",
-      "source": "github",
+      "id": "1e2992e92b12a229",
+      "title": "AI办公实战课，AI助力工作学习效率提升N倍--从提示词、写作到数据分析与 AI 绘画，一课打通",
+      "url": "http://www.bilibili.com/video/av117132901815801",
+      "source": "bilibili",
       "tags": [
         "AI",
-        "Agent"
+        "Data",
+        "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.1294,
-      "goal": "学完能用自己的话讲清「pbakaus/impeccable」的核心，并完成卡片里的小练习。"
+      "score": 0.7024,
+      "goal": "学完能用自己的话讲清「AI办公实战课，AI助力工作学习效率提升N倍--从提示词、写作到数据分析与 AI 绘画，一课打通」的核心，并完成卡片里的小练习。"
     },
     {
       "step": 20,
-      "id": "b6d2d6d05071d292",
-      "title": "addyosmani/agent-skills",
-      "url": "https://github.com/addyosmani/agent-skills",
-      "source": "github",
+      "id": "ab55fdcddecaad60",
+      "title": "【2026最新版】Workbuddy财务自动化办公实战教程，搭建数字员工，能够秒做账、报税、报销、出报表、做财务分析、编制预算、处理合并报表",
+      "url": "http://www.bilibili.com/video/av117404038466491",
+      "source": "bilibili",
       "tags": [
-        "AI",
-        "Agent"
+        "Course",
+        "Video"
       ],
       "difficulty": "进阶",
-      "score": 1.1291,
-      "goal": "学完能用自己的话讲清「addyosmani/agent-skills」的核心，并完成卡片里的小练习。"
+      "score": 0.652,
+      "goal": "学完能用自己的话讲清「【2026最新版】Workbuddy财务自动化办公实战教程，搭建数字员工，能够秒做账、报税、报销、出报表、做财务分析、编制预算、处理合并报表」的核心，并完成卡片里的小练习。"
     }
   ]
 }
