@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS items (
     skills_json TEXT DEFAULT '[]', job_skills_json TEXT DEFAULT '[]',
     favorite INTEGER DEFAULT 0, read INTEGER DEFAULT 0,
     feedback INTEGER DEFAULT 0,
+    completed INTEGER DEFAULT 0, skipped INTEGER DEFAULT 0,
+    favorite_at TEXT DEFAULT '', read_at TEXT DEFAULT '',
+    completed_at TEXT DEFAULT '', skipped_at TEXT DEFAULT '',
+    state_updated_at TEXT DEFAULT '',
     created_at TEXT, updated_at TEXT
 );
 CREATE TABLE IF NOT EXISTS notes (
@@ -46,6 +50,14 @@ CREATE TABLE IF NOT EXISTS job_signals (
     day TEXT NOT NULL, skill TEXT NOT NULL,
     mentions INTEGER DEFAULT 0, total INTEGER DEFAULT 0,
     PRIMARY KEY (day, skill)
+);
+CREATE TABLE IF NOT EXISTS user_profile (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    role TEXT DEFAULT '',
+    my_skills_json TEXT DEFAULT '[]',
+    target_certs_json TEXT DEFAULT '[]',
+    onboarded INTEGER DEFAULT 0,
+    updated_at TEXT DEFAULT ''
 );
 """
 
@@ -87,9 +99,26 @@ class LearningStore:
         for name, ddl in (("platform", "TEXT DEFAULT ''"),
                           ("item_type", "TEXT DEFAULT ''"),
                           ("skills_json", "TEXT DEFAULT '[]'"),
-                          ("job_skills_json", "TEXT DEFAULT '[]'")):
+                          ("job_skills_json", "TEXT DEFAULT '[]'"),
+                          ("completed", "INTEGER DEFAULT 0"),
+                          ("skipped", "INTEGER DEFAULT 0"),
+                          ("favorite_at", "TEXT DEFAULT ''"),
+                          ("read_at", "TEXT DEFAULT ''"),
+                          ("completed_at", "TEXT DEFAULT ''"),
+                          ("skipped_at", "TEXT DEFAULT ''"),
+                          ("state_updated_at", "TEXT DEFAULT ''")):
             if name not in cols:
                 self.conn.execute(f"ALTER TABLE items ADD COLUMN {name} {ddl}")
+        # v1.3 学习状态时间戳回填：旧收藏/已读用 updated_at 作为最接近的状态时间
+        self.conn.execute(
+            "UPDATE items SET favorite_at=COALESCE(NULLIF(favorite_at,''), updated_at) "
+            "WHERE favorite=1")
+        self.conn.execute(
+            "UPDATE items SET read_at=COALESCE(NULLIF(read_at,''), updated_at) "
+            "WHERE read=1")
+        self.conn.execute(
+            "UPDATE items SET state_updated_at=COALESCE(NULLIF(state_updated_at,''), updated_at) "
+            "WHERE favorite=1 OR read=1 OR feedback!=0")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_type ON items(item_type)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_platform ON items(platform)")
         # 回填迁移前旧行：item_type/platform 为空时按 source_type/source 推导落库，
@@ -188,6 +217,19 @@ class LearningStore:
             data["platform"] = platform_for(data.get("source") or "")
         data["favorite"] = bool(data["favorite"])
         data["read"] = bool(data["read"])
+        data["completed"] = bool(data.get("completed") or 0)
+        data["skipped"] = bool(data.get("skipped") or 0)
+        for key in ("favorite_at", "read_at", "completed_at", "skipped_at",
+                    "state_updated_at"):
+            data.setdefault(key, "")
+        data["state"] = {
+            "favorite": data["favorite"], "read": data["read"],
+            "completed": data["completed"], "skipped": data["skipped"],
+            "feedback": data.get("feedback", 0),
+            "favorite_at": data["favorite_at"], "read_at": data["read_at"],
+            "completed_at": data["completed_at"], "skipped_at": data["skipped_at"],
+            "updated_at": data["state_updated_at"],
+        }
         return data
 
     def _row_to_item(self, row: sqlite3.Row) -> LearningItem:
@@ -202,7 +244,13 @@ class LearningStore:
                             skills=d.get("skills") or [],
                             job_skills=d.get("job_skills") or [])
         item.extra.update({"favorite": d["favorite"], "read": d["read"],
-                           "feedback": d["feedback"], "db_id": d["id"]})
+                           "completed": d["completed"], "skipped": d["skipped"],
+                           "feedback": d["feedback"], "db_id": d["id"],
+                           "state": d["state"],
+                           "favorite_at": d["favorite_at"], "read_at": d["read_at"],
+                           "completed_at": d["completed_at"],
+                           "skipped_at": d["skipped_at"],
+                           "state_updated_at": d["state_updated_at"]})
         return item
 
     def get(self, item_id: str) -> dict | None:
@@ -280,9 +328,16 @@ class LearningStore:
                     "SELECT COUNT(*) c FROM items WHERE favorite=1").fetchone()["c"],
                 "read": self.conn.execute(
                     "SELECT COUNT(*) c FROM items WHERE read=1").fetchone()["c"],
+                "completed": self.conn.execute(
+                    "SELECT COUNT(*) c FROM items WHERE completed=1").fetchone()["c"],
+                "skipped": self.conn.execute(
+                    "SELECT COUNT(*) c FROM items WHERE skipped=1").fetchone()["c"],
                 "notes": self.conn.execute("SELECT COUNT(*) c FROM notes").fetchone()["c"]}
 
     # ---------- 个人状态 ----------
+    STATE_FIELDS = {"favorite": "favorite_at", "read": "read_at",
+                    "completed": "completed_at", "skipped": "skipped_at"}
+
     def _set_field(self, item_id: str, field: str, value) -> bool:
         if field not in ("favorite", "read", "feedback"):  # 列名白名单，防注入
             raise ValueError(f"不允许更新的字段：{field}")
@@ -293,15 +348,176 @@ class LearningStore:
             self.conn.commit()
             return cur.rowcount > 0
 
+    def set_state(self, item_id: str, state: str, value: bool = True,
+                  at: str | None = None) -> bool:
+        """设置学习状态：favorite/read/completed/skipped，带时间戳。
+
+        completed 会同时标已读；skipped 会取消收藏，避免「既收藏又不感兴趣」。
+        """
+        state = str(state or "").strip().lower()
+        aliases = {"fav": "favorite", "done": "completed", "complete": "completed",
+                   "skip": "skipped", "ignore": "skipped"}
+        state = aliases.get(state, state)
+        if state not in self.STATE_FIELDS:
+            raise ValueError(f"不允许的学习状态：{state}（可用 favorite/read/completed/skipped）")
+        ts = at or _now()
+        stamp_col = self.STATE_FIELDS[state]
+        with self._lock:
+            if value:
+                sets = [f"{state}=1", f"{stamp_col}=?", "state_updated_at=?", "updated_at=?"]
+                params: list = [ts, ts, ts]
+                if state == "completed":
+                    sets += ["read=1", "read_at=COALESCE(NULLIF(read_at,''), ?)"]
+                    params.append(ts)
+                if state == "skipped":
+                    sets += ["favorite=0", "favorite_at=''"]
+                cur = self.conn.execute(
+                    f"UPDATE items SET {', '.join(sets)} WHERE id=?", (*params, item_id))
+            else:
+                cur = self.conn.execute(
+                    f"UPDATE items SET {state}=0, {stamp_col}='', state_updated_at=?, "
+                    "updated_at=? WHERE id=?", (ts, ts, item_id))
+            self.conn.commit()
+            return cur.rowcount > 0
+
     def set_favorite(self, item_id: str, value: bool = True) -> bool:
-        return self._set_field(item_id, "favorite", int(value))
+        return self.set_state(item_id, "favorite", value)
 
     def set_read(self, item_id: str, value: bool = True) -> bool:
-        return self._set_field(item_id, "read", int(value))
+        return self.set_state(item_id, "read", value)
+
+    def set_completed(self, item_id: str, value: bool = True) -> bool:
+        return self.set_state(item_id, "completed", value)
+
+    def set_skipped(self, item_id: str, value: bool = True) -> bool:
+        return self.set_state(item_id, "skipped", value)
 
     def set_feedback(self, item_id: str, value: int) -> bool:
         """value: 1 喜欢 / -1 不喜欢 / 0 取消。"""
         return self._set_field(item_id, "feedback", max(-1, min(1, int(value))))
+
+    def find_item_ref(self, ref: str) -> dict | None:
+        """按 id / URL / 规范化 URL 找条目（CLI/API 的 state 命令用）。"""
+        ref = str(ref or "").strip()
+        if not ref:
+            return None
+        with self._lock:
+            found = self._get_locked(ref)
+            if found:
+                return found
+            from .models import normalize_url
+            normalized = normalize_url(ref)
+            row = self.conn.execute(
+                "SELECT id FROM items WHERE url=? OR normalized_url=? OR normalized_url=?",
+                (ref, normalized, f"{normalized}::cert::%")).fetchone()
+            if row is None and normalized:
+                row = self.conn.execute(
+                    "SELECT id FROM items WHERE normalized_url LIKE ? LIMIT 1",
+                    (f"{normalized}::cert::%",)).fetchone()
+            return self._get_locked(row["id"]) if row else None
+
+    def state_map(self) -> dict[str, dict]:
+        """全部非默认学习状态 {item_id: state}，推荐引擎用。"""
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT * FROM items WHERE favorite=1 OR read=1 OR completed=1 "
+                "OR skipped=1 OR feedback!=0").fetchall()
+        return {r["id"]: self._row_to_dict(r)["state"] for r in rows}
+
+    def state_counts(self) -> dict:
+        stats = self.stats()
+        return {"favorites": stats["favorites"], "read": stats["read"],
+                "completed": stats["completed"], "skipped": stats["skipped"]}
+
+    # ---------- 用户画像 ----------
+    def get_profile(self) -> dict:
+        with self._lock:
+            row = self.conn.execute("SELECT * FROM user_profile WHERE id=1").fetchone()
+        if not row:
+            return {"role": "", "my_skills": [], "target_certs": [],
+                    "onboarded": False, "updated_at": ""}
+        return {"role": row["role"] or "",
+                "my_skills": _loads(row["my_skills_json"], []),
+                "target_certs": _loads(row["target_certs_json"], []),
+                "onboarded": bool(row["onboarded"]),
+                "updated_at": row["updated_at"] or ""}
+
+    def set_profile(self, role=None, my_skills=None, target_certs=None,
+                    onboarded: bool | None = None) -> dict:
+        current = self.get_profile()
+        def _clean(values):
+            if values is None:
+                return None
+            if isinstance(values, str):
+                values = [v.strip() for v in values.split(",")]
+            return [str(v).strip() for v in values if str(v).strip()]
+        profile = {
+            "role": current["role"] if role is None else str(role or "").strip(),
+            "my_skills": current["my_skills"] if my_skills is None else _clean(my_skills),
+            "target_certs": (current["target_certs"] if target_certs is None
+                             else _clean(target_certs)),
+            "onboarded": current["onboarded"] if onboarded is None else bool(onboarded),
+        }
+        now = _now()
+        with self._lock:
+            self.conn.execute(
+                "INSERT INTO user_profile (id, role, my_skills_json, target_certs_json, "
+                "onboarded, updated_at) VALUES (1,?,?,?,?,?) "
+                "ON CONFLICT(id) DO UPDATE SET role=excluded.role, "
+                "my_skills_json=excluded.my_skills_json, "
+                "target_certs_json=excluded.target_certs_json, "
+                "onboarded=excluded.onboarded, updated_at=excluded.updated_at",
+                (profile["role"], json.dumps(profile["my_skills"], ensure_ascii=False),
+                 json.dumps(profile["target_certs"], ensure_ascii=False),
+                 int(profile["onboarded"]), now))
+            self.conn.commit()
+        return {**profile, "updated_at": now}
+
+    def export_state(self) -> dict:
+        """导出画像 + 学习状态（与公网静态页 localStorage 导入格式一致）。"""
+        states = []
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT * FROM items WHERE favorite=1 OR read=1 OR completed=1 "
+                "OR skipped=1 OR feedback!=0 ORDER BY state_updated_at").fetchall()
+        for row in rows:
+            data = self._row_to_dict(row)
+            states.append({"id": data["id"], "url": data["url"],
+                           "title": data["title"], **data["state"]})
+        return {"version": 1, "exported_at": _now(),
+                "profile": self.get_profile(), "states": states}
+
+    def import_state(self, payload: dict) -> dict:
+        """导入 export_state 的 JSON；按 id/URL 匹配条目，匹配不上如实计数。"""
+        if not isinstance(payload, dict):
+            raise ValueError("状态导入文件必须是 JSON 对象")
+        profile = payload.get("profile") or {}
+        if isinstance(profile, dict) and profile:
+            self.set_profile(role=profile.get("role"),
+                             my_skills=profile.get("my_skills"),
+                             target_certs=profile.get("target_certs"),
+                             onboarded=profile.get("onboarded"))
+        applied = missing = 0
+        for entry in payload.get("states") or []:
+            if not isinstance(entry, dict):
+                continue
+            found = self.find_item_ref(str(entry.get("id") or "")) or \
+                self.find_item_ref(str(entry.get("url") or ""))
+            if not found:
+                missing += 1
+                continue
+            item_id = found["id"]
+            for state in ("favorite", "read", "completed", "skipped"):
+                if state in entry:
+                    self.set_state(item_id, state, bool(entry[state]),
+                                   at=str(entry.get(f"{state}_at") or "") or None)
+            if "feedback" in entry:
+                try:
+                    self.set_feedback(item_id, int(entry["feedback"]))
+                except (TypeError, ValueError):
+                    pass
+            applied += 1
+        return {"applied": applied, "missing": missing}
 
     def add_note(self, item_id: str, body: str) -> dict | None:
         body = str(body or "").strip()

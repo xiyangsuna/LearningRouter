@@ -55,3 +55,11 @@ POST /api/add      {"url": "...", "title": "...", "summary": "...", "tags": ["AI
 ## 页面
 
 `GET /` 返回仪表盘单页（`learn_signal_hub/web/static/index.html`），纯原生 JS 调用上面的 API。
+
+## 个性化推荐（v1.3）
+
+- `GET /api/recommend?top_n=6`：推荐包（recommendations 含中文理由、continue_learning、review_reminders、cert_progress、profile、cold_start）。
+- `GET /api/profile`：画像摘要（技能掌握度、差距、状态计数）。
+- `POST /api/profile`：保存画像 `{role, my_skills, target_certs}`。
+- `POST /api/state`：设置条目状态 `{id 或 url, state: favorite|read|completed|skipped, value}`。
+- `GET /api/state/export` / `POST /api/state/import`：状态 JSON 导出/导入（与公网页 localStorage 互通）。

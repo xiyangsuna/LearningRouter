@@ -22,8 +22,11 @@ from pathlib import Path
 
 from .collectors import PUBLIC_SOURCE_NAMES, collect_all
 from .collectors.rss_aggregator import dedup_items
-from .models import ITEM_TYPE_LABELS, LearningItem, is_safe_http_url
+from .models import ITEM_TYPE_LABELS, SKILL_TAXONOMY, LearningItem, is_safe_http_url
+from .config import config_profile as _config_profile
 from .config import my_skills as _config_my_skills
+from .pipeline.recommend import (BAND_LABELS, BAND_THRESHOLDS, PENALTIES,
+                                 ROLE_SKILLS, WEIGHTS)
 from .skills import enriched_radar, radar_non_skill, skill_gap
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
@@ -101,7 +104,8 @@ def build_site_data(items: list[LearningItem],
                     generated_at: str | None = None,
                     top_n: int = 10,
                     errors: dict[str, str] | None = None,
-                    my_skills: list[str] | None = None) -> dict:
+                    my_skills: list[str] | None = None,
+                    profile: dict | None = None) -> dict:
     """把条目组装成公网站点数据（条目、简报、路径、频道、雷达、证书、来源健康）。"""
     items = dedup_items(public_items(items))
     top_n = max(0, int(top_n))
@@ -130,6 +134,7 @@ def build_site_data(items: list[LearningItem],
         src = cert_by_id.get(c["id"])
         extra = (src.extra if src else {}) or {}
         certs.append({
+            "id": c["id"],
             "name": c["meta"].get("cert_name") or c["title"], "title": c["title"],
             "url": c["url"], "issuer": c["meta"].get("issuer", c["platform"]),
             "code": c["meta"].get("code", ""), "level": c["meta"].get("level", ""),
@@ -162,6 +167,23 @@ def build_site_data(items: list[LearningItem],
         "skill_gap": skill_gap(items, my_skills),
         "radar_non_skill": radar_non_skill(items),
         "my_skills": list(my_skills or []),
+        # 个性化推荐：公网页用同一套权重在浏览器本地计算（状态只存 localStorage）
+        "profile_defaults": {
+            "role": (profile or {}).get("role", ""),
+            "my_skills": list((profile or {}).get("my_skills") or my_skills or []),
+            "target_certs": list((profile or {}).get("target_certs") or []),
+            "roles": list(ROLE_SKILLS),
+            "role_skills": ROLE_SKILLS,
+            "skills": list(SKILL_TAXONOMY),
+            "cert_options": [c["code"] for c in certs if c.get("code")
+                             and not c.get("retired") and c.get("status") != "retired"],
+        },
+        "recommendation_config": {
+            "weights": WEIGHTS, "penalties": PENALTIES,
+            "band_thresholds": list(BAND_THRESHOLDS), "band_labels": list(BAND_LABELS),
+            "mastery_half_life_days": 90,
+            "review_favorite_days": 7, "review_completed_days": 14,
+        },
         "certs": certs,
         "courses": [c for c in cards if c["item_type"] == "course"],
         "source_health": health,
@@ -169,7 +191,7 @@ def build_site_data(items: list[LearningItem],
         "items": cards,
         "brief_top": cards[:top_n],
         "brief_markdown": render_brief(items, interests, top_n=top_n,
-                                       my_skills=my_skills),
+                                       my_skills=my_skills, profile=profile),
         "project_ideas": project_ideas(items),
         # 公网页面只展示前 20 步，避免路径过长；完整路径本地 CLI 生成
         "path": learning_path(items, interests=list(interests) if interests else None,
@@ -237,7 +259,8 @@ def build_site(config: dict | None = None, sample: bool = False, store=None,
     """一键生成公网站点，返回 {条目数, 数据来源, 文件路径}。"""
     items, data_source, errors = collect_for_site(config, sample=sample, store=store)
     data = build_site_data(items, interests=interests, data_source=data_source,
-                           errors=errors, my_skills=_config_my_skills(config or {}))
+                           errors=errors, my_skills=_config_my_skills(config or {}),
+                           profile=_config_profile(config or {}))
     files = write_site(data, out_dir)
     return {"total": data["stats"]["total"], "data_source": data_source,
             "generated_at": data["generated_at"], "files": files, "data": data}

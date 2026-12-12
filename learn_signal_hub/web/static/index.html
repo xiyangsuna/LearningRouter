@@ -255,6 +255,30 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 
+
+.rec-panel{border-top:3px solid var(--accent)}
+.rec-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;padding:13px 6px;border-bottom:1px solid var(--line)}
+.rec-row:last-child{border-bottom:0}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.reason{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;background:var(--accent-soft)}
+.reason.plain{color:var(--primary-ink);border-color:var(--primary);background:var(--primary-soft)}
+.cont-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.cont-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 13px;background:var(--surface-2)}
+.cont-card a{font-weight:600;color:var(--ink);font-size:13px;line-height:1.45;display:block}
+.cont-card p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px}
+.mastery-row{display:grid;grid-template-columns:96px minmax(0,1fr) 104px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.mbar{height:10px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--primary)}
+.mastery-row.gap .mbar i{background:var(--accent)}
+.mnum{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}
+.profile-form label{display:block;font-size:12px;font-weight:600;color:var(--faint);margin:10px 0 5px}
+.profile-form input,.profile-form select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-family:inherit;font-size:13px}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cert-prog{font-size:12px;color:var(--muted);margin-top:3px}
+.cert-prog b{color:var(--primary-ink)}
+.badge.done-b{color:var(--good);border-color:var(--good)}
+@media (max-width:767px){.rec-row{grid-template-columns:44px minmax(0,1fr)}.rec-row .row-actions{grid-column:2;flex-direction:row;flex-wrap:wrap}.profile-grid{grid-template-columns:1fr}.mastery-row{grid-template-columns:82px minmax(0,1fr) 88px}}
 .viewnav{display:flex;flex-direction:column;gap:2px}
 .viewbtn{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:7px 10px;border:1px solid transparent;border-radius:var(--radius-s);background:transparent;color:var(--ink);font-size:14px;text-align:left;transition:background .16s,border-color .16s}
 .viewbtn:hover{background:var(--surface-2)}
@@ -296,6 +320,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深色模式"></button>
     </header>
     <div class="banner" id="banner" role="alert"><p id="bannerText"></p><button class="btn" id="retryBtn" type="button">重试</button></div>
+    <div id="recSlot"></div>
     <div id="radarSlot"></div>
     <div class="feed-tools" id="feedTools" role="group" aria-label="信息流过滤">
       <select id="sourceSel" aria-label="按来源过滤"><option value="">全部来源</option></select>
@@ -355,7 +380,7 @@ function renderChannels(){
   const by=(STATS&&STATS.by_type)||{};
   const all='<button class="channel" data-channel="" aria-pressed="'+(activeType===""?"true":"false")+'"><span class="dot" style="--c:var(--primary)"></span><span class="cname">全部信号</span><span class="ccount">'+(STATS?STATS.total:0)+'</span></button>';
   $("channels").innerHTML=all+Object.entries(TYPE_LABELS).map(([k,label])=>'<button class="channel" data-channel="'+k+'" aria-pressed="'+(activeType===k?"true":"false")+'"><span class="dot" style="--c:'+CH_COLORS[k]+'"></span><span class="cname">'+label+'</span><span class="ccount">'+(by[k]||0)+'</span></button>').join("");
-  if(STATS)$("railStats").innerHTML=[["信号总数",STATS.total],["已收藏",STATS.favorites],["已读",STATS.read],["笔记",STATS.notes]].map(p=>'<div class="rail-stat"><b>'+p[1]+'</b><span>'+p[0]+'</span></div>').join("");
+  if(STATS)$("railStats").innerHTML=[["信号总数",STATS.total],["已收藏",STATS.favorites],["已学完",STATS.completed||0],["笔记",STATS.notes]].map(p=>'<div class="rail-stat"><b>'+p[1]+'</b><span>'+p[0]+'</span></div>').join("");
   const sel=$("sourceSel"),cur=sel.value;
   sel.innerHTML='<option value="">全部来源</option>'+Object.keys((STATS&&STATS.by_source)||{}).map(k=>'<option value="'+esc(k)+'">'+esc(k)+"</option>").join("");
   sel.value=cur;
@@ -391,13 +416,15 @@ function rowHtml(i){
     '<p class="why">'+esc(i.summary||"暂无摘要，打开原文看看。")+"</p>"+
     '<div class="meta"><span class="tick" style="--c:'+(CH_COLORS[i.item_type]||"var(--faint)")+'"></span><span class="type">'+esc(TYPE_LABELS[i.item_type]||i.item_type||"")+'</span><span class="plat">'+esc(i.platform||i.source)+"</span>"+
     (i.published_at?'<time>'+esc(fmtTime(i.published_at))+"</time>":"")+
-    (i.item_type==="job"&&(i.job_skills||[]).length?'<span>技能 '+esc(i.job_skills.join("、"))+"</span>":"")+tags+metaBadges(i)+"</div>"+
+    (i.item_type==="job"&&(i.job_skills||[]).length?'<span>技能 '+esc(i.job_skills.join("、"))+"</span>":"")+tags+metaBadges(i)+(i.completed?'<span class="badge done-b">已学完</span>':"")+"</div>"+
     '<div class="notebox" id="note-'+esc(i.id)+'" hidden><label class="sr-only" for="nt-'+esc(i.id)+'">笔记内容</label><textarea id="nt-'+esc(i.id)+'" placeholder="写一条笔记，保存到本地库"></textarea><div class="nb-actions"><button class="btn primary" data-note-save="'+esc(i.id)+'">保存笔记</button><button class="btn" data-note-cancel="'+esc(i.id)+'">取消</button></div></div></div>'+
     '<div class="row-actions">'+
     '<button class="actbtn" data-act="favorite" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.favorite+'">'+ICON.star(!!i.favorite)+(i.favorite?"已收藏":"收藏")+'</button>'+
     '<button class="actbtn" data-act="read" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.read+'">'+ICON.check+(i.read?"已读":"标已读")+'</button>'+
     '<button class="actbtn'+(i.feedback===1?" feedback-on":"")+'" data-act="like" data-id="'+esc(i.id)+'" aria-pressed="'+(i.feedback===1)+'" aria-label="喜欢">'+ICON.thumb(true)+'喜欢</button>'+
     '<button class="actbtn'+(i.feedback===-1?" feedback-on":"")+'" data-act="dislike" data-id="'+esc(i.id)+'" aria-pressed="'+(i.feedback===-1)+'" aria-label="不喜欢">'+ICON.thumb(false)+'不喜欢</button>'+
+    '<button class="actbtn" data-act="completed" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.completed+'">'+ICON.check+(i.completed?"已学完":"学完了")+'</button>'+
+    '<button class="actbtn" data-act="skipped" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.skipped+'">'+(i.skipped?"已忽略":"不感兴趣")+'</button>'+
     '<button class="actbtn" data-act="note" data-id="'+esc(i.id)+'">'+ICON.note+'笔记</button>'+
     "</div></article>";
 }
@@ -431,6 +458,64 @@ async function loadPanel(){
   if(mode==="sources"){const d=await api("/api/sources");slot.innerHTML='<section class="panel"><div class="panel-head"><h2>来源健康</h2><span class="hint">每源库中条数与最近成功/失败</span></div><div class="health-grid">'+(d.sources.length?d.sources.map(s=>'<div class="health-item"><b>'+esc(s.source)+'</b> <span class="mono">'+s.items+' 条</span>'+(s.last_error?'<div class="err">最近失败：'+esc(s.last_error)+'</div>':"")+'<div class="hmeta">'+(s.last_ok_at?"最近成功 "+esc(fmtTime(s.last_ok_at)):"尚无成功记录")+"</div></div>").join(""):'<p class="panel-sub">暂无来源记录，先采集一次。</p>')+"</div></section>";return}
   slot.innerHTML="";
 }
+
+let REC=null;
+async function loadRecommend(){
+  const slot=$("recSlot");
+  try{
+    REC=await api("/api/recommend?top_n=6");
+  }catch(e){slot.innerHTML='<section class="panel rec-panel"><div class="panel-head"><h2>为你推荐</h2></div><p class="panel-sub">推荐加载失败：'+esc(e.message)+'</p></section>';return}
+  const prof=REC.profile;
+  const recHtml=REC.recommendations.length?REC.recommendations.map(r=>
+    '<div class="rec-row"><div class="sig"><span class="bars" aria-hidden="true">'+bars(r.score)+'</span><span class="score">'+esc(r.score)+'</span></div>'+
+    '<div><h3 style="margin:0;font-size:15px"><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">'+esc(r.title)+'</a></h3>'+
+    '<div class="meta"><span class="tick" style="--c:'+(CH_COLORS[r.item_type]||"var(--faint)")+'"></span><span class="type">'+esc(TYPE_LABELS[r.item_type]||r.item_type)+'</span><span class="plat">'+esc(r.platform)+'</span><span>'+esc(r.difficulty)+'</span>'+(r.skills||[]).slice(0,4).map(x=>'<span class="badge">'+esc(x)+'</span>').join("")+'</div>'+
+    '<div class="reasons">'+r.reasons.map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div></div>'+
+    '<div class="row-actions"><button class="actbtn" data-act="completed" data-id="'+esc(r.id)+'">'+ICON.check+'学完了</button>'+
+    '<button class="actbtn" data-act="favorite" data-id="'+esc(r.id)+'">'+ICON.star(false)+'收藏</button>'+
+    '<button class="actbtn" data-act="skipped" data-id="'+esc(r.id)+'">不感兴趣</button></div></div>').join("")
+    :'<p class="panel-sub">暂时没有可推荐的新条目：已读/学完的都排除了，采集新数据后更新。</p>';
+  const contHtml=REC.continue_learning.length?REC.continue_learning.map(c=>
+    '<div class="cont-card"><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a><p>'+esc(c.reason)+' · '+esc(c.difficulty)+'</p><div class="profile-actions"><button class="actbtn" data-act="completed" data-id="'+esc(c.id)+'">'+ICON.check+'学完了</button></div></div>').join("")
+    :'<p class="panel-sub">还没有进行中的学习：学完或收藏几条后这里会出现下一步。</p>';
+  const reviewHtml=REC.review_reminders.length?'<div class="gap-box" style="margin-top:12px"><b>复习提醒</b>：'+REC.review_reminders.slice(0,3).map(r=>'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>（'+esc(r.reason)+'）').join("；")+"</div>":"";
+  const masteryHtml=prof.skills.length?prof.skills.map(s=>
+    '<div class="mastery-row'+(s.gap?" gap":"")+'"><span>'+esc(s.skill)+(s.gap?' <span style="color:var(--accent);font-weight:700;font-size:11px">差距</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+'</span></div>').join("")
+    :'<p class="panel-sub">还没有掌握度数据：学完或读几条后这里会长出技能条。</p>';
+  const progHtml=(REC.cert_progress||[]).map(p=>'<div class="cert-prog"><b>'+esc(p.label)+'</b>'+(p.next?" · 下一步："+esc(p.next.title):" · 备考课程已全部学完")+"</div>").join("");
+  slot.innerHTML=
+    '<section class="panel rec-panel" aria-label="为你推荐"><div class="panel-head"><h2>为你推荐</h2><span class="hint">'+(REC.cold_start?"冷启动：先按市场热度与岗位需求排序":"根据你的学习情况排序")+'</span><span class="spacer"></span><span class="hint mono">学完 '+prof.counts.completed+' · 已读 '+prof.counts.read+' · 收藏 '+prof.counts.favorites+'</span></div>'+recHtml+'</section>'+
+    '<section class="panel" aria-label="继续学习"><div class="panel-head"><h2>继续学习</h2><span class="hint">路径下一步与收藏未读</span></div><div class="cont-strip">'+contHtml+'</div>'+reviewHtml+'</section>'+
+    '<section class="panel" aria-label="学习画像"><div class="panel-head"><h2>学习画像</h2><span class="hint">掌握度由学完/已读推断，收藏只算兴趣</span></div>'+
+    '<div class="profile-grid"><div>'+masteryHtml+'</div><div><form class="profile-form" id="profileForm">'+
+    '<label for="pfRole">目标岗位</label><input id="pfRole" value="'+esc(prof.profile.role||"")+'" placeholder="如 Agent 开发工程师">'+
+    '<label for="pfSkills">已掌握技能（逗号分隔）</label><input id="pfSkills" value="'+esc((prof.profile.my_skills||[]).join(","))+'" placeholder="Python,Java,Prompt">'+
+    '<label for="pfCerts">目标证书（代码，逗号分隔）</label><input id="pfCerts" value="'+esc((prof.profile.target_certs||[]).join(","))+'" placeholder="AI-103,AIF-C01">'+
+    '<div class="profile-actions"><button class="btn primary" type="submit">保存画像</button>'+
+    '<button class="btn" type="button" id="exportStateBtn">导出状态</button>'+
+    '<button class="btn" type="button" id="importStateBtn">导入状态</button>'+
+    '<input type="file" id="importStateFile" accept="application/json" hidden></div></form>'+progHtml+'</div></div></section>';
+  $("profileForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      await post("/api/profile",{role:$("pfRole").value.trim(),
+        my_skills:$("pfSkills").value.split(",").map(x=>x.trim()).filter(Boolean),
+        target_certs:$("pfCerts").value.split(",").map(x=>x.trim()).filter(Boolean)});
+      toast("画像已保存，推荐已更新");await loadAll();
+    }catch(err){showError("保存画像失败："+err.message)}
+  });
+  $("exportStateBtn").addEventListener("click",async()=>{
+    try{const d=await api("/api/state/export");const blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learningrouter-state.json";a.click();URL.revokeObjectURL(a.href);toast("状态已导出")}catch(err){showError(err.message)}
+  });
+  $("importStateBtn").addEventListener("click",()=>$("importStateFile").click());
+  $("importStateFile").addEventListener("change",async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const payload=JSON.parse(await f.text());const r=await post("/api/state/import",payload);
+    toast("导入完成：应用 "+r.applied+" 条，未找到 "+r.missing+" 条");await loadAll()}catch(err){showError("导入失败："+err.message)}
+    e.target.value="";
+  });
+}
 async function loadAll(){
   try{
     hideError();
@@ -442,7 +527,7 @@ async function loadAll(){
     $("empty").hidden=true;
     $("radarSlot").innerHTML=mode==="radar"?"":$("radarSlot").innerHTML;
     if(mode==="radar")await loadRadar();else $("radarSlot").innerHTML="";
-    if(showFeed)await loadFeed();
+    if(showFeed){await loadRecommend();await loadFeed()}else $("recSlot").innerHTML="";
     await loadPanel();
   }catch(e){showError("加载失败："+e.message+"。确认本地服务还在运行，然后重试。")}
 }
@@ -470,9 +555,13 @@ document.addEventListener("click",async e=>{
   const btn=e.target.closest("[data-act]");if(!btn)return;
   const id=btn.dataset.id,act=btn.dataset.act;
   const item=ITEMS.find(i=>i.id===id);
+  const recItem=REC?[...(REC.recommendations||[]),...(REC.continue_learning||[])].find(i=>i.id===id):null;
+  const cur=item||recItem;
   try{
-    if(act==="favorite"){const on=!(item&&item.favorite);await post("/api/items/"+encodeURIComponent(id)+"/favorite",{favorite:on});toast(on?"已收藏":"已取消收藏")}
-    else if(act==="read"){const on=!(item&&item.read);await post("/api/items/"+encodeURIComponent(id)+"/read",{read:on});toast(on?"已标为已读":"已恢复未读")}
+    if(act==="favorite"){const on=!(cur&&cur.favorite);await post("/api/state",{id,state:"favorite",value:on});toast(on?"已收藏":"已取消收藏")}
+    else if(act==="read"){const on=!(cur&&cur.read);await post("/api/state",{id,state:"read",value:on});toast(on?"已标为已读":"已恢复未读")}
+    else if(act==="completed"){const on=!(cur&&cur.completed);await post("/api/state",{id,state:"completed",value:on});toast(on?"已学完，掌握度已更新":"已取消学完")}
+    else if(act==="skipped"){const on=!(cur&&cur.skipped);await post("/api/state",{id,state:"skipped",value:on});toast(on?"已忽略，这类内容会降权":"已恢复显示")}
     else if(act==="like"){const on=!(item&&item.feedback===1);await post("/api/items/"+encodeURIComponent(id)+"/feedback",{value:on?1:0});toast(on?"已标记喜欢，排序会更懂你":"已取消喜欢")}
     else if(act==="dislike"){const on=!(item&&item.feedback===-1);await post("/api/items/"+encodeURIComponent(id)+"/feedback",{value:on?-1:0});toast(on?"已标记不喜欢，这类会往后排":"已取消不喜欢")}
     else if(act==="note"){$("note-"+id).hidden=false;$("nt-"+id).focus();return}

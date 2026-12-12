@@ -58,3 +58,10 @@
 ## 课程与模型子源
 
 `sources.courses`：`sitemap_limit`（DeepLearning.AI sitemap 增量发现上限）、`google_limit`（Google Skills 目录上限）、`check_liveness`/`liveness_cap`（采集时链接存活检查开关与上限）。`sources.models`：`openrouter_limit`/`ollama_limit`（模型目录条数上限）。
+
+## 个性化推荐（v1.3）
+
+- `goal_role`：目标岗位（如 `Agent 开发工程师`），用于角色技能先验。
+- `target_certs`：目标证书代码列表（如 `["AI-103"]`），备考映射课程在推荐中加权并显示备考进度。
+- `recommend.top_n` / `recommend.review_favorite_days` / `recommend.review_completed_days`：推荐条数与复习提醒阈值。
+- 仪表盘保存的画像（数据库）优先于配置文件；算法见 `docs/recommendation.md`。

@@ -73,3 +73,13 @@ python3 -m learn_signal_hub.collectors.favorites list
 - **手动触发**：仓库 Actions 页 →「更新公网学习聚合页面」→ Run workflow。
 - **本地立即刷新**：`python3 -m learn_signal_hub.cli build-site` 后提交推送 `docs/` 变化；`--sample` 用离线样例，`--from-db` 用本地数据库公开条目（排除个人收藏）。
 - 公网数据只含公开聚合条目和简报，不含个人收藏、笔记等私人数据；完整版功能在本地 `serve` 运行。
+
+## 个性化推荐（v1.3）
+
+```bash
+python3 -m learn_signal_hub.cli profile init          # 引导：目标岗位/已掌握技能/目标证书
+python3 -m learn_signal_hub.cli profile show          # 看掌握度与差距
+python3 -m learn_signal_hub.cli state mark <id或URL> completed   # 学完了（另有 read/favorite/skipped）
+python3 -m learn_signal_hub.cli recommend --explain   # 推荐 + 中文理由 + 分量
+python3 -m learn_signal_hub.cli state export --output state.json  # 导出到公网页导入
+```

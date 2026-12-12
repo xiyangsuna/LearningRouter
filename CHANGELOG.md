@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
+### 新增（根据学习情况的个性化推荐）
+- 学习状态模型：条目新增 `completed`（学完了）/`skipped`（不感兴趣）及四种状态时间戳，旧库自动迁移并回填；新增 `user_profile` 表（目标岗位/已掌握技能/目标证书）。仪表盘 API、CLI（`state mark/list/export/import`）、公网页 localStorage 三端状态互通（JSON 导出/导入）。
+- 技能掌握度推断（0–1）：学完课程强证据、已读弱证据、收藏只算兴趣、声明技能作起点，90 天半衰期衰减；四档分级（未接触/入门/进阶/熟练），学完入门课解锁进阶难度推荐。
+- 推荐引擎（`pipeline/recommend.py`，算法说明 `docs/recommendation.md`）：gap_fit/next_step_fit/interest_fit/path_fit/cert_fit/freshness/popularity 七分量加权，跳过相似降权、太易/太难惩罚、同源多样性重排，已读/学完/跳过/失效排除；每条推荐带中文理由；无状态时冷启动并标注。公网页 JS 同算法实现，parity 测试保证同序。
+- 表面：公网页与仪表盘新增「为你推荐」（Top 6 + 理由 + 信号条）、「继续学习」、学习画像卡（掌握度条 + 差距）、首次引导选择面板、课程「学完了」与「不感兴趣」操作、证书目标切换与备考进度（如「AI-103 备考进度 2/4」）；每日简报新增「今日为你推荐」与「复习提醒」；CLI 新增 `recommend [--explain]`、`profile show/init`；API 新增 `/api/recommend`、`/api/profile`、`/api/state`、`/api/state/export|import`；`data.json` 新增 `profile_defaults` 与 `recommendation_config`。
+- 测试新增 `tests/test_recommend.py`（21 项：掌握度推断/衰减/分档、next-step 难度、各 fit 分量、跳过惩罚、多样性、冷启动、理由生成、旧库迁移、JS/Python parity、API、简报）。
+
+
 ## [1.2.0] - 2026-12-12
 
 ### 新增（全平台扩展 Phase B + 前端重设计）

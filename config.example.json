@@ -184,5 +184,14 @@
     "Python",
     "Java",
     "Prompt"
-  ]
+  ],
+  "goal_role": "Agent 开发工程师",
+  "target_certs": [
+    "AI-103"
+  ],
+  "recommend": {
+    "top_n": 6,
+    "review_favorite_days": 7,
+    "review_completed_days": 14
+  }
 }

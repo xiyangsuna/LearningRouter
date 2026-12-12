@@ -17,7 +17,8 @@ from pathlib import Path
 
 from .collectors import SOURCE_NAMES, collect_all
 from .collectors.favorites import add_favorite, import_favorites
-from .config import interest_weights, load_config, my_skills as config_my_skills
+from .config import (interest_weights, load_config, resolve_profile,
+                     my_skills as config_my_skills)
 from .models import LearningItem, normalize_url
 from .portability import parse_opml, render_bookmarks_html, render_csv, render_opml
 from .pipeline.daily_brief import load_sample_items, render_brief
@@ -195,6 +196,36 @@ def main(argv: list[str] | None = None) -> int:
     eo = sub.add_parser("export-opml", help="把当前 RSS 订阅导出为 OPML（可迁移到其他阅读器）")
     eo.add_argument("--output", help="写到文件（默认打印到终端）")
 
+    rc = sub.add_parser("recommend", help="个性化推荐：根据你的学习情况推荐下一步学什么")
+    rc.add_argument("--top-n", type=_positive_int, default=6, help="推荐条数（默认 6）")
+    rc.add_argument("--explain", action="store_true", help="显示每条的推荐分量与惩罚")
+    rc.add_argument("--json", action="store_true", help="以 JSON 输出")
+    rc.add_argument("--sample", action="store_true", help="用离线样例 + 演示画像")
+
+    pf = sub.add_parser("profile", help="学习画像：目标岗位 / 已掌握技能 / 目标证书")
+    pfsub = pf.add_subparsers(dest="profile_cmd", required=True)
+    pfs = pfsub.add_parser("show", help="查看画像与技能掌握度")
+    pfs.add_argument("--json", action="store_true")
+    pfi = pfsub.add_parser("init", help="设置画像（不带参数时交互式询问）")
+    pfi.add_argument("--role", default="", help="目标岗位，如 Agent 开发工程师")
+    pfi.add_argument("--skills", default="", help="已掌握技能，逗号分隔，如 Python,Java,Prompt")
+    pfi.add_argument("--target-certs", default="", help="目标证书代码，逗号分隔，如 AI-103,AIF-C01")
+
+    st = sub.add_parser("state", help="学习状态：收藏/已读/学完/不感兴趣")
+    stsub = st.add_subparsers(dest="state_cmd", required=True)
+    stm = stsub.add_parser("mark", help="标记一条的状态（按 id 或 URL）")
+    stm.add_argument("ref", help="条目 id 或 URL（list/search 里能看到 id）")
+    stm.add_argument("state", choices=["favorite", "read", "completed", "skipped",
+                                       "done", "skip"],
+                     help="favorite 收藏 / read 已读 / completed 学完 / skipped 不感兴趣")
+    stm.add_argument("--off", action="store_true", help="取消该状态")
+    stl = stsub.add_parser("list", help="列出全部学习状态")
+    stl.add_argument("--json", action="store_true")
+    ste = stsub.add_parser("export", help="导出画像+状态 JSON（可导入公网页面）")
+    ste.add_argument("--output", help="写到文件（默认打印）")
+    sti = stsub.add_parser("import", help="导入画像+状态 JSON")
+    sti.add_argument("source", help="export 导出的 JSON 文件")
+
     bs = sub.add_parser("build-site", help="生成 GitHub Pages 公网静态站点（docs/）")
     bs.add_argument("--sample", action="store_true", help="离线样例，不联网")
     bs.add_argument("--from-db", action="store_true",
@@ -235,7 +266,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"离线演示：样例 {len(items)} 条，新增 {result['inserted']}，"
                       f"去重更新 {result['updated']}，库中共 {store.count()} 条。")
             print(render_brief(items, weights, top_n=args.top_n,
-                               personal_weights=store.personal_tag_weights()))
+                               personal_weights=store.personal_tag_weights(),
+                               profile=resolve_profile(config, store),
+                               state_map=store.state_map()))
             print("下一步：serve --port 8000 看仪表盘；collect 联网采集；"
                   "import-opml <文件> 导入你的 RSS 订阅；doctor 自检。")
             return 0
@@ -437,7 +470,8 @@ def main(argv: list[str] | None = None) -> int:
                     top_n = 10
             brief = render_brief(items, weights, top_n=max(0, top_n),
                                  personal_weights=store.personal_tag_weights(),
-                                 my_skills=config_my_skills(config))
+                                 profile=resolve_profile(config, store),
+                                 state_map=store.state_map())
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(brief, encoding="utf-8"); print(f"已写入 {args.output}")
@@ -486,10 +520,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "path":
             from .skills import skill_gap as _gap
             items = _items_for(args, config, store)
-            gaps = [g["skill"] for g in _gap(items, config_my_skills(config))]
+            profile = resolve_profile(config, store)
+            gaps = [g["skill"] for g in _gap(items, profile["my_skills"])]
             text = render_path_markdown(
                 learning_path(items, topic=args.topic, interests=list(weights),
-                              gap_skills=gaps), args.topic)
+                              gap_skills=gaps, state_map=store.state_map()), args.topic)
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")
@@ -518,6 +553,150 @@ def main(argv: list[str] | None = None) -> int:
                 out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")
             else:
                 print(text)
+            return 0
+        if args.cmd == "profile":
+            from .pipeline.recommend import build_profile, profile_summary
+            if args.profile_cmd == "init":
+                role = args.role
+                skills = [s.strip() for s in args.skills.split(",") if s.strip()]
+                certs = [s.strip() for s in args.target_certs.split(",") if s.strip()]
+                if not role and not skills and not certs and sys.stdin.isatty():
+                    role = input("目标岗位（如 Agent 开发工程师）：").strip()
+                    skills = [s.strip() for s in
+                              input("已掌握技能（逗号分隔，如 Python,Java）：").split(",") if s.strip()]
+                    certs = [s.strip() for s in
+                             input("目标证书代码（逗号分隔，可空）：").split(",") if s.strip()]
+                saved = store.set_profile(role=role or None,
+                                          my_skills=skills or None,
+                                          target_certs=certs or None,
+                                          onboarded=True)
+                print(f"画像已保存：目标岗位 {saved['role'] or '（未设）'}；"
+                      f"已掌握技能 {'、'.join(saved['my_skills']) or '（未设）'}；"
+                      f"目标证书 {'、'.join(saved['target_certs']) or '（未设）'}。")
+                print("下一步：recommend --explain 看根据你的学习情况推荐什么。")
+                return 0
+            profile = resolve_profile(config, store)
+            built = build_profile(store.all_learning_items(limit=2000),
+                                  store.state_map(), profile)
+            summary = profile_summary(built)
+            if args.json:
+                print(json.dumps(summary, ensure_ascii=False, indent=2))
+                return 0
+            prof = summary["profile"]
+            print(f"目标岗位：{prof['role'] or '（未设，profile init 设置）'}")
+            print(f"已掌握技能（声明）：{'、'.join(prof['my_skills']) or '（未设）'}")
+            print(f"目标证书：{'、'.join(prof['target_certs']) or '（未设）'}")
+            counts = summary["counts"]
+            print(f"学习状态：收藏 {counts['favorites']}，已读 {counts['read']}，"
+                  f"学完 {counts['completed']}，不感兴趣 {counts['skipped']}")
+            if summary["cold_start"]:
+                print("当前是冷启动：还没有学习状态，推荐先按市场热度与岗位需求排序。")
+            print("技能掌握度（由学完/已读推断，收藏只算兴趣不算掌握）：")
+            for row in summary["skills"]:
+                bar = "█" * max(0, round(row["mastery"] * 20))
+                gap = "（差距）" if row["gap"] else ""
+                print(f"  {row['skill']:<10} {bar:<20} {row['mastery']:.0%} {row['band']}{gap}")
+            return 0
+        if args.cmd == "state":
+            if args.state_cmd == "mark":
+                found = store.find_item_ref(args.ref)
+                if not found:
+                    print(f"没找到条目：{args.ref}。用 list/search 看条目 id，或先 collect。",
+                          file=sys.stderr)
+                    return 2
+                state = {"done": "completed", "skip": "skipped"}.get(args.state, args.state)
+                store.set_state(found["id"], state, not args.off)
+                labels = {"favorite": "收藏", "read": "已读",
+                          "completed": "学完", "skipped": "不感兴趣"}
+                print(f"{'已取消' if args.off else '已标记'}{labels[state]}：{found['title']}")
+                if state == "completed" and not args.off:
+                    print("掌握度已更新，运行 recommend 看解锁的下一步推荐。")
+                return 0
+            if args.state_cmd == "list":
+                payload = store.export_state()
+                if args.json:
+                    print(json.dumps(payload, ensure_ascii=False, indent=2))
+                    return 0
+                if not payload["states"]:
+                    print("暂无学习状态。用 state mark <id> completed/favorite/read/skipped 标记。")
+                    return 0
+                for entry in payload["states"]:
+                    flags = "".join([("⭐" if entry["favorite"] else ""),
+                                     ("✓" if entry["read"] else ""),
+                                     ("🎓" if entry["completed"] else ""),
+                                     ("🚫" if entry["skipped"] else "")])
+                    print(f"[{entry['id']}] {flags}{entry['title']}")
+                return 0
+            if args.state_cmd == "export":
+                text = json.dumps(store.export_state(), ensure_ascii=False, indent=2)
+                if args.output:
+                    out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_text(text, encoding="utf-8")
+                    print(f"已导出画像与学习状态到 {args.output}（可在公网页面导入）")
+                else:
+                    print(text)
+                return 0
+            if args.state_cmd == "import":
+                src = Path(args.source)
+                if not src.exists():
+                    print(f"导入失败：文件不存在：{src}", file=sys.stderr)
+                    return 2
+                try:
+                    payload = json.loads(src.read_text(encoding="utf-8"))
+                    result = store.import_state(payload)
+                except (OSError, ValueError) as exc:
+                    print(f"导入失败：{exc}", file=sys.stderr)
+                    return 2
+                print(f"状态导入完成：应用 {result['applied']} 条，"
+                      f"库里没找到 {result['missing']} 条（先 collect 再导入可补齐）。")
+                return 0
+        if args.cmd == "recommend":
+            from .pipeline.recommend import recommend_bundle
+            if args.sample:
+                items = load_sample_items()
+                profile = {"role": "Agent 开发工程师",
+                           "my_skills": ["Python", "Java", "Prompt"],
+                           "target_certs": ["AI-103"], "onboarded": True}
+                state_map: dict = {}
+                print("（离线演示画像：Agent 开发工程师，已掌握 Python/Java/Prompt，目标证书 AI-103）")
+            else:
+                items = store.all_learning_items(limit=2000)
+                if not items:
+                    print("库里还没有条目：先运行 collect --sample 或 collect 采集。")
+                    return 0
+                profile = resolve_profile(config, store)
+                state_map = store.state_map()
+            bundle = recommend_bundle(items, state_map=state_map, profile=profile,
+                                      top_n=args.top_n)
+            if args.json:
+                print(json.dumps(bundle, ensure_ascii=False, indent=2))
+                return 0
+            prof = bundle["profile"]["profile"]
+            print(f"为你推荐（目标岗位 {prof['role'] or '未设'}；"
+                  f"已掌握 {'、'.join(prof['my_skills']) or '未设'}"
+                  f"{'；冷启动' if bundle['cold_start'] else ''}）：")
+            for rank, rec in enumerate(bundle["recommendations"], 1):
+                print(f"{rank}. [{rec['title']}]（{rec['platform']} · {rec['difficulty']} · 推荐分 {rec['score']}）")
+                print(f"   {rec['url']}")
+                for reason in rec["reasons"]:
+                    print(f"   - {reason}")
+                if args.explain:
+                    comp = "，".join(f"{k} {v}" for k, v in rec["components"].items())
+                    pen = "，".join(f"{k} -{v}" for k, v in rec["penalties"].items()) or "无"
+                    print(f"   分量：{comp}；惩罚：{pen}")
+            if bundle["continue_learning"]:
+                print("\n继续学习：")
+                for entry in bundle["continue_learning"]:
+                    print(f"  - {entry['title']}（{entry['reason']}）")
+            if bundle["review_reminders"]:
+                print("\n复习提醒：")
+                for entry in bundle["review_reminders"][:5]:
+                    print(f"  - {entry['title']}（{entry['reason']}）")
+            if bundle["cert_progress"]:
+                print("\n证书备考进度：")
+                for prog in bundle["cert_progress"][:3]:
+                    print(f"  - {prog['label']}" +
+                          (f"，下一步：{prog['next']['title']}" if prog.get("next") else ""))
             return 0
         if args.cmd == "build-site":
             from .site import DEFAULT_OUT, build_site

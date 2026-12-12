@@ -41,12 +41,44 @@ def render_brief(items: list[LearningItem],
                  interests: list[str] | dict[str, float] | None = None,
                  today: str | None = None, top_n: int = 10,
                  personal_weights: dict[str, float] | None = None,
-                 my_skills: list[str] | None = None) -> str:
+                 my_skills: list[str] | None = None,
+                 profile: dict | None = None,
+                 state_map: dict | None = None) -> str:
     today = today or date.today().isoformat()
     ranked = rank_items(items, interests, personal_weights=personal_weights)[:top_n]
     lines = [f"# 每日学习简报 · {today}", "",
-             f"共聚合 {len(items)} 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。", "",
-             "## 今日学习信号", ""]
+             f"共聚合 {len(items)} 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。", ""]
+    # 个性化推荐：根据学习情况（掌握度/兴趣/路径/证书目标）算今日 Top 5 + 复习提醒
+    from .recommend import recommend_bundle
+    effective_profile = dict(profile or {})
+    if my_skills and not effective_profile.get("my_skills"):
+        effective_profile["my_skills"] = list(my_skills)
+    bundle = recommend_bundle(items, state_map=state_map,
+                              profile=effective_profile, top_n=5)
+    lines += ["## 今日为你推荐", ""]
+    if bundle["cold_start"]:
+        lines.append("（冷启动：还没有你的学习状态，先按市场热度与岗位需求排序；"
+                     "收藏、标已读、学完几条后会越来越懂你。）")
+    for rank, rec in enumerate(bundle["recommendations"], 1):
+        lines.append(f"{rank}. **[{rec['title']}]({rec['url']})**"
+                     f"（{rec['platform']} · 推荐分 {rec['score']}）")
+        for reason in rec["reasons"]:
+            lines.append(f"   - {reason}")
+    if bundle["continue_learning"]:
+        lines += ["", "### 继续学习", ""]
+        for entry in bundle["continue_learning"][:3]:
+            lines.append(f"- **[{entry['title']}]({entry['url']})**（{entry['reason']}）")
+    if bundle["review_reminders"]:
+        lines += ["", "## 复习提醒", ""]
+        for entry in bundle["review_reminders"][:5]:
+            lines.append(f"- **[{entry['title']}]({entry['url']})**（{entry['reason']}）")
+    if bundle["cert_progress"]:
+        lines += ["", "### 证书备考进度", ""]
+        for prog in bundle["cert_progress"][:3]:
+            nxt = f"，下一步：[{prog['next']['title']}]({prog['next']['url']})" \
+                if prog.get("next") else "，备考课程已全部学完"
+            lines.append(f"- {prog['label']}{nxt}")
+    lines += ["", "## 今日学习信号", ""]
     for rank, (item, score) in enumerate(ranked, 1):
         tags = "、".join(item.tags) if item.tags else "未分类"
         lines.append(f"{rank}. **[{item.title}]({item.url})**（{item.platform or item.source} · "

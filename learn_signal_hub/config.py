@@ -61,6 +61,11 @@ DEFAULT_CONFIG: dict = {
     # 你已掌握的技能（技能名与雷达词典一致）：雷达据此算「我的技能差距」。
     # 改成你自己的真实技能；为空则不计算差距。
     "my_skills": ["Python", "Java", "Prompt"],
+    # 个性化推荐画像：目标岗位与目标证书（代码，如 AI-103）。
+    # 本地仪表盘/CLI profile init 会把画像存进数据库并优先于这里。
+    "goal_role": "",
+    "target_certs": [],
+    "recommend": {"top_n": 6, "review_favorite_days": 7, "review_completed_days": 14},
 }
 
 
@@ -106,6 +111,45 @@ def my_skills(config: dict) -> list[str]:
     if isinstance(raw, list):
         return [str(s) for s in raw if str(s).strip()]
     return []
+
+
+def _string_list(raw) -> list[str]:
+    if isinstance(raw, str):
+        return [s.strip() for s in raw.split(",") if s.strip()]
+    if isinstance(raw, list):
+        return [str(s).strip() for s in raw if str(s).strip()]
+    return []
+
+
+def goal_role(config: dict) -> str:
+    return str((config or {}).get("goal_role") or "").strip()
+
+
+def target_certs(config: dict) -> list[str]:
+    return _string_list((config or {}).get("target_certs"))
+
+
+def config_profile(config: dict) -> dict:
+    """配置文件里的画像默认值；数据库画像存在时由调用方覆盖。"""
+    return {"role": goal_role(config), "my_skills": my_skills(config),
+            "target_certs": target_certs(config), "onboarded": False}
+
+
+def resolve_profile(config: dict, store=None) -> dict:
+    """合并画像：数据库画像（用户在仪表盘/CLI 明确设置）优先，配置兜底。"""
+    profile = config_profile(config or {})
+    if store is not None:
+        try:
+            saved = store.get_profile()
+        except Exception:
+            saved = {}
+        if saved.get("onboarded") or saved.get("role") or saved.get("my_skills") \
+                or saved.get("target_certs"):
+            profile = {"role": saved.get("role", ""),
+                       "my_skills": saved.get("my_skills") or [],
+                       "target_certs": saved.get("target_certs") or [],
+                       "onboarded": bool(saved.get("onboarded"))}
+    return profile
 
 
 def interest_list(config: dict) -> list[str]:

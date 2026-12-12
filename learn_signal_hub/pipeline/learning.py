@@ -46,16 +46,26 @@ LEARNABLE_TYPES = ("news", "paper", "project", "course", "tool", "video")
 
 def learning_path(items: list[LearningItem], topic: str = "",
                   interests: list[str] | None = None,
-                  gap_skills: list[str] | None = None) -> list[dict]:
+                  gap_skills: list[str] | None = None,
+                  state_map: dict | None = None) -> list[dict]:
     """按主题过滤后，按难度（入门→高级）+ 评分排序成一条学习路径。
 
     只排可学条目：岗位与证书是决策信号，不进学习步骤（雷达只作提示）。
     死链课程不进路径（学了也打不开）；命中「技能差距」的条目加权提前，
     并在步骤上标注 gap_skills，让用户知道这一步在补什么。
+    传入 state_map 时，已学完/不感兴趣的条目退出路径（学完自动解锁下一步）。
     """
     gaps = {str(s) for s in (gap_skills or [])}
+
+    def _done_or_skipped(item) -> bool:
+        state = (state_map or {}).get(item.id) or {}
+        extra = item.extra or {}
+        return bool(state.get("completed") or state.get("skipped")
+                    or extra.get("completed") or extra.get("skipped"))
+
     pool = [i for i in items if i.item_type in LEARNABLE_TYPES
             and (i.extra or {}).get("liveness_status") != "dead"
+            and not _done_or_skipped(i)
             and (not topic or topic in i.tags
                  or topic.lower() in f"{i.title} {i.summary}".lower())]
     scored = dict()
@@ -65,7 +75,8 @@ def learning_path(items: list[LearningItem], topic: str = "",
     ordered = sorted(pool, key=lambda i: (DIFFICULTY_ORDER.get(classify_difficulty(i), 1),
                                           -scored.get(i.id, 0)))
     return [{"step": n, "id": i.id, "title": i.title, "url": i.url, "source": i.source,
-             "tags": i.tags, "difficulty": classify_difficulty(i),
+             "tags": i.tags, "skills": list(i.skills or []),
+             "difficulty": classify_difficulty(i),
              "score": scored.get(i.id, 0),
              "gap_skills": sorted(gaps & set(i.skills or [])),
              "goal": f"学完能用自己的话讲清「{i.title}」的核心，并完成卡片里的小练习。"}

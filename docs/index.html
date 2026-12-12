@@ -217,6 +217,35 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;padding:28px 0 8px}
 footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
 .toast{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:var(--radius-s);font-size:13px;font-weight:500;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;max-width:min(360px,calc(100vw - 32px))}
 .toast.show{opacity:1;transform:none}
+
+/* ===== 个性化推荐（v1.3） ===== */
+.rec-panel{border-top:3px solid var(--accent)}
+.rec-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;padding:13px 6px;border-bottom:1px solid var(--line)}
+.rec-row:last-child{border-bottom:0}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.reason{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;background:var(--accent-soft)}
+.reason.plain{color:var(--primary-ink);border-color:var(--primary);background:var(--primary-soft)}
+.cont-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.cont-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 13px;background:var(--surface-2)}
+.cont-card a{font-weight:600;color:var(--ink);font-size:13px;line-height:1.45;display:block}
+.cont-card a:hover{color:var(--primary-ink);text-decoration:none}
+.cont-card p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px}
+.mastery-row{display:grid;grid-template-columns:96px minmax(0,1fr) 104px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.mbar{height:10px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--primary)}
+.mastery-row.gap .mbar i{background:var(--accent)}
+.mnum{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}
+.chipset{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+.pickchip{min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--ink);font-size:13px}
+.pickchip[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-ink);font-weight:600}
+.pick-label{font-size:12px;font-weight:600;color:var(--faint);margin-top:10px}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cert-prog{font-size:12px;color:var(--muted);margin-top:3px}
+.cert-prog b{color:var(--primary-ink)}
+.row.done h3 a{color:var(--muted)}
+.badge.done-b{color:var(--good);border-color:var(--good)}
+@media (max-width:767px){.rec-row{grid-template-columns:44px minmax(0,1fr)}.rec-row .row-actions{grid-column:2;flex-direction:row;flex-wrap:wrap}.profile-grid{grid-template-columns:1fr}.mastery-row{grid-template-columns:82px minmax(0,1fr) 88px}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:1023px){
@@ -296,6 +325,48 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       </div>
     </section>
 
+    <section class="panel" id="onboardPanel" aria-label="学习画像设置" hidden>
+      <div class="panel-head"><h2>先告诉我你的学习情况</h2><span class="hint">选完后推荐会按你的掌握度、差距和目标证书排序；只存本机浏览器</span></div>
+      <div class="pick-label">目标岗位</div>
+      <div class="chipset" id="roleChips"></div>
+      <div class="pick-label">已掌握技能</div>
+      <div class="chipset" id="skillChips"></div>
+      <div class="pick-label">目标证书</div>
+      <div class="chipset" id="certChips"></div>
+      <div class="profile-actions">
+        <button class="btn primary" id="saveProfile" type="button">保存画像</button>
+        <button class="btn" id="skipOnboard" type="button">先跳过</button>
+      </div>
+    </section>
+
+    <section class="panel rec-panel" id="recPanel" aria-label="为你推荐">
+      <div class="panel-head"><h2>为你推荐</h2><span class="hint" id="recHint">根据你的学习情况排序</span><span class="spacer"></span><button class="btn" id="editProfile" type="button">学习画像</button></div>
+      <div id="recList"><p class="panel-sub">正在根据你的学习情况计算…</p></div>
+    </section>
+
+    <section class="panel" id="continuePanel" aria-label="继续学习">
+      <div class="panel-head"><h2>继续学习</h2><span class="hint">路径下一步与收藏未读</span></div>
+      <div class="cont-strip" id="continueList"></div>
+      <div id="reviewBox"></div>
+    </section>
+
+    <section class="panel" id="profilePanel" aria-label="学习画像">
+      <div class="panel-head"><h2>学习画像</h2><span class="hint">掌握度由学完/已读推断，收藏只算兴趣</span><span class="spacer"></span><span class="hint mono" id="profileCounts"></span></div>
+      <div class="profile-grid">
+        <div id="masteryList"></div>
+        <div>
+          <div id="profileMeta"></div>
+          <div class="profile-actions">
+            <button class="btn" id="exportState" type="button">导出状态</button>
+            <button class="btn" id="importStateBtn" type="button">导入状态</button>
+            <input type="file" id="importStateFile" accept="application/json" hidden>
+            <button class="btn" id="resetState" type="button">重置状态</button>
+          </div>
+          <p class="panel-sub" style="margin-top:10px">导出的 JSON 可导入本地仪表盘（<code>state import</code>），反之亦然。</p>
+        </div>
+      </div>
+    </section>
+
     <section class="panel radar" id="radarPanel" aria-label="岗位技能雷达">
       <div class="panel-head"><h2>岗位技能雷达</h2><span class="hint">市场在要什么技能，学习就优先补什么</span><span class="spacer"></span><span class="hint mono" id="radarJobs"></span></div>
       <div id="gapBox"></div>
@@ -314,6 +385,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       </select>
       <label class="toggle"><input type="checkbox" id="favOnly">只看收藏</label>
       <label class="toggle"><input type="checkbox" id="hideRead">隐藏已读</label>
+      <label class="toggle"><input type="checkbox" id="showSkipped">显示不感兴趣</label>
       <span class="feed-count mono" id="count"></span>
     </div>
 
@@ -382,7 +454,35 @@ const store={
   get(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify([...v]))}catch(e){}}
 };
-let favs=store.get("lr_favorites"), reads=store.get("lr_read");
+function loadStateV2(){
+  try{const raw=localStorage.getItem("lr_state_v2");if(raw){const d=JSON.parse(raw);if(d&&d.states)return d}}catch(e){}
+  const states={};
+  store.get("lr_favorites").forEach(id=>{states[id]={favorite:true,read:false,completed:false,skipped:false,feedback:0,favorite_at:""}});
+  store.get("lr_read").forEach(id=>{states[id]={...(states[id]||{}),read:true}});
+  return{version:1,profile:{role:"",my_skills:[],target_certs:[],onboarded:false},states};
+}
+let STATE=loadStateV2();
+let PROFILE=STATE.profile||{role:"",my_skills:[],target_certs:[],onboarded:false};
+function saveStateV2(){try{localStorage.setItem("lr_state_v2",JSON.stringify(STATE))}catch(e){}}
+function stateOf(id){return STATE.states[id]||{favorite:false,read:false,completed:false,skipped:false,feedback:0}}
+function syncSets(){
+  favs=new Set(Object.keys(STATE.states).filter(id=>STATE.states[id].favorite));
+  reads=new Set(Object.keys(STATE.states).filter(id=>STATE.states[id].read));
+  dones=new Set(Object.keys(STATE.states).filter(id=>STATE.states[id].completed));
+  skips=new Set(Object.keys(STATE.states).filter(id=>STATE.states[id].skipped));
+}
+function setLocalState(id,state,on){
+  const cur={favorite:false,read:false,completed:false,skipped:false,feedback:0,...stateOf(id)};
+  const now=new Date().toISOString();
+  cur[state]=!!on;
+  cur[state+"_at"]=on?now:"";
+  if(state==="completed"&&on&&!cur.read){cur.read=true;cur.read_at=now}
+  if(state==="skipped"&&on){cur.favorite=false;cur.favorite_at=""}
+  cur.updated_at=now;
+  STATE.states[id]=cur;saveStateV2();syncSets();
+}
+let favs=new Set(), reads=new Set(), dones=new Set(), skips=new Set();
+syncSets();
 let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{},channels:[],job_radar:[],skill_gap:[],radar_non_skill:[],certs:[],courses:[],source_health:[]};
 let activeChannel="";
 const ICON={
@@ -391,6 +491,298 @@ const ICON={
   sun:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   moon:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 };
+/* RECOMMEND_CORE_START */
+// 与 Python pipeline/recommend.py 逐项对齐的推荐核心（parity 测试守卫，勿单边改权重）
+const RECOMMEND_WEIGHTS={gap:0.30,next_step:0.24,interest:0.16,path:0.12,cert:0.12,freshness:0.08,popularity:0.10};
+const RECOMMEND_PENALTIES={skip_similar:0.22,diversity:0.18,too_easy:0.10,too_hard:0.14};
+const REC_BAND_THRESHOLDS=[0.15,0.40,0.70];
+const REC_BAND_LABELS=["未接触","入门","进阶","熟练"];
+const REC_DESIRED=[0,1,2,2];
+const REC_NEXT_TABLE={"-2":0.12,"-1":0.45,"0":1.0,"1":0.28,"2":0.05};
+const REC_NOISE_SKILLS=new Set(["Course","Video","Project","Paper","English","Math","Communication","Teamwork","Leadership","Presentation","Documentation","Chinese","Writing"]);
+const REC_ROLE_SKILLS={"Agent 开发工程师":["Agent","RAG","LLM","Python","Eval","MCP"],"AI 应用开发":["AI","LLM","Prompt","RAG","Python"],"Java 开发":["Java","Backend","Data"],"FDE":["FDE","Agent","LLM","Backend"],"前端开发":["Frontend"],"数据工程师":["Data","Python","Backend"]};
+const REC_HALF_LIFE={course:90,cert:180,job:21,paper:21};
+const REC_DIFF_HINTS={"入门":["入门","beginner","getting started","教程","tutorial","基础"],"进阶":["实战","advanced","深入","架构","原理","production"],"高级":["论文","paper","arxiv","研究","research","证明"]};
+const REC_DIFF_ORDER={"入门":0,"进阶":1,"高级":2};
+const REC_LEARNABLE=["news","paper","project","course","tool","video"];
+function recClamp(v,lo,hi){lo=lo===undefined?0:lo;hi=hi===undefined?1:hi;return Math.max(lo,Math.min(hi,+v||0))}
+function recRound4(v){return Math.round((+v||0)*10000)/10000}
+function recParseDt(v){if(!v)return null;const d=new Date(v);return isNaN(d)?null:d}
+function recDifficultyIdx(item){
+  if(item.difficulty&&REC_DIFF_ORDER[item.difficulty]!==undefined)return REC_DIFF_ORDER[item.difficulty];
+  if(item.source_type==="paper")return 2;
+  const text=((item.title||"")+" "+(item.summary||"")).toLowerCase();
+  for(const name of ["高级","进阶","入门"]){if(REC_DIFF_HINTS[name].some(h=>text.includes(h)))return REC_DIFF_ORDER[name]}
+  return 1;
+}
+function recState(item,stateMap){
+  const s=(stateMap&&stateMap[item.id])||item.state||{};
+  return{favorite:!!s.favorite,read:!!s.read,completed:!!s.completed,skipped:!!s.skipped,
+    feedback:Math.max(-1,Math.min(1,+s.feedback||0)),
+    favorite_at:s.favorite_at||"",read_at:s.read_at||"",completed_at:s.completed_at||"",
+    skipped_at:s.skipped_at||"",updated_at:s.updated_at||s.state_updated_at||""};
+}
+function recView(item,stateMap){
+  const v={id:String(item.id||""),title:String(item.title||""),url:String(item.url||""),
+    source:String(item.source||""),source_type:String(item.source_type||""),
+    platform:String(item.platform||item.source||""),item_type:String(item.item_type||"news"),
+    summary:String(item.summary||""),tags:item.tags||[],skills:(item.skills||item.job_skills||[]).filter(x=>!REC_NOISE_SKILLS.has(x)),
+    job_skills:item.job_skills||[],score:+item.score||0,heat:+item.heat||0,
+    published_at:String(item.published_at||""),extra:item.extra||item.meta||{}};
+  v.difficulty_idx=recDifficultyIdx(item);
+  v.difficulty=["入门","进阶","高级"][v.difficulty_idx];
+  v.state=recState(item,stateMap);
+  return v;
+}
+function recBand(m){return m<REC_BAND_THRESHOLDS[0]?0:m<REC_BAND_THRESHOLDS[1]?1:m<REC_BAND_THRESHOLDS[2]?2:3}
+function recDecay(at,nowMs){const d=recParseDt(at);if(!d)return 1;const days=Math.max(0,(nowMs-d.getTime())/864e5);return Math.pow(0.5,days/90)}
+function recNormalizeUrl(u){try{const p=new URL(String(u||""));const q=[...p.searchParams.entries()].filter(([k])=>!k.toLowerCase().startsWith("utm_")).sort((a,b)=>a[0]<b[0]?-1:1);const path=p.pathname.replace(/\/+$/,"")||"/";return p.protocol+"//"+p.host.toLowerCase()+path+(q.length?"?"+new URLSearchParams(q).toString():"")}catch(e){return String(u||"")}}
+function recBuildProfile(items,stateMap,profile,radar,nowMs){
+  nowMs=nowMs||Date.now();
+  const views=(items||[]).map(i=>recView(i,stateMap));
+  profile=profile||{};
+  const prof={role:String(profile.role||"").trim(),
+    my_skills:(Array.isArray(profile.my_skills)?profile.my_skills:[]).map(String),
+    target_certs:(Array.isArray(profile.target_certs)?profile.target_certs:[]).map(String),
+    onboarded:!!profile.onboarded};
+  let radarRows=(radar||[]).filter(r=>r&&r.skill).map(r=>({skill:String(r.skill),mentions:+r.mentions||0,share:+r.share||0}));
+  if(!radarRows.length){
+    const jobs=views.filter(v=>v.item_type==="job");const counts={};
+    jobs.forEach(v=>{new Set(v.job_skills.length?v.job_skills:v.skills).forEach(s=>counts[s]=(counts[s]||0)+1)});
+    radarRows=Object.entries(counts).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,50)
+      .map(([s,n])=>({skill:s,mentions:n,share:jobs.length?Math.round(n/jobs.length*1000)/1000:0}));
+  }
+  const share={};radarRows.forEach(r=>share[r.skill]=r.share);
+  const maxShare=Math.max(0,...Object.values(share))||1;
+  const evidence={},interest={},favCounts={},completedBySkill={},skipped=[];
+  const counts={favorites:0,read:0,completed:0,skipped:0};
+  let hasState=false;
+  prof.my_skills.forEach(s=>{(evidence[s]=evidence[s]||[]).push(0.60)});
+  (REC_ROLE_SKILLS[prof.role]||[]).forEach(s=>{interest[s]=(interest[s]||0)+0.35});
+  const MULT=[0.8,1.0,1.15];
+  views.forEach(v=>{
+    const st=v.state,skills=[...new Set(v.skills||[])],keys=[...new Set([...skills,...(v.tags||[])])];
+    if(st.completed){
+      hasState=true;counts.completed++;
+      const base=v.item_type==="course"?0.45:0.38;
+      const f=recDecay(st.completed_at||st.updated_at,nowMs);
+      skills.forEach(s=>{(evidence[s]=evidence[s]||[]).push(recClamp(base*MULT[v.difficulty_idx]*f,0,0.95));
+        (completedBySkill[s]=completedBySkill[s]||[]).push(v)});
+      keys.forEach(k=>{interest[k]=(interest[k]||0)+0.5});
+    }else if(st.read){
+      hasState=true;counts.read++;
+      const f=recDecay(st.read_at||st.updated_at,nowMs);
+      skills.forEach(s=>{(evidence[s]=evidence[s]||[]).push(recClamp(0.12*MULT[v.difficulty_idx]*f,0,0.95))});
+      keys.forEach(k=>{interest[k]=(interest[k]||0)+0.35});
+    }
+    if(st.favorite){hasState=true;counts.favorites++;
+      skills.forEach(s=>{favCounts[s]=(favCounts[s]||0)+1});
+      keys.forEach(k=>{interest[k]=(interest[k]||0)+1.0});}
+    if(st.skipped){hasState=true;counts.skipped++;skipped.push(v);
+      keys.forEach(k=>{interest[k]=(interest[k]||0)-1.0});}
+    if(st.feedback){hasState=true;keys.forEach(k=>{interest[k]=(interest[k]||0)+1.2*st.feedback})}
+  });
+  const mastery={};
+  Object.entries(evidence).forEach(([s,vals])=>{let remain=1;vals.forEach(v=>{remain*=1-recClamp(v,0,0.95)});mastery[s]=recRound4(Math.min(0.98,1-remain))});
+  const gaps=radarRows.filter(r=>(mastery[r.skill]||0)<REC_BAND_THRESHOLDS[2])
+    .map(r=>({...r,mastery:mastery[r.skill]||0,band:REC_BAND_LABELS[recBand(mastery[r.skill]||0)]}));
+  const coldStart=!hasState&&!prof.role&&!prof.my_skills.length&&!prof.target_certs.length;
+  const roundedInterest={};Object.entries(interest).forEach(([k,v])=>roundedInterest[k]=recRound4(v));
+  return{profile:prof,mastery,interest:roundedInterest,favCounts,completedBySkill,skipped,
+    counts,radar:radarRows,share,maxShare,gaps,coldStart,views,nowMs};
+}
+function recProfileSummary(built,topN){
+  topN=topN||12;
+  const skills=[...new Set([...Object.keys(built.mastery),...built.radar.map(r=>r.skill)])]
+    .sort((a,b)=>-((built.mastery[a]||0)-(built.mastery[b]||0))||-((built.share[a]||0)-(built.share[b]||0))||(a<b?-1:1))
+    .slice(0,topN).map(s=>{const m=built.mastery[s]||0,b=recBand(m);
+      return{skill:s,mastery:m,band:REC_BAND_LABELS[b],band_idx:b,share:built.share[s]||0,
+        gap:m<REC_BAND_THRESHOLDS[2]&&s in built.share}});
+  return{profile:built.profile,skills,gaps:built.gaps.slice(0,5),counts:built.counts,cold_start:built.coldStart};
+}
+function recFreshness(v,nowMs){
+  const d=recParseDt(v.published_at);
+  if(!d)return(v.item_type==="course"||v.item_type==="cert")?0.5:0.3;
+  const days=Math.max(0,(nowMs-d.getTime())/864e5);
+  return recRound4(Math.exp(-days/(REC_HALF_LIFE[v.item_type]||14)));
+}
+function recPopularity(v){
+  if(v.score)return recRound4(recClamp(v.score/1.3));
+  return recRound4(Math.min(1,Math.log10(Math.max(0,v.heat||0)+1)/4));
+}
+function recCertEntries(views,certs){
+  if(certs&&certs.length)return certs.map(c=>({code:String(c.code||""),title:String(c.title||c.name||""),
+    skills:c.skills||[],prep_courses:c.prep_courses||[]}));
+  return views.filter(v=>v.item_type==="cert").map(v=>({code:String((v.extra||{}).code||""),
+    title:v.title,skills:(v.extra||{}).cert_skills||v.skills,prep_courses:(v.extra||{}).prep_courses||[]}));
+}
+function recPathIds(views,path){
+  if(path&&path.length)return path.map(s=>typeof s==="object"?String(s.id||""):String(s)).filter(Boolean);
+  return views.filter(v=>REC_LEARNABLE.includes(v.item_type)&&(v.extra||{}).liveness_status!=="dead")
+    .sort((a,b)=>a.difficulty_idx-b.difficulty_idx||-(a.score-b.score)||(a.title<b.title?-1:a.title>b.title?1:0)||(a.id<b.id?-1:1))
+    .map(v=>v.id);
+}
+function recScoreCandidate(v,built,pathPos,certEntries){
+  const mastery=built.mastery,skills=[...new Set(v.skills||[])];
+  let gapFit=0,gapSkill="";
+  skills.forEach(s=>{const val=(built.share[s]||0)/built.maxShare*(1-(mastery[s]||0));if(val>gapFit){gapFit=val;gapSkill=s}});
+  let nextFit=0.35;
+  if(skills.length){nextFit=skills.reduce((sum,s)=>sum+REC_NEXT_TABLE[String(v.difficulty_idx-REC_DESIRED[recBand(mastery[s]||0)])],0)/skills.length}
+  const keys=[...new Set([...skills,...(v.tags||[])])];
+  let interestFit=0.25;
+  if(keys.length){
+    const pos=keys.reduce((a,k)=>a+recClamp((built.interest[k]||0)/2),0)/keys.length;
+    const neg=keys.reduce((a,k)=>a+recClamp(-(built.interest[k]||0)/2),0)/keys.length;
+    interestFit=recClamp(0.25+0.75*pos-0.5*neg);
+  }
+  const posInPath=pathPos[v.id];
+  const pathFit=posInPath===undefined?0:posInPath<5?[1.0,0.85,0.7,0.55,0.4][posInPath]:0.18;
+  let certFit=0,certCode="",certPrep=false;
+  const targets=new Set(built.profile.target_certs.map(t=>t.toLowerCase()));
+  const viewUrl=recNormalizeUrl(v.url);
+  for(const cert of certEntries){
+    if(!targets.size||(!targets.has(cert.code.toLowerCase())&&!targets.has(cert.title.toLowerCase())))continue;
+    const hit=cert.prep_courses.some(p=>recNormalizeUrl(p.url||"")===viewUrl||String(p.title||"")===v.title);
+    if(hit){certFit=1;certCode=cert.code;certPrep=true;break}
+    if(skills.some(s=>cert.skills.includes(s))){certFit=Math.max(certFit,0.35);certCode=cert.code}
+  }
+  const components={gap:recRound4(gapFit),next_step:recRound4(nextFit),interest:recRound4(interestFit),
+    path:recRound4(pathFit),cert:recRound4(certFit),freshness:recFreshness(v,built.nowMs),popularity:recPopularity(v)};
+  let raw=Object.keys(RECOMMEND_WEIGHTS).reduce((a,k)=>a+RECOMMEND_WEIGHTS[k]*components[k],0);
+  const penalties={};
+  let skipPen=0;
+  built.skipped.forEach(sk=>{
+    const shared=skills.some(s=>(sk.skills||[]).includes(s));
+    const sameSource=v.source===sk.source||v.platform===sk.platform;
+    if(shared&&sameSource)skipPen=Math.max(skipPen,RECOMMEND_PENALTIES.skip_similar);
+    else if(shared)skipPen=Math.max(skipPen,0.06);
+    else if(sameSource)skipPen=Math.max(skipPen,0.05);
+  });
+  if(skipPen)penalties.skip_similar=recRound4(skipPen);
+  if(skills.length&&v.difficulty_idx===0&&skills.every(s=>(mastery[s]||0)>=REC_BAND_THRESHOLDS[2]))penalties.too_easy=RECOMMEND_PENALTIES.too_easy;
+  if(skills.length&&skills.some(s=>recBand(mastery[s]||0)===0)){
+    if(v.difficulty_idx===2)penalties.too_hard=RECOMMEND_PENALTIES.too_hard;
+    else if(v.difficulty_idx===1&&!built.coldStart)penalties.too_hard=0.05;
+  }
+  raw-=Object.values(penalties).reduce((a,b)=>a+b,0);
+  const reasons=[];
+  if(built.coldStart)reasons.push([9.0,"冷启动推荐：先按市场热度与岗位需求排序"]);
+  if(gapSkill&&components.gap>=0.2)reasons.push([RECOMMEND_WEIGHTS.gap*components.gap,"补你的 "+gapSkill+" 差距（市场 "+Math.round((built.share[gapSkill]||0)*100)+"%）"]);
+  let completedRel=null;
+  for(const s of skills){for(const done of built.completedBySkill[s]||[]){if(v.difficulty_idx===Math.min(2,done.difficulty_idx+1)){completedRel=[s,done];break}}if(completedRel)break}
+  if(completedRel)reasons.push([RECOMMEND_WEIGHTS.next_step*components.next_step+0.05,"你学完「"+completedRel[1].title+"」后的下一步"]);
+  else if(components.next_step>=0.8&&skills.length)reasons.push([RECOMMEND_WEIGHTS.next_step*components.next_step,"难度正好：你的 "+skills[0]+" 在"+REC_BAND_LABELS[recBand(mastery[skills[0]]||0)]+"阶段，这条是"+v.difficulty]);
+  let favSkill="",favBest=0;
+  skills.forEach(s=>{const c=built.favCounts[s]||0;if(c>favBest){favBest=c;favSkill=s}});
+  if(favSkill&&favBest>=2)reasons.push([RECOMMEND_WEIGHTS.interest*components.interest+0.02,"你收藏过 "+favBest+" 条 "+favSkill+" 内容"]);
+  else if(components.interest>=0.5&&skills.length)reasons.push([RECOMMEND_WEIGHTS.interest*components.interest,"和你关注的 "+skills[0]+" 方向一致"]);
+  if(certPrep)reasons.push([RECOMMEND_WEIGHTS.cert*components.cert,certCode+" 备考映射课程"]);
+  else if(certCode&&components.cert>0)reasons.push([RECOMMEND_WEIGHTS.cert*components.cert,"与目标证书 "+certCode+" 的技能相关"]);
+  if(posInPath!==undefined&&posInPath<5)reasons.push([RECOMMEND_WEIGHTS.path*components.path,"在你的学习路径下一步（第 "+(posInPath+1)+" 步）"]);
+  if(components.freshness>=0.75)reasons.push([RECOMMEND_WEIGHTS.freshness*components.freshness,"近期更新，适合今天看"]);
+  else if(components.popularity>=0.7)reasons.push([RECOMMEND_WEIGHTS.popularity*components.popularity,"热度高，适合优先看"]);
+  reasons.sort((a,b)=>b[0]-a[0]);
+  const texts=reasons.slice(0,3).map(r=>r[1]);
+  if(!texts.length)texts.push("综合评分靠前，值得今天看一条");
+  if(penalties.skip_similar)texts.push("与你跳过的内容相似，已降权");
+  return{raw:recRound4(raw),components,penalties,reasons:texts,gapSkill};
+}
+function recRecommend(items,stateMap,profile,radar,path,certs,topN,nowMs,built){
+  built=built||recBuildProfile(items,stateMap,profile,radar,nowMs);
+  const views=built.views,certEntries=recCertEntries(views,certs);
+  const byId={};views.forEach(v=>byId[v.id]=v);
+  const remaining=recPathIds(views,path).filter(id=>byId[id]&&!byId[id].state.completed&&!byId[id].state.read&&!byId[id].state.skipped);
+  const pathPos={};remaining.forEach((id,i)=>pathPos[id]=i);
+  let candidates=views.filter(v=>REC_LEARNABLE.includes(v.item_type)&&!v.state.read&&!v.state.completed&&!v.state.skipped&&(v.extra||{}).liveness_status!=="dead")
+    .map(v=>({v,s:recScoreCandidate(v,built,pathPos,certEntries)}));
+  candidates.sort((a,b)=>b.s.raw-a.s.raw||-(a.v.score-b.v.score)||(a.v.title<b.v.title?-1:a.v.title>b.v.title?1:0)||(a.v.id<b.v.id?-1:1));
+  const selected=[],totalWeight=Object.values(RECOMMEND_WEIGHTS).reduce((a,b)=>a+b,0);
+  while(candidates.length&&selected.length<(topN||6)){
+    let bestIdx=0,bestAdj=null,bestPen=0;
+    candidates.forEach((c,idx)=>{
+      const sameSource=selected.filter(s=>s.source===c.v.source).length;
+      const samePlatform=selected.filter(s=>s.platform===c.v.platform).length;
+      const pen=Math.min(RECOMMEND_PENALTIES.diversity,0.06*sameSource+0.04*samePlatform);
+      const adj=c.s.raw-pen;
+      if(bestAdj===null||adj>bestAdj){bestIdx=idx;bestAdj=adj;bestPen=pen}
+    });
+    const c=candidates.splice(bestIdx,1)[0];
+    const penalties={...c.s.penalties};
+    if(bestPen)penalties.diversity=recRound4(bestPen);
+    selected.push({id:c.v.id,title:c.v.title,url:c.v.url,source:c.v.source,platform:c.v.platform,
+      item_type:c.v.item_type,difficulty:c.v.difficulty,skills:c.v.skills,tags:c.v.tags,
+      published_at:c.v.published_at,score:recRound4(recClamp(bestAdj/totalWeight)),raw_score:c.s.raw,
+      components:c.s.components,penalties,reasons:c.s.reasons,state:c.v.state});
+  }
+  return selected;
+}
+function recContinue(items,stateMap,profile,path,topN,built){
+  built=built||recBuildProfile(items,stateMap,profile);
+  const byId={};built.views.forEach(v=>byId[v.id]=v);
+  const out=[],seen=new Set();
+  const ids=recPathIds(built.views,path);
+  for(let i=0;i<ids.length;i++){
+    const v=byId[ids[i]];
+    if(!v||v.state.completed||v.state.skipped||v.state.read)continue;
+    out.push({id:v.id,title:v.title,url:v.url,platform:v.platform,item_type:v.item_type,difficulty:v.difficulty,skills:v.skills,reason:"学习路径第 "+(i+1)+" 步",state:v.state});
+    seen.add(v.id);
+    if(out.length>=(topN||5))return out;
+  }
+  const favs=built.views.filter(v=>v.state.favorite&&!v.state.read&&!v.state.completed&&!v.state.skipped&&!seen.has(v.id))
+    .sort((a,b)=>String(b.state.favorite_at||"").localeCompare(String(a.state.favorite_at||""))||-(a.score-b.score));
+  for(const v of favs){
+    out.push({id:v.id,title:v.title,url:v.url,platform:v.platform,item_type:v.item_type,difficulty:v.difficulty,skills:v.skills,reason:"你收藏了还没看",state:v.state});
+    if(out.length>=(topN||5))break;
+  }
+  return out;
+}
+function recReview(items,stateMap,built,nowMs){
+  built=built||recBuildProfile(items,stateMap,null,null,nowMs);
+  nowMs=nowMs||built.nowMs||Date.now();
+  const out=[];
+  built.views.forEach(v=>{
+    const st=v.state;
+    if(st.favorite&&!st.read&&!st.completed&&!st.skipped){
+      const at=recParseDt(st.favorite_at||st.updated_at);
+      if(at){const age=Math.floor((nowMs-at.getTime())/864e5);if(age>7)out.push({id:v.id,title:v.title,url:v.url,kind:"favorite_stale",age_days:age,reason:"收藏 "+age+" 天了还没看"})}
+    }
+    if(st.completed){
+      const at=recParseDt(st.completed_at||st.updated_at);
+      if(at){const age=Math.floor((nowMs-at.getTime())/864e5);if(age>14)out.push({id:v.id,title:v.title,url:v.url,kind:"completed_review",age_days:age,reason:"学完 "+age+" 天了，值得回顾一次"})}
+    }
+  });
+  return out.sort((a,b)=>b.age_days-a.age_days);
+}
+function recCertProgress(items,stateMap,profile,certs,built){
+  built=built||recBuildProfile(items,stateMap,profile);
+  const byUrl={},byTitle={};
+  built.views.forEach(v=>{byUrl[recNormalizeUrl(v.url)]=v;byTitle[v.title]=v});
+  const targets=new Set(built.profile.target_certs.map(t=>t.toLowerCase()));
+  const out=[];
+  recCertEntries(built.views,certs).forEach(cert=>{
+    if(targets.size&&!targets.has(cert.code.toLowerCase())&&!targets.has(cert.title.toLowerCase()))return;
+    if(!cert.prep_courses.length)return;
+    let done=0,next=null;
+    cert.prep_courses.forEach(p=>{
+      const m=byUrl[recNormalizeUrl(p.url||"")]||byTitle[String(p.title||"")];
+      if(m&&m.state.completed)done++;
+      else if(!next)next={title:String(p.title||""),url:String(p.url||""),id:m?m.id:""};
+    });
+    out.push({code:cert.code,title:cert.title,done,total:cert.prep_courses.length,
+      label:cert.code+" 备考进度 "+done+"/"+cert.prep_courses.length,next});
+  });
+  return out;
+}
+function recBundle(items,stateMap,profile,radar,path,certs,topN,nowMs){
+  const built=recBuildProfile(items,stateMap,profile,radar,nowMs);
+  return{recommendations:recRecommend(items,stateMap,profile,radar,path,certs,topN,nowMs,built),
+    continue_learning:recContinue(items,stateMap,profile,path,5,built),
+    review_reminders:recReview(items,stateMap,built,nowMs),
+    cert_progress:recCertProgress(items,stateMap,profile,certs,built),
+    profile:recProfileSummary(built),cold_start:built.coldStart};
+}
+/* RECOMMEND_CORE_END */
+
 let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");$("liveRegion").textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)}
 function fmtTime(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return iso;
@@ -421,7 +813,7 @@ function renderChannels(){
   const all='<button class="channel" data-channel="" aria-pressed="'+(activeChannel===""?"true":"false")+'"><span class="dot" style="--c:var(--primary)"></span><span class="cname">全部信号</span><span class="ccount">'+(DATA.items||[]).length+'</span></button>';
   $("channels").innerHTML=all+chans.map(c=>'<button class="channel" data-channel="'+esc(c.item_type)+'" aria-pressed="'+(activeChannel===c.item_type?"true":"false")+'"><span class="dot" style="--c:'+(CH_COLORS[c.item_type]||"var(--faint)")+'"></span><span class="cname">'+esc(c.label)+'</span><span class="ccount">'+c.count+'</span><span class="hdot'+(channelHealthy(c.item_type)?"":" bad")+'" title="'+(channelHealthy(c.item_type)?"来源正常":"有来源降级")+'"></span></button>').join("");
   const s=DATA.stats||{};
-  $("railStats").innerHTML=[["信号总数",s.total??DATA.items.length],["信息源",Object.keys(s.sources||{}).length],["已收藏",favs.size],["已读",reads.size]]
+  $("railStats").innerHTML=[["信号总数",s.total??DATA.items.length],["信息源",Object.keys(s.sources||{}).length],["已收藏",favs.size],["已学完",dones.size]]
     .map(p=>'<div class="rail-stat"><b>'+esc(p[1])+'</b><span>'+esc(p[0])+'</span></div>').join("");
   $("updated").innerHTML="<b>"+esc(fmtTime(DATA.generated_at))+"</b> 更新<br>"+esc(DATA.data_source||"");
 }
@@ -496,6 +888,7 @@ function visibleItems(){
     if(plat&&i.platform!==plat)return false;
     if($("favOnly").checked&&!favs.has(i.id))return false;
     if($("hideRead").checked&&reads.has(i.id))return false;
+    if(!$("showSkipped").checked&&skips.has(i.id))return false;
     if(q){const hay=(i.title+" "+(i.summary||"")+" "+(i.one_liner||"")+" "+(i.tags||[]).join(" ")+" "+(i.skills||[]).join(" ")+" "+i.source+" "+(i.platform||"")).toLowerCase();if(!hay.includes(q))return false}
     return true});
   if(sort==="time")items.sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")));
@@ -511,17 +904,19 @@ function renderFeed(reset){
   $("count").textContent="共 "+all.length+" 条"+(all.length>items.length?"（已显示 "+items.length+"）":"");
   $("empty").hidden=all.length>0;
   $("feed").innerHTML=items.map(i=>{
-    const fav=favs.has(i.id),read=reads.has(i.id),dead=isDead(i);
+    const fav=favs.has(i.id),read=reads.has(i.id),done=dones.has(i.id),skip=skips.has(i.id),dead=isDead(i);
     const why=i.why?'<p class="why"><b>为什么值得学</b> '+esc(i.why)+"</p>":(i.one_liner?'<p class="why">'+esc(i.one_liner)+"</p>":"");
     const tags=(i.tags||[]).slice(0,5).map(t=>'<button class="tagbtn" data-tag="'+esc(t)+'">'+esc(t)+"</button>").join("");
-    return '<article class="row'+(read?" read":"")+(dead?" dead":"")+'">'+
+    return '<article class="row'+(read?" read":"")+(done?" done":"")+(dead?" dead":"")+'">'+
       '<div class="sig"><span class="bars" aria-hidden="true">'+bars(i.score)+'</span><span class="score" aria-label="评分 '+esc(i.score)+'">'+esc(i.score)+"</span></div>"+
       '<div><h3><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a></h3>"+why+
       '<div class="meta"><span class="tick" style="--c:'+(CH_COLORS[i.item_type]||"var(--faint)")+'"></span><span class="type">'+esc(i.item_type_label||i.item_type||"")+'</span><span class="plat">'+esc(i.platform||i.source)+"</span>"+
       (i.published_at?'<time title="'+esc(fmtFull(i.published_at))+'">'+esc(fmtTime(i.published_at))+"</time>":"")+
-      (i.difficulty?'<span>'+esc(i.difficulty)+"</span>":"")+tags+modelBadges(i)+courseBadges(i)+"</div></div>"+
+      (i.difficulty?'<span>'+esc(i.difficulty)+"</span>":"")+tags+modelBadges(i)+courseBadges(i)+(done?'<span class="badge done-b">已学完</span>':"")+"</div></div>"+
       '<div class="row-actions"><button class="actbtn" data-act="fav" data-id="'+esc(i.id)+'" aria-pressed="'+fav+'">'+ICON.star(fav)+(fav?"已收藏":"收藏")+'</button>'+
-      '<button class="actbtn" data-act="read" data-id="'+esc(i.id)+'" aria-pressed="'+read+'">'+ICON.check+(read?"已读":"标已读")+"</button></div></article>";
+      '<button class="actbtn" data-act="read" data-id="'+esc(i.id)+'" aria-pressed="'+read+'">'+ICON.check+(read?"已读":"标已读")+'</button>'+
+      '<button class="actbtn" data-act="done" data-id="'+esc(i.id)+'" aria-pressed="'+done+'">'+ICON.check+(done?"已学完":"学完了")+'</button>'+
+      '<button class="actbtn" data-act="skip" data-id="'+esc(i.id)+'" aria-pressed="'+skip+'">'+(skip?"已忽略":"不感兴趣")+"</button></div></article>";
   }).join("");
   $("moreWrap").innerHTML=all.length>items.length?'<button class="btn" id="moreBtn" type="button">加载更多（还剩 '+(all.length-items.length)+' 条）</button>':"";
 }
@@ -535,11 +930,16 @@ function renderBriefStrip(){
   $("pathList").innerHTML=(DATA.path||[]).map(s=>'<li><a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a> <span class="bsub">'+esc(s.difficulty)+" · "+esc(s.source)+((s.gap_skills&&s.gap_skills.length)?" · 补差距："+esc(s.gap_skills.join("、")):"")+'</span><div class="bsub">'+esc(s.goal||"")+"</div></li>").join("");
 }
 function renderCerts(){
+  const progByCode={};
+  (window.__certProgress||[]).forEach(p=>progByCode[p.code]=p);
+  const targets=new Set((PROFILE.target_certs||[]).map(t=>t.toLowerCase()));
   $("certBody").innerHTML=(DATA.certs||[]).map((c,idx)=>{
+    const prog=progByCode[c.code];
+    const isTarget=targets.has((c.code||"").toLowerCase());
     const retired=c.status==="retired";
     const lv=(c.liveness||{}).status||"unknown";
     const prep=c.prep_courses||[];
-    let h='<tr class="'+(retired?"retired":"")+'"><td class="cname"><span class="ldot '+lv+'" title="链接状态：'+(lv==="alive"?"存活":lv==="dead"?"失效":"未检查")+'"></span><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a></td><td>'+esc(c.issuer)+'</td><td>'+esc(c.level)+'</td><td>'+esc(c.validity)+'</td><td>'+esc((c.skills||[]).join("、"))+'</td><td>'+(retired?"已退役"+(c.replaced_by?"，替代 "+esc(c.replaced_by):""):"在考")+'</td><td>'+(prep.length?'<button class="prepbtn" data-prep="'+idx+'" aria-expanded="false">备考 '+prep.length+' 门</button>':"—")+"</td></tr>";
+    let h='<tr class="'+(retired?"retired":"")+'"><td class="cname"><span class="ldot '+lv+'" title="链接状态：'+(lv==="alive"?"存活":lv==="dead"?"失效":"未检查")+'"></span><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a></td><td>'+esc(c.issuer)+'</td><td>'+esc(c.level)+'</td><td>'+esc(c.validity)+'</td><td>'+esc((c.skills||[]).join("、"))+'</td><td>'+(retired?"已退役"+(c.replaced_by?"，替代 "+esc(c.replaced_by):""):"在考")+(prog?'<div class="cert-prog"><b>'+esc(prog.label)+'</b>'+(prog.next?" · 下一步 "+esc(prog.next.title):"")+"</div>":"")+'</td><td>'+(prep.length?'<button class="prepbtn" data-prep="'+idx+'" aria-expanded="false">备考 '+prep.length+' 门</button> ':"")+'<button class="prepbtn" data-target-cert="'+esc(c.code)+'" aria-pressed="'+isTarget+'">'+(isTarget?"已设目标":"设为目标")+"</button></td></tr>";
     if(prep.length)h+='<tr class="preprow" id="prep-'+idx+'" hidden><td colspan="7"><ul class="preplist">'+prep.map(p=>'<li><a href="'+safeUrl(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+'</a> <span class="pplat">'+esc(p.platform||"")+(p.free?" · 免费":"")+"</span></li>").join("")+"</ul></td></tr>";
     return h}).join("");
 }
@@ -548,7 +948,8 @@ function renderCourses(){
   $("courseCount").textContent=(DATA.courses||[]).length+" 门";
   $("courseList").innerHTML=list.length?list.map(i=>{
     const dead=isDead(i);
-    return '<div class="course-row'+(dead?" dead":"")+'"><div><h4><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a></h4><p>'+esc(i.one_liner||i.summary||"")+'</p><p>'+esc(i.platform||i.source)+((i.skills||[]).length?" · "+esc(i.skills.join("、")):"")+'</p></div><div class="rowbadges">'+courseBadges(i)+"</div></div>"}).join("")
+    const done=dones.has(i.id);
+    return '<div class="course-row'+(dead?" dead":"")+'"><div><h4><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a></h4><p>'+esc(i.one_liner||i.summary||"")+'</p><p>'+esc(i.platform||i.source)+((i.skills||[]).length?" · "+esc(i.skills.join("、")):"")+'</p></div><div class="rowbadges">'+courseBadges(i)+(done?'<span class="badge done-b">已学完</span>':"")+'<button class="actbtn" data-act="done" data-id="'+esc(i.id)+'" aria-pressed="'+done+'">'+ICON.check+(done?"已学完":"学完了")+"</button></div></div>"}).join("")
     :'<p class="panel-sub">暂无课程数据，下一轮采集后更新。</p>';
 }
 function renderModels(){
@@ -559,7 +960,84 @@ function renderModels(){
 function renderHealth(){
   $("healthGrid").innerHTML=(DATA.source_health||[]).map(h=>'<div class="health-item"><b>'+esc(h.source)+'</b> <span class="mono">'+h.items+' 条</span>'+(h.degraded?'<div class="err">本轮降级样例：'+esc(h.error||"")+'</div>':"")+'<div class="hmeta">'+esc((h.platforms||[]).join("、"))+(h.latest_published_at?" · 最近 "+esc(fmtTime(h.latest_published_at)):"")+"</div></div>").join("");
 }
-function renderAll(){renderChannels();renderBriefStrip();renderRadar();renderFeed();renderCerts();renderCourses();renderModels();renderHealth()}
+
+function itemById(id){return (DATA.items||[]).find(i=>i.id===id)}
+function renderRecommend(){
+  const bundle=recBundle(DATA.items||[],STATE.states,PROFILE,DATA.job_radar||[],DATA.path||[],DATA.certs||[],6);
+  window.__certProgress=bundle.cert_progress;
+  const prof=bundle.profile;
+  $("recHint").textContent=bundle.cold_start?"冷启动：先按市场热度与岗位需求排序，标记几条后会按你的学习情况推荐":
+    "目标岗位 "+(prof.profile.role||"未设")+" · 已学完 "+prof.counts.completed+" · 已读 "+prof.counts.read+" · 收藏 "+prof.counts.favorites;
+  $("recList").innerHTML=bundle.recommendations.length?bundle.recommendations.map(r=>{
+    const i=itemById(r.id)||r;
+    const done=dones.has(r.id),fav=favs.has(r.id);
+    return '<div class="rec-row"><div class="sig"><span class="bars" aria-hidden="true">'+bars(r.score)+'</span><span class="score">'+esc(r.score)+'</span></div>'+
+      '<div><h3 style="margin:0;font-size:15px"><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">'+esc(r.title)+'</a></h3>'+
+      '<div class="meta"><span class="tick" style="--c:'+(CH_COLORS[r.item_type]||"var(--faint)")+'"></span><span class="type">'+esc((i.item_type_label||r.item_type))+'</span><span class="plat">'+esc(r.platform)+'</span><span>'+esc(r.difficulty)+'</span>'+(r.skills||[]).slice(0,4).map(x=>'<span class="badge">'+esc(x)+'</span>').join("")+'</div>'+
+      '<div class="reasons">'+r.reasons.map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div></div>'+
+      '<div class="row-actions"><button class="actbtn" data-act="done" data-id="'+esc(r.id)+'" aria-pressed="'+done+'">'+ICON.check+(done?"已学完":"学完了")+'</button>'+
+      '<button class="actbtn" data-act="fav" data-id="'+esc(r.id)+'" aria-pressed="'+fav+'">'+ICON.star(fav)+(fav?"已收藏":"收藏")+'</button>'+
+      '<button class="actbtn" data-act="skip" data-id="'+esc(r.id)+'">不感兴趣</button></div></div>';
+  }).join(""):'<p class="panel-sub">暂时没有可推荐的新条目：已读/学完的都排除了，下一轮采集后更新。</p>';
+  $("continueList").innerHTML=bundle.continue_learning.length?bundle.continue_learning.map(c=>
+    '<div class="cont-card"><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a><p>'+esc(c.reason)+' · '+esc(c.difficulty)+'</p><div class="profile-actions"><button class="actbtn" data-act="done" data-id="'+esc(c.id)+'">'+ICON.check+'学完了</button></div></div>').join("")
+    :'<p class="panel-sub">还没有进行中的学习：在推荐里点「学完了」或收藏几条，这里会出现下一步。</p>';
+  $("reviewBox").innerHTML=bundle.review_reminders.length?'<div class="gap-box" style="margin-top:12px"><b>复习提醒</b>：'+bundle.review_reminders.slice(0,3).map(r=>'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>（'+esc(r.reason)+'）').join("；")+"</div>":"";
+  $("profileCounts").textContent="收藏 "+prof.counts.favorites+" · 已读 "+prof.counts.read+" · 学完 "+prof.counts.completed+" · 忽略 "+prof.counts.skipped;
+  $("masteryList").innerHTML=prof.skills.length?prof.skills.map(s=>
+    '<div class="mastery-row'+(s.gap?" gap":"")+'"><span>'+esc(s.skill)+(s.gap?' <span class="gtag" style="color:var(--accent);font-weight:700;font-size:11px">差距</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+'</span></div>').join("")
+    :'<p class="panel-sub">还没有掌握度数据：学完或读几条后这里会长出技能条。</p>';
+  const prog=bundle.cert_progress||[];
+  $("profileMeta").innerHTML='<p class="panel-sub" style="margin:0 0 8px">目标岗位：<b>'+esc(prof.profile.role||"未设")+'</b><br>已掌握：'+esc((prof.profile.my_skills||[]).join("、")||"未设")+'<br>目标证书：'+esc((prof.profile.target_certs||[]).join("、")||"未设")+'</p>'+
+    (prog.length?prog.map(p=>'<div class="cert-prog"><b>'+esc(p.label)+'</b>'+(p.next?" · 下一步："+esc(p.next.title):" · 备考课程已全部学完")+"</div>").join(""):"");
+  $("onboardPanel").hidden=!!PROFILE.onboarded;
+  renderOnboardChips();
+  renderCerts();
+}
+function renderOnboardChips(){
+  const defs=DATA.profile_defaults||{};
+  const roles=defs.roles||Object.keys(REC_ROLE_SKILLS);
+  const skills=(defs.skills||[]).filter(x=>!["Project","Paper","Course","Video","English","Math"].includes(x));
+  const certs=defs.cert_options||(DATA.certs||[]).map(c=>c.code).filter(Boolean);
+  $("roleChips").innerHTML=roles.map(r=>'<button class="pickchip" data-role="'+esc(r)+'" aria-pressed="'+(PROFILE.role===r)+'">'+esc(r)+"</button>").join("");
+  $("skillChips").innerHTML=skills.map(s=>'<button class="pickchip" data-skill="'+esc(s)+'" aria-pressed="'+((PROFILE.my_skills||[]).includes(s))+'">'+esc(s)+"</button>").join("");
+  $("certChips").innerHTML=certs.map(c=>'<button class="pickchip" data-cert="'+esc(c)+'" aria-pressed="'+((PROFILE.target_certs||[]).includes(c))+'">'+esc(c)+"</button>").join("");
+}
+function saveProfileFromChips(){
+  const roleEl=document.querySelector('[data-role][aria-pressed="true"]');
+  PROFILE={role:roleEl?roleEl.dataset.role:"",
+    my_skills:[...document.querySelectorAll('[data-skill][aria-pressed="true"]')].map(x=>x.dataset.skill),
+    target_certs:[...document.querySelectorAll('[data-cert][aria-pressed="true"]')].map(x=>x.dataset.cert),
+    onboarded:true};
+  STATE.profile=PROFILE;saveStateV2();
+  toast("画像已保存，推荐已按你的学习情况更新");
+  renderAll();
+}
+function exportStateJson(){
+  const states=Object.entries(STATE.states).filter(([id,st])=>st.favorite||st.read||st.completed||st.skipped||st.feedback)
+    .map(([id,st])=>{const i=itemById(id)||{};return{id,url:i.url||"",title:i.title||"",...st}});
+  const payload={version:1,exported_at:new Date().toISOString(),profile:PROFILE,states};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learningrouter-state.json";a.click();URL.revokeObjectURL(a.href);
+  toast("状态已导出");
+}
+function importStateJson(text){
+  const payload=JSON.parse(text);
+  if(!payload||typeof payload!=="object")throw new Error("文件不是状态 JSON");
+  if(payload.profile)PROFILE={role:payload.profile.role||"",my_skills:payload.profile.my_skills||[],target_certs:payload.profile.target_certs||[],onboarded:true};
+  let applied=0,missing=0;
+  (payload.states||[]).forEach(e=>{
+    const item=itemById(e.id)||(DATA.items||[]).find(i=>recNormalizeUrl(i.url)===recNormalizeUrl(e.url||""));
+    if(!item){missing++;return}
+    STATE.states[item.id]={favorite:!!e.favorite,read:!!e.read,completed:!!e.completed,skipped:!!e.skipped,feedback:+e.feedback||0,
+      favorite_at:e.favorite_at||"",read_at:e.read_at||"",completed_at:e.completed_at||"",skipped_at:e.skipped_at||"",updated_at:e.updated_at||""};
+    applied++;
+  });
+  STATE.profile=PROFILE;saveStateV2();syncSets();renderAll();
+  toast("导入完成：应用 "+applied+" 条"+(missing?"，未找到 "+missing+" 条":""));
+}
+
+function renderAll(){renderChannels();renderBriefStrip();renderRecommend();renderRadar();renderFeed();renderCourses();renderModels();renderHealth()}
 function clearFilters(){activeChannel="";$("q").value="";$("tagSel").value="";$("srcSel").value="";$("platSel").value="";$("favOnly").checked=false;$("hideRead").checked=false;renderChannels();renderFeed(true);toast("过滤已清除")}
 $("clearBtn").addEventListener("click",clearFilters);
 $("retryBtn").addEventListener("click",()=>location.reload());
@@ -570,13 +1048,23 @@ document.addEventListener("click",e=>{
   if(prep){const row=$("prep-"+prep.dataset.prep);const open=row.hidden;row.hidden=!open;prep.setAttribute("aria-expanded",String(open));return}
   const tg=e.target.closest("[data-tag]");
   if(tg){$("tagSel").value=tg.dataset.tag;renderFeed(true);$("feed").scrollIntoView({behavior:"smooth",block:"start"});return}
+  const roleChip=e.target.closest("[data-role]");
+  if(roleChip){document.querySelectorAll("[data-role]").forEach(x=>x.setAttribute("aria-pressed",String(x===roleChip&&roleChip.getAttribute("aria-pressed")!=="true")));return}
+  const skillChip=e.target.closest("[data-skill]");
+  if(skillChip){skillChip.setAttribute("aria-pressed",String(skillChip.getAttribute("aria-pressed")!=="true"));return}
+  const certChip=e.target.closest("[data-cert]");
+  if(certChip){certChip.setAttribute("aria-pressed",String(certChip.getAttribute("aria-pressed")!=="true"));return}
+  const targetBtn=e.target.closest("[data-target-cert]");
+  if(targetBtn){const code=targetBtn.dataset.targetCert;const list=new Set(PROFILE.target_certs||[]);list.has(code)?list.delete(code):list.add(code);PROFILE.target_certs=[...list];STATE.profile=PROFILE;saveStateV2();toast(list.has(code)?"已设为目标证书 "+code:"已取消目标证书 "+code);renderAll();return}
   const btn=e.target.closest("[data-act]");if(!btn)return;
-  const id=btn.dataset.id;
-  if(btn.dataset.act==="fav"){const on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set("lr_favorites",favs);toast(on?"已收藏":"已取消收藏")}
-  else{const on=!reads.has(id);on?reads.add(id):reads.delete(id);store.set("lr_read",reads);toast(on?"已标为已读":"已恢复未读")}
-  renderChannels();renderFeed();
+  const id=btn.dataset.id,act=btn.dataset.act;
+  if(act==="fav"){const on=!favs.has(id);setLocalState(id,"favorite",on);toast(on?"已收藏":"已取消收藏")}
+  else if(act==="read"){const on=!reads.has(id);setLocalState(id,"read",on);toast(on?"已标为已读":"已恢复未读")}
+  else if(act==="done"){const on=!dones.has(id);setLocalState(id,"completed",on);toast(on?"已学完，掌握度已更新":"已取消学完")}
+  else if(act==="skip"){const on=!skips.has(id);setLocalState(id,"skipped",on);toast(on?"已忽略，这类内容会降权":"已恢复显示")}
+  renderAll();
 });
-["q","tagSel","srcSel","platSel","sortSel","favOnly","hideRead"].forEach(id=>{$(id).addEventListener("input",()=>renderFeed(true));$(id).addEventListener("change",()=>renderFeed(true))});
+["q","tagSel","srcSel","platSel","sortSel","favOnly","hideRead","showSkipped"].forEach(id=>{$(id).addEventListener("input",()=>renderFeed(true));$(id).addEventListener("change",()=>renderFeed(true))});
 $("moreWrap").addEventListener("click",e=>{if(e.target.id==="moreBtn"){feedLimit+=60;renderFeed()}});
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||"");
@@ -590,6 +1078,13 @@ document.addEventListener("keydown",e=>{
     if(next)next.focus();
   }
 });
+$("saveProfile").addEventListener("click",saveProfileFromChips);
+$("skipOnboard").addEventListener("click",()=>{PROFILE.onboarded=true;STATE.profile=PROFILE;saveStateV2();$("onboardPanel").hidden=true;toast("已跳过，之后可在学习画像里设置")});
+$("editProfile").addEventListener("click",()=>{$("onboardPanel").hidden=false;renderOnboardChips();$("onboardPanel").scrollIntoView({behavior:"smooth"})});
+$("exportState").addEventListener("click",exportStateJson);
+$("importStateBtn").addEventListener("click",()=>$("importStateFile").click());
+$("importStateFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{importStateJson(await f.text())}catch(err){toast("导入失败："+err.message)}e.target.value=""});
+$("resetState").addEventListener("click",()=>{STATE={version:1,profile:{role:"",my_skills:[],target_certs:[],onboarded:false},states:{}};PROFILE=STATE.profile;saveStateV2();syncSets();renderAll();toast("学习状态已重置")});
 fetch("data.json").then(r=>{if(!r.ok)throw new Error("data.json 返回 "+r.status);return r.json()})
   .then(d=>{DATA=d;fillFilters();renderAll()})
   .catch(err=>{$("bannerText").textContent="数据加载失败："+err.message+"。请确认 data.json 与本页面在同一目录，或稍后重试。";$("banner").classList.add("show");$("feed").innerHTML="";$("updated").textContent="加载失败"});

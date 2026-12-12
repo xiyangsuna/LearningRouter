@@ -13,6 +13,12 @@
   GET  /api/radar                     岗位技能雷达
   GET  /api/sources                   来源健康（每源条数/最近成功/失败）
   GET  /api/path?topic=AI             学习路径
+  GET  /api/recommend                 个性化推荐（推荐/继续学习/复习/证书进度/画像）
+  GET  /api/profile                   学习画像与技能掌握度
+  POST /api/profile                   设置画像 {role, my_skills, target_certs}
+  POST /api/state                     设置学习状态 {id|url, state, value}
+  GET  /api/state/export              导出画像+状态 JSON
+  POST /api/state/import              导入画像+状态 JSON
   POST /api/collect                   {"sample": true} 采集并入库
   POST /api/add                       {"url":..., "title":...} 手动添加收藏
 只绑定本机使用；不要把这个开发服务器直接暴露到公网。
@@ -25,7 +31,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from ..collectors import SOURCE_NAMES, collect_all
-from ..config import interest_weights, load_config, my_skills as config_my_skills
+from ..config import (interest_weights, load_config, resolve_profile,
+                      my_skills as config_my_skills)
 from ..models import LearningItem, is_safe_http_url
 from ..pipeline.daily_brief import render_brief
 from ..pipeline.learning import learning_path, make_card
@@ -126,6 +133,9 @@ def make_handler(store: LearningStore, config: dict):
                 data["score"] = score
                 data["favorite"] = bool(item.extra.get("favorite"))
                 data["read"] = bool(item.extra.get("read"))
+                data["completed"] = bool(item.extra.get("completed"))
+                data["skipped"] = bool(item.extra.get("skipped"))
+                data["state"] = item.extra.get("state", {})
                 data["feedback"] = item.extra.get("feedback", 0)
                 out.append(data)
             return out
@@ -164,6 +174,8 @@ def make_handler(store: LearningStore, config: dict):
                 for row in rows:
                     item = LearningItem.from_dict(row)
                     item.extra.update({"favorite": row["favorite"], "read": row["read"],
+                                       "completed": row["completed"],
+                                       "skipped": row["skipped"], "state": row["state"],
                                        "feedback": row["feedback"]})
                     items.append(item)
                 return self._send(200, {"items": self._ranked_dicts(items),
@@ -183,8 +195,25 @@ def make_handler(store: LearningStore, config: dict):
                 personal = store.personal_tag_weights()
                 return self._send(200, {
                     "markdown": render_brief(items, weights, personal_weights=personal,
-                                             my_skills=config_my_skills(config)),
+                                             profile=resolve_profile(config, store),
+                                             state_map=store.state_map()),
                     "items": self._ranked_dicts(items)[:10]})
+            if path == "/api/profile":
+                from ..pipeline.recommend import build_profile, profile_summary
+                profile = resolve_profile(config, store)
+                built = build_profile(store.all_learning_items(limit=2000),
+                                      store.state_map(), profile)
+                return self._send(200, profile_summary(built))
+            if path == "/api/recommend":
+                from ..pipeline.recommend import recommend_bundle
+                top_n = _parse_limit(query.get("top_n") or 6)
+                items = store.all_learning_items(limit=2000)
+                bundle = recommend_bundle(
+                    items, state_map=store.state_map(),
+                    profile=resolve_profile(config, store), top_n=top_n)
+                return self._send(200, bundle)
+            if path == "/api/state/export":
+                return self._send(200, store.export_state())
             if path == "/api/stats":
                 return self._send(200, store.stats())
             if path == "/api/radar":
@@ -212,10 +241,12 @@ def make_handler(store: LearningStore, config: dict):
             if path == "/api/path":
                 from ..skills import skill_gap
                 items = store.all_learning_items()
-                gaps = [g["skill"] for g in skill_gap(items, config_my_skills(config))]
+                profile = resolve_profile(config, store)
+                gaps = [g["skill"] for g in skill_gap(items, profile["my_skills"])]
                 return self._send(200, {"path": learning_path(
                     items, topic=query.get("topic", ""),
-                    interests=list(weights), gap_skills=gaps)})
+                    interests=list(weights), gap_skills=gaps,
+                    state_map=store.state_map())})
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):
@@ -230,6 +261,45 @@ def make_handler(store: LearningStore, config: dict):
             parsed = urlparse(self.path)
             path = parsed.path
             body = self._body_json()
+            if path == "/api/profile":
+                def _str_list(value, name):
+                    if value is None:
+                        return None
+                    if not isinstance(value, list) or not all(
+                            isinstance(v, str) for v in value):
+                        raise BadRequest(f"{name} 必须是字符串数组")
+                    return [v.strip()[:60] for v in value if v.strip()][:40]
+                role = body.get("role")
+                if role is not None and not isinstance(role, str):
+                    raise BadRequest("role 必须是字符串")
+                saved = store.set_profile(
+                    role=(role.strip()[:80] if isinstance(role, str) else None),
+                    my_skills=_str_list(body.get("my_skills"), "my_skills"),
+                    target_certs=_str_list(body.get("target_certs"), "target_certs"),
+                    onboarded=True)
+                return self._send(200, {"profile": saved})
+            if path == "/api/state":
+                ref = body.get("id") or body.get("url") or body.get("ref")
+                if not ref or not isinstance(ref, str):
+                    raise BadRequest("缺少条目 id 或 url")
+                found = store.find_item_ref(ref)
+                if not found:
+                    return self._send(404, {"error": "条目不存在"})
+                state = str(body.get("state") or "")
+                value = body.get("value", True)
+                if not isinstance(value, bool):
+                    raise BadRequest("value 必须是布尔值")
+                try:
+                    store.set_state(found["id"], state, value)
+                except ValueError as exc:
+                    raise BadRequest(str(exc))
+                return self._send(200, store.get(found["id"]))
+            if path == "/api/state/import":
+                try:
+                    result = store.import_state(body)
+                except ValueError as exc:
+                    raise BadRequest(str(exc))
+                return self._send(200, result)
             if path == "/api/collect":
                 sources = body.get("sources")
                 if sources is not None and (
@@ -263,14 +333,11 @@ def make_handler(store: LearningStore, config: dict):
                 item_id, action = unquote(parts[2]), parts[3]
                 if not store.get(item_id):
                     return self._send(404, {"error": "条目不存在"})
-                if action in ("favorite", "read"):
+                if action in ("favorite", "read", "completed", "skipped"):
                     value = body.get(action, True)
                     if not isinstance(value, bool):
                         raise BadRequest(f"{action} 必须是布尔值")
-                    if action == "favorite":
-                        store.set_favorite(item_id, value)
-                    else:
-                        store.set_read(item_id, value)
+                    store.set_state(item_id, action, value)
                 elif action == "feedback":
                     value = body.get("value", 0)
                     if value not in (1, -1, 0) or isinstance(value, bool):
