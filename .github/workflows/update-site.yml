@@ -2,7 +2,7 @@ name: 更新公网学习聚合页面
 
 # 每小时自动采集各信息源、刷新 docs/data.json 并提交回 GitHub，
 # GitHub Pages（main 分支 /docs）随之自动重新发布：
-# https://ssz0231.github.io/LearningRouter/
+# https://xiyangsuna.github.io/LearningRouter/
 #
 # 说明：
 # - cron 使用 UTC 时间；"0 * * * *" 表示每小时整点运行（北京时间每小时整点同样触发，
