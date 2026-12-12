@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-12T13:23:18.932011+00:00",
+  "generated_at": "2026-12-12T13:24:57.924701+00:00",
   "data_source": "真实采集（reddit 失败，已降级样例）",
   "stats": {
-    "total": 610,
+    "total": 560,
     "sources": {
       "github": 20,
       "huggingface": 19,
@@ -14,7 +14,6 @@
       "v2ex": 10,
       "mcp_registry": 15,
       "hackernews": 20,
-      "rss:掘金": 20,
       "github_releases": 16,
       "rss:少数派": 10,
       "arxiv": 10,
@@ -22,7 +21,6 @@
       "youtube": 26,
       "rss:Spring": 4,
       "rss:Google AI Blog": 20,
-      "rss:Microsoft Azure": 10,
       "rss:OpenAI": 30,
       "reddit": 2,
       "rss:GitHub Changelog": 10,
@@ -32,36 +30,36 @@
       "rss:LangChain": 30,
       "rss:Kubernetes": 29,
       "rss:Hugging Face": 30,
-      "rss:Anthropic": 17,
-      "rss:Google DeepMind": 30
+      "rss:Microsoft Azure": 10,
+      "rss:Anthropic": 17
     },
     "tags": {
-      "AI": 274,
-      "Agent": 180,
-      "LLM": 54,
-      "RAG": 19,
-      "Backend": 56,
-      "Tool": 83,
-      "Project": 41,
-      "Video": 50,
-      "Model": 105,
+      "AI": 262,
+      "Agent": 175,
+      "LLM": 53,
+      "RAG": 18,
+      "Backend": 55,
+      "Tool": 82,
+      "Project": 38,
+      "Video": 49,
+      "Model": 97,
       "Career": 117,
-      "Java": 14,
+      "Java": 13,
       "Job": 89,
-      "Cert": 29,
+      "Cert": 28,
       "Eval": 23,
       "MCP": 27,
-      "Python": 22,
-      "Security": 23,
+      "Python": 20,
+      "Security": 22,
       "Course": 54,
       "DevOps": 43,
       "Math": 7,
       "Data": 11,
       "FDE": 4,
-      "Frontend": 14,
-      "Prompt": 14,
-      "Paper": 25,
-      "Mobile": 6,
+      "Frontend": 11,
+      "Prompt": 13,
+      "Paper": 24,
+      "Mobile": 4,
       "Release": 16,
       "Discussion": 2,
       "English": 2
@@ -74,7 +72,7 @@
       "video": 45,
       "course": 34,
       "paper": 20,
-      "news": 321
+      "news": 271
     },
     "platforms": {
       "GitHub": 47,
@@ -96,7 +94,6 @@
       "V2EX": 10,
       "MCP 注册表": 15,
       "华为": 1,
-      "掘金": 20,
       "少数派": 10,
       "arXiv": 10,
       "Oracle": 1,
@@ -106,7 +103,6 @@
       "YouTube": 26,
       "Spring": 4,
       "Google AI": 20,
-      "Microsoft Azure": 10,
       "OpenAI": 30,
       "Reddit": 2,
       "量子位": 10,
@@ -122,15 +118,15 @@
       "Snowflake": 1,
       "PMI": 1,
       "Kubernetes": 29,
-      "Anthropic": 17,
-      "Google DeepMind": 30
+      "Microsoft Azure": 10,
+      "Anthropic": 17
     }
   },
   "channels": [
     {
       "item_type": "news",
       "label": "资讯",
-      "count": 321
+      "count": 271
     },
     {
       "item_type": "paper",
@@ -705,7 +701,7 @@
         "duration_minutes": 37
       },
       "difficulty": "进阶",
-      "score": 0.753,
+      "score": 0.7529,
       "heat": 88.23055031020897,
       "published_at": "2026-10-28T17:12:00+00:00",
       "summary": "Ever wondered how AI can create content, answer questions, and assist with tasks? This module introduces you to the world of generative AI and agents.",
@@ -1031,7 +1027,7 @@
         "duration_minutes": 31
       },
       "difficulty": "进阶",
-      "score": 0.5765,
+      "score": 0.5764,
       "heat": 84.77868526044814,
       "published_at": "2026-10-28T17:12:00+00:00",
       "summary": "Learn how to get started with Microsoft Copilot, understand its main functions and benefits, and explore strategies for effective interaction. This module covers GPT model fundamentals, setup, and tips for engaging conversations.",
@@ -2131,7 +2127,7 @@
       "types": [
         "project"
       ],
-      "latest_published_at": "2026-12-12T13:20:53Z",
+      "latest_published_at": "2026-12-12T13:23:49Z",
       "degraded": false,
       "error": ""
     },
@@ -2212,7 +2208,7 @@
       "types": [
         "tool"
       ],
-      "latest_published_at": "2026-12-12T05:21:25-08:00",
+      "latest_published_at": "2026-12-12T05:22:59-08:00",
       "degraded": false,
       "error": ""
     },
@@ -2265,19 +2261,6 @@
         "news"
       ],
       "latest_published_at": "2026-12-10T17:00:00+00:00",
-      "degraded": false,
-      "error": ""
-    },
-    {
-      "source": "rss:Google DeepMind",
-      "items": 30,
-      "platforms": [
-        "Google DeepMind"
-      ],
-      "types": [
-        "news"
-      ],
-      "latest_published_at": "2026-12-11T14:59:34+00:00",
       "degraded": false,
       "error": ""
     },
@@ -2355,7 +2338,7 @@
       "types": [
         "news"
       ],
-      "latest_published_at": "2026-12-09T18:00:00+00:00",
+      "latest_published_at": "2026-12-02T17:00:00+00:00",
       "degraded": false,
       "error": ""
     },
@@ -2408,19 +2391,6 @@
         "news"
       ],
       "latest_published_at": "2026-12-12T15:53:54+08:00",
-      "degraded": false,
-      "error": ""
-    },
-    {
-      "source": "rss:掘金",
-      "items": 20,
-      "platforms": [
-        "掘金"
-      ],
-      "types": [
-        "news"
-      ],
-      "latest_published_at": "2026-12-12T13:17:31+00:00",
       "degraded": false,
       "error": ""
     },
@@ -2546,40 +2516,40 @@
         ]
       },
       {
-        "id": "c88db4d3cb321f39",
-        "title": "从零看懂一段 LangChain 代码",
-        "url": "https://juejin.cn/post/7717965628796190739",
-        "source": "rss:掘金",
-        "source_type": "article",
-        "platform": "掘金",
+        "id": "8a73815ee61af18c",
+        "title": "My AI agents found an unmapped Maya site?",
+        "url": "https://pietromiotti.com/latest/maya-site",
+        "source": "hackernews",
+        "source_type": "discussion",
+        "platform": "Hacker News",
         "item_type": "news",
         "item_type_label": "资讯",
-        "author": "",
+        "author": "eyvindn",
         "tags": [
           "AI",
-          "LLM",
-          "Model",
-          "Project"
+          "Agent"
         ],
         "skills": [
           "AI",
-          "LLM",
-          "Project"
+          "Agent"
         ],
         "job_skills": [],
         "meta": {},
         "difficulty": "进阶",
-        "score": 0.6484,
-        "heat": 0.0,
-        "published_at": "2026-12-12T11:37:31+00:00",
-        "summary": "这篇文章就带你从零看懂一段 LangChain 代码——它做的事情很纯粹：把一条商品评价丢给大模型，让模型吐出一段格式固定的 JSON，告诉我们这条评论是好是坏，顺便给一句理由。 项目要求前提：要有少",
-        "one_liner": "这篇文章就带你从零看懂一段 LangChain 代码——它做的事情很纯粹：把一条商品评价丢给大模型，让模型吐出一段格式固定的 JSON，告诉我们这条评论是好是坏，顺便给一句理由",
+        "score": 0.6465,
+        "heat": 1036.0,
+        "published_at": "2026-11-11T12:05:22Z",
+        "summary": "",
+        "one_liner": "My AI agents found an unmapped Maya site?",
         "key_points": [
-          "项目要求前提：要有少"
+          "主题：AI、Agent",
+          "来源：hackernews（discussion）",
+          "打开原文确认细节后，用自己的话复述一遍。"
         ],
-        "why": "来自 rss:掘金，标签 AI、LLM、Model、Project，热度 0，适合加入今日学习清单。",
+        "why": "来自 hackernews，标签 AI、Agent，热度 1036，适合加入今日学习清单。",
         "prerequisites": [
-          "了解大模型基本概念"
+          "了解大模型基本概念",
+          "会调用 LLM API、理解工具调用"
         ]
       }
     ],
@@ -2740,73 +2710,66 @@
         },
         "difficulty": "进阶",
         "score": 1.15,
-        "heat": 210006.0,
-        "published_at": "2026-12-12T13:20:10Z",
+        "heat": 210008.0,
+        "published_at": "2026-12-12T13:23:49Z",
         "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
         "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
         "key_points": [
           "The best code is the code you never wrote"
         ],
-        "why": "来自 github，标签 AI、Agent，热度 210006，适合加入今日学习清单。",
+        "why": "来自 github，标签 AI、Agent，热度 210008，适合加入今日学习清单。",
         "prerequisites": [
           "了解大模型基本概念",
           "会调用 LLM API、理解工具调用"
         ]
       },
       {
-        "id": "822d3a63660b65a4",
-        "title": "Shubhamsaboo/awesome-llm-apps",
-        "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+        "id": "55934249a0c8f1a2",
+        "title": "msitarzewski/agency-agents",
+        "url": "https://github.com/msitarzewski/agency-agents",
         "source": "github",
         "source_type": "project",
         "platform": "GitHub",
         "item_type": "project",
         "item_type_label": "项目",
-        "author": "Shubhamsaboo",
+        "author": "msitarzewski",
         "tags": [
           "AI",
-          "Agent",
-          "LLM",
-          "RAG"
+          "Agent"
         ],
         "skills": [
           "AI",
-          "Agent",
-          "LLM",
-          "RAG"
+          "Agent"
         ],
         "job_skills": [],
         "meta": {
-          "language": "Python"
+          "language": "Shell"
         },
         "difficulty": "进阶",
         "score": 1.15,
-        "heat": 147706.0,
-        "published_at": "2026-12-12T13:20:24Z",
-        "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
-        "one_liner": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source",
+        "heat": 174324.0,
+        "published_at": "2026-12-12T13:23:07Z",
+        "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
+        "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
         "key_points": [
-          "主题：AI、Agent、LLM、RAG",
-          "来源：github（project）",
-          "打开原文确认细节后，用自己的话复述一遍。"
+          "Each agent is a specialized expert with personality, processes, and proven deliverables"
         ],
-        "why": "来自 github，标签 AI、Agent、LLM、RAG，热度 147706，适合加入今日学习清单。",
+        "why": "来自 github，标签 AI、Agent，热度 174324，适合加入今日学习清单。",
         "prerequisites": [
           "了解大模型基本概念",
-          "会调用 LLM API、理解工具调用",
-          "了解 embedding 和向量检索"
+          "会调用 LLM API、理解工具调用"
         ]
       },
       {
-        "id": "b6d2d6d05071d292",
-        "title": "addyosmani/agent-skills",
-        "url": "https://github.com/addyosmani/agent-skills",
+        "id": "e5352e3466202a2d",
+        "title": "thedotmack/claude-mem",
+        "url": "https://github.com/thedotmack/claude-mem",
         "source": "github",
         "source_type": "project",
         "platform": "GitHub",
         "item_type": "project",
         "item_type_label": "项目",
-        "author": "addyosmani",
+        "author": "thedotmack",
         "tags": [
           "AI",
           "Agent"
@@ -2817,20 +2780,18 @@
         ],
         "job_skills": [],
         "meta": {
-          "language": "JavaScript"
+          "language": "TypeScript"
         },
         "difficulty": "进阶",
         "score": 1.15,
-        "heat": 124297.0,
-        "published_at": "2026-12-12T13:20:53Z",
-        "summary": "Production-grade engineering skills for AI coding agents.",
-        "one_liner": "Production-grade engineering skills for AI coding agents",
+        "heat": 122662.0,
+        "published_at": "2026-12-12T13:21:46Z",
+        "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
+        "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
         "key_points": [
-          "主题：AI、Agent",
-          "来源：github（project）",
-          "打开原文确认细节后，用自己的话复述一遍。"
+          "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
         ],
-        "why": "来自 github，标签 AI、Agent，热度 124297，适合加入今日学习清单。",
+        "why": "来自 github，标签 AI、Agent，热度 122662，适合加入今日学习清单。",
         "prerequisites": [
           "了解大模型基本概念",
           "会调用 LLM API、理解工具调用"
@@ -2907,7 +2868,7 @@
           "duration_minutes": 37
         },
         "difficulty": "进阶",
-        "score": 0.753,
+        "score": 0.7529,
         "heat": 88.23055031020897,
         "published_at": "2026-10-28T17:12:00+00:00",
         "summary": "Ever wondered how AI can create content, answer questions, and assist with tasks? This module introduces you to the world of generative AI and agents.",
@@ -3150,7 +3111,7 @@
           "salary": ""
         },
         "difficulty": "进阶",
-        "score": 0.8432,
+        "score": 0.8431,
         "heat": 15.0,
         "published_at": "2026-12-12T09:40:20+00:00",
         "summary": "Why this role is exciting Rohlik is the leading Central European e-grocer. More than a million customers buy their groceries from us through Rohlik.cz , Knuspr.de , Kifli.hu , Gurkerl.at and Sezamo.ro , choosing from over 17,000 items, delivered within a couple of hours in 15-minute windows. We are building the autonomous grocer. Maia, our AI assistant, already talks to customers and builds their orders; agents are moving into our buying and logistics; vision models are learning to watch quality. The next frontier is physical: robots taking over more and more of the work in our fulfilment cent",
@@ -3292,22 +3253,22 @@
         "job_skills": [],
         "meta": {
           "model_id": "Qwen/Qwen4-35B-A3B",
-          "likes": 8744,
+          "likes": 8746,
           "downloads": 269386,
           "pipeline_tag": "image-text-to-text"
         },
         "difficulty": "进阶",
         "score": 0.8802,
-        "heat": 8744.0,
+        "heat": 8746.0,
         "published_at": "2026-12-03T02:45:46.000Z",
-        "summary": "Hugging Face 趋势模型：image-text-to-text，点赞 8744，下载 269386，趋势分 2627。",
-        "one_liner": "Hugging Face 趋势模型：image-text-to-text，点赞 8744，下载 269386，趋势分 2627",
+        "summary": "Hugging Face 趋势模型：image-text-to-text，点赞 8746，下载 269386，趋势分 2628。",
+        "one_liner": "Hugging Face 趋势模型：image-text-to-text，点赞 8746，下载 269386，趋势分 2628",
         "key_points": [
           "主题：AI、LLM、Model",
           "来源：huggingface（model）",
           "打开原文确认细节后，用自己的话复述一遍。"
         ],
-        "why": "来自 huggingface，标签 AI、LLM、Model，热度 8744，适合加入今日学习清单。",
+        "why": "来自 huggingface，标签 AI、LLM、Model，热度 8746，适合加入今日学习清单。",
         "prerequisites": [
           "了解大模型基本概念"
         ]
@@ -3427,7 +3388,7 @@
         "meta": {},
         "difficulty": "入门",
         "score": 0.79,
-        "heat": 1719925.0,
+        "heat": 1719938.0,
         "published_at": "",
         "summary": "视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦",
         "one_liner": "视频配套仔料+大模型入门到进阶全套仔料",
@@ -3435,7 +3396,7 @@
           "已经整理打包好",
           "如果视频对你有用的话请一键三连【长按点赞】支持一下up哦"
         ],
-        "why": "来自 bilibili，标签 AI、Agent、Course、LLM、Model、Video，热度 1.71992e+06，适合加入今日学习清单。",
+        "why": "来自 bilibili，标签 AI、Agent、Course、LLM、Model、Video，热度 1.71994e+06，适合加入今日学习清单。",
         "prerequisites": [
           "了解大模型基本概念",
           "会调用 LLM API、理解工具调用",
@@ -3471,7 +3432,7 @@
         "meta": {},
         "difficulty": "进阶",
         "score": 0.79,
-        "heat": 1539715.0,
+        "heat": 1539724.0,
         "published_at": "",
         "summary": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
         "one_liner": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战",
@@ -3513,14 +3474,14 @@
         "meta": {},
         "difficulty": "入门",
         "score": 0.79,
-        "heat": 445116.0,
+        "heat": 445118.0,
         "published_at": "",
         "summary": "全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！",
         "one_liner": "全B站最详细的Hermes Agent教程，从部署到玩转",
         "key_points": [
           "零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯"
         ],
-        "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445116，适合加入今日学习清单。",
+        "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445118，适合加入今日学习清单。",
         "prerequisites": [
           "了解大模型基本概念",
           "会调用 LLM API、理解工具调用",
@@ -3554,14 +3515,88 @@
       },
       "difficulty": "进阶",
       "score": 1.15,
-      "heat": 210006.0,
-      "published_at": "2026-12-12T13:20:10Z",
+      "heat": 210008.0,
+      "published_at": "2026-12-12T13:23:49Z",
       "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
       "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
       "key_points": [
         "The best code is the code you never wrote"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 210006，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 210008，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念",
+        "会调用 LLM API、理解工具调用"
+      ]
+    },
+    {
+      "id": "55934249a0c8f1a2",
+      "title": "msitarzewski/agency-agents",
+      "url": "https://github.com/msitarzewski/agency-agents",
+      "source": "github",
+      "source_type": "project",
+      "platform": "GitHub",
+      "item_type": "project",
+      "item_type_label": "项目",
+      "author": "msitarzewski",
+      "tags": [
+        "AI",
+        "Agent"
+      ],
+      "skills": [
+        "AI",
+        "Agent"
+      ],
+      "job_skills": [],
+      "meta": {
+        "language": "Shell"
+      },
+      "difficulty": "进阶",
+      "score": 1.15,
+      "heat": 174324.0,
+      "published_at": "2026-12-12T13:23:07Z",
+      "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
+      "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
+      "key_points": [
+        "Each agent is a specialized expert with personality, processes, and proven deliverables"
+      ],
+      "why": "来自 github，标签 AI、Agent，热度 174324，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念",
+        "会调用 LLM API、理解工具调用"
+      ]
+    },
+    {
+      "id": "e5352e3466202a2d",
+      "title": "thedotmack/claude-mem",
+      "url": "https://github.com/thedotmack/claude-mem",
+      "source": "github",
+      "source_type": "project",
+      "platform": "GitHub",
+      "item_type": "project",
+      "item_type_label": "项目",
+      "author": "thedotmack",
+      "tags": [
+        "AI",
+        "Agent"
+      ],
+      "skills": [
+        "AI",
+        "Agent"
+      ],
+      "job_skills": [],
+      "meta": {
+        "language": "TypeScript"
+      },
+      "difficulty": "进阶",
+      "score": 1.15,
+      "heat": 122662.0,
+      "published_at": "2026-12-12T13:21:46Z",
+      "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
+      "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
+      "key_points": [
+        "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
+      ],
+      "why": "来自 github，标签 AI、Agent，热度 122662，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -3594,7 +3629,7 @@
         "language": "Python"
       },
       "difficulty": "进阶",
-      "score": 1.15,
+      "score": 1.1499,
       "heat": 147706.0,
       "published_at": "2026-12-12T13:20:24Z",
       "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
@@ -3609,82 +3644,6 @@
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
         "了解 embedding 和向量检索"
-      ]
-    },
-    {
-      "id": "b6d2d6d05071d292",
-      "title": "addyosmani/agent-skills",
-      "url": "https://github.com/addyosmani/agent-skills",
-      "source": "github",
-      "source_type": "project",
-      "platform": "GitHub",
-      "item_type": "project",
-      "item_type_label": "项目",
-      "author": "addyosmani",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "skills": [
-        "AI",
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {
-        "language": "JavaScript"
-      },
-      "difficulty": "进阶",
-      "score": 1.15,
-      "heat": 124297.0,
-      "published_at": "2026-12-12T13:20:53Z",
-      "summary": "Production-grade engineering skills for AI coding agents.",
-      "one_liner": "Production-grade engineering skills for AI coding agents",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 124297，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "55934249a0c8f1a2",
-      "title": "msitarzewski/agency-agents",
-      "url": "https://github.com/msitarzewski/agency-agents",
-      "source": "github",
-      "source_type": "project",
-      "platform": "GitHub",
-      "item_type": "project",
-      "item_type_label": "项目",
-      "author": "msitarzewski",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "skills": [
-        "AI",
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {
-        "language": "Shell"
-      },
-      "difficulty": "进阶",
-      "score": 1.1499,
-      "heat": 174323.0,
-      "published_at": "2026-12-12T13:15:30Z",
-      "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
-      "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
-      "key_points": [
-        "Each agent is a specialized expert with personality, processes, and proven deliverables"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 174323，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
       ]
     },
     {
@@ -3809,15 +3768,15 @@
       ]
     },
     {
-      "id": "e5352e3466202a2d",
-      "title": "thedotmack/claude-mem",
-      "url": "https://github.com/thedotmack/claude-mem",
+      "id": "b6d2d6d05071d292",
+      "title": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills",
       "source": "github",
       "source_type": "project",
       "platform": "GitHub",
       "item_type": "project",
       "item_type_label": "项目",
-      "author": "thedotmack",
+      "author": "addyosmani",
       "tags": [
         "AI",
         "Agent"
@@ -3828,18 +3787,20 @@
       ],
       "job_skills": [],
       "meta": {
-        "language": "TypeScript"
+        "language": "JavaScript"
       },
       "difficulty": "进阶",
       "score": 1.1499,
-      "heat": 122661.0,
-      "published_at": "2026-12-12T13:17:56Z",
-      "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
-      "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
+      "heat": 124297.0,
+      "published_at": "2026-12-12T13:20:53Z",
+      "summary": "Production-grade engineering skills for AI coding agents.",
+      "one_liner": "Production-grade engineering skills for AI coding agents",
       "key_points": [
-        "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
+        "主题：AI、Agent",
+        "来源：github（project）",
+        "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 122661，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 124297，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -4169,41 +4130,6 @@
       ]
     },
     {
-      "id": "f8d3ca5d5270543d",
-      "title": "JuliusBrussee/caveman",
-      "url": "https://github.com/JuliusBrussee/caveman",
-      "source": "github",
-      "source_type": "project",
-      "platform": "GitHub",
-      "item_type": "project",
-      "item_type_label": "项目",
-      "author": "JuliusBrussee",
-      "tags": [
-        "Agent",
-        "Tool"
-      ],
-      "skills": [
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {
-        "language": "Go"
-      },
-      "difficulty": "进阶",
-      "score": 0.975,
-      "heat": 126303.0,
-      "published_at": "2026-12-12T13:20:01Z",
-      "summary": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable.",
-      "one_liner": "why use many token when few token do trick",
-      "key_points": [
-        "Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable"
-      ],
-      "why": "来自 github，标签 Agent、Tool，热度 126303，适合加入今日学习清单。",
-      "prerequisites": [
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
       "id": "2ea6bdb2001c63b2",
       "title": "NousResearch/hermes-agent",
       "url": "https://github.com/NousResearch/hermes-agent",
@@ -4224,9 +4150,9 @@
         "language": "Python"
       },
       "difficulty": "高级",
-      "score": 0.9749,
-      "heat": 270865.0,
-      "published_at": "2026-12-12T13:19:43Z",
+      "score": 0.975,
+      "heat": 270866.0,
+      "published_at": "2026-12-12T13:21:55Z",
       "summary": "The agent that grows with you",
       "one_liner": "The agent that grows with you",
       "key_points": [
@@ -4234,7 +4160,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 Agent，热度 270865，适合加入今日学习清单。",
+      "why": "来自 github，标签 Agent，热度 270866，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
       ]
@@ -4260,15 +4186,50 @@
         "language": "TypeScript"
       },
       "difficulty": "进阶",
-      "score": 0.9749,
-      "heat": 219631.0,
-      "published_at": "2026-12-12T13:17:28Z",
+      "score": 0.975,
+      "heat": 219632.0,
+      "published_at": "2026-12-12T13:22:57Z",
       "summary": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.",
       "one_liner": "Firecrawl is the knowledge infrastructure to make your agents smarter",
       "key_points": [
         "It connects your agents to the web, and to Alexandria, our library of everything else"
       ],
-      "why": "来自 github，标签 Agent，热度 219631，适合加入今日学习清单。",
+      "why": "来自 github，标签 Agent，热度 219632，适合加入今日学习清单。",
+      "prerequisites": [
+        "会调用 LLM API、理解工具调用"
+      ]
+    },
+    {
+      "id": "f8d3ca5d5270543d",
+      "title": "JuliusBrussee/caveman",
+      "url": "https://github.com/JuliusBrussee/caveman",
+      "source": "github",
+      "source_type": "project",
+      "platform": "GitHub",
+      "item_type": "project",
+      "item_type_label": "项目",
+      "author": "JuliusBrussee",
+      "tags": [
+        "Agent",
+        "Tool"
+      ],
+      "skills": [
+        "Agent"
+      ],
+      "job_skills": [],
+      "meta": {
+        "language": "Go"
+      },
+      "difficulty": "进阶",
+      "score": 0.9749,
+      "heat": 126303.0,
+      "published_at": "2026-12-12T13:20:01Z",
+      "summary": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable.",
+      "one_liner": "why use many token when few token do trick",
+      "key_points": [
+        "Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable"
+      ],
+      "why": "来自 github，标签 Agent、Tool，热度 126303，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
       ]
@@ -4295,22 +4256,22 @@
       "job_skills": [],
       "meta": {
         "model_id": "Qwen/Qwen4-35B-A3B",
-        "likes": 8744,
+        "likes": 8746,
         "downloads": 269386,
         "pipeline_tag": "image-text-to-text"
       },
       "difficulty": "进阶",
       "score": 0.8802,
-      "heat": 8744.0,
+      "heat": 8746.0,
       "published_at": "2026-12-03T02:45:46.000Z",
-      "summary": "Hugging Face 趋势模型：image-text-to-text，点赞 8744，下载 269386，趋势分 2627。",
-      "one_liner": "Hugging Face 趋势模型：image-text-to-text，点赞 8744，下载 269386，趋势分 2627",
+      "summary": "Hugging Face 趋势模型：image-text-to-text，点赞 8746，下载 269386，趋势分 2628。",
+      "one_liner": "Hugging Face 趋势模型：image-text-to-text，点赞 8746，下载 269386，趋势分 2628",
       "key_points": [
         "主题：AI、LLM、Model",
         "来源：huggingface（model）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 huggingface，标签 AI、LLM、Model，热度 8744，适合加入今日学习清单。",
+      "why": "来自 huggingface，标签 AI、LLM、Model，热度 8746，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念"
       ]
@@ -4421,22 +4382,22 @@
       "job_skills": [],
       "meta": {
         "model_id": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-        "likes": 1847,
+        "likes": 1849,
         "downloads": 3618347,
         "pipeline_tag": "image-text-to-text"
       },
       "difficulty": "进阶",
       "score": 0.8531,
-      "heat": 1847.0,
+      "heat": 1849.0,
       "published_at": "2026-12-05T18:27:15.000Z",
-      "summary": "Hugging Face 趋势模型：image-text-to-text，点赞 1847，下载 3618347，趋势分 1288。",
-      "one_liner": "Hugging Face 趋势模型：image-text-to-text，点赞 1847，下载 3618347，趋势分 1288",
+      "summary": "Hugging Face 趋势模型：image-text-to-text，点赞 1849，下载 3618347，趋势分 1289。",
+      "one_liner": "Hugging Face 趋势模型：image-text-to-text，点赞 1849，下载 3618347，趋势分 1289",
       "key_points": [
         "主题：AI、LLM、Model",
         "来源：huggingface（model）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 huggingface，标签 AI、LLM、Model，热度 1847，适合加入今日学习清单。",
+      "why": "来自 huggingface，标签 AI、LLM、Model，热度 1849，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念"
       ]
@@ -4517,7 +4478,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.8432,
+      "score": 0.8431,
       "heat": 15.0,
       "published_at": "2026-12-12T09:40:20+00:00",
       "summary": "Why this role is exciting Rohlik is the leading Central European e-grocer. More than a million customers buy their groceries from us through Rohlik.cz , Knuspr.de , Kifli.hu , Gurkerl.at and Sezamo.ro , choosing from over 17,000 items, delivered within a couple of hours in 15-minute windows. We are building the autonomous grocer. Maia, our AI assistant, already talks to customers and builds their orders; agents are moving into our buying and logistics; vision models are learning to watch quality. The next frontier is physical: robots taking over more and more of the work in our fulfilment cent",
@@ -5320,8 +5281,8 @@
       },
       "difficulty": "进阶",
       "score": 0.8,
-      "heat": 336685.0,
-      "published_at": "2026-12-12T13:20:12Z",
+      "heat": 336686.0,
+      "published_at": "2026-12-12T13:22:44Z",
       "summary": "An agentic skills framework & software development methodology that works.",
       "one_liner": "An agentic skills framework & software development methodology that works",
       "key_points": [
@@ -5329,7 +5290,7 @@
         "来源：github（project）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 未分类，热度 336685，适合加入今日学习清单。",
+      "why": "来自 github，标签 未分类，热度 336686，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -5371,7 +5332,7 @@
         "salary": "$146000-$219000"
       },
       "difficulty": "进阶",
-      "score": 0.7999,
+      "score": 0.7998,
       "heat": 20.0,
       "published_at": "2026-12-10T16:00:17+00:00",
       "summary": "The role Enterprises are under pressure to put AI coding agents to work across every team. Their security and platform leaders are under just as much pressure to keep code, data, and models under control. Coder lets them do both. We're hiring a Senior Product Marketing Manager to shape and tell that story: who we're for, why Coder wins, and how it lands in the field. If you like defining the work as much as doing it, you'll fit right in. What you'll do Own positioning and messaging for key Coder product areas (e.g. Workspaces, Agents, AI Governance), and keep it consistent as the market shifts",
@@ -5416,7 +5377,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.79,
-      "heat": 1719925.0,
+      "heat": 1719938.0,
       "published_at": "",
       "summary": "视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦",
       "one_liner": "视频配套仔料+大模型入门到进阶全套仔料",
@@ -5424,7 +5385,7 @@
         "已经整理打包好",
         "如果视频对你有用的话请一键三连【长按点赞】支持一下up哦"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、LLM、Model、Video，热度 1.71992e+06，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、LLM、Model、Video，热度 1.71994e+06，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -5460,7 +5421,7 @@
       "meta": {},
       "difficulty": "进阶",
       "score": 0.79,
-      "heat": 1539715.0,
+      "heat": 1539724.0,
       "published_at": "",
       "summary": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！",
       "one_liner": "【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战",
@@ -5502,14 +5463,14 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.79,
-      "heat": 445116.0,
+      "heat": 445118.0,
       "published_at": "",
       "summary": "全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！",
       "one_liner": "全B站最详细的Hermes Agent教程，从部署到玩转",
       "key_points": [
         "零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445116，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 445118，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -5588,7 +5549,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.79,
-      "heat": 45792.0,
+      "heat": 45794.0,
       "published_at": "",
       "summary": "",
       "one_liner": "本地大模型保姆级教程｜安装、概念、接入Agent，你自己的AI",
@@ -5597,7 +5558,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、LLM、Model、Video，热度 45792，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、LLM、Model、Video，热度 45794，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -5632,7 +5593,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.79,
-      "heat": 36790.0,
+      "heat": 36791.0,
       "published_at": "",
       "summary": "详细的agent部署介绍：https://pan.quark.cn/s/3846914c6da7\n欢迎来到ai的世界！！\n有疑问欢迎私信。",
       "one_liner": "详细的agent部署介绍：https://pan",
@@ -5641,7 +5602,7 @@
         "欢迎来到ai的世界",
         "有疑问欢迎私信"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 36790，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、DevOps、Video，热度 36791，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -5804,7 +5765,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.79,
-      "heat": 14220.0,
+      "heat": 14221.0,
       "published_at": "",
       "summary": "亚马逊运营AI提效｜Codex教程合集（安装配置+MCP接入全流程）",
       "one_liner": "亚马逊运营AI提效｜Codex教程合集（安装配置+MCP接入全流程）",
@@ -5813,7 +5774,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Agent、Course、MCP、Video，热度 14220，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Agent、Course、MCP、Video，热度 14221，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
@@ -5884,22 +5845,22 @@
       "job_skills": [],
       "meta": {
         "model_id": "ideogram-ai/Ideogram-4.6-dev",
-        "likes": 867,
+        "likes": 868,
         "downloads": 5285,
         "pipeline_tag": "image-to-image"
       },
       "difficulty": "进阶",
-      "score": 0.7787,
-      "heat": 867.0,
+      "score": 0.7788,
+      "heat": 868.0,
       "published_at": "2026-12-01T19:10:20.000Z",
-      "summary": "Hugging Face 趋势模型：image-to-image，点赞 867，下载 5285，趋势分 667。",
-      "one_liner": "Hugging Face 趋势模型：image-to-image，点赞 867，下载 5285，趋势分 667",
+      "summary": "Hugging Face 趋势模型：image-to-image，点赞 868，下载 5285，趋势分 668。",
+      "one_liner": "Hugging Face 趋势模型：image-to-image，点赞 868，下载 5285，趋势分 668",
       "key_points": [
         "主题：AI、LLM、Model",
         "来源：huggingface（model）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 huggingface，标签 AI、LLM、Model，热度 867，适合加入今日学习清单。",
+      "why": "来自 huggingface，标签 AI、LLM、Model，热度 868，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念"
       ]
@@ -6315,7 +6276,7 @@
         "duration_minutes": 37
       },
       "difficulty": "进阶",
-      "score": 0.753,
+      "score": 0.7529,
       "heat": 88.23055031020897,
       "published_at": "2026-10-28T17:12:00+00:00",
       "summary": "Ever wondered how AI can create content, answer questions, and assist with tasks? This module introduces you to the world of generative AI and agents.",
@@ -6887,7 +6848,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.72,
-      "heat": 85759.0,
+      "heat": 85760.0,
       "published_at": "",
       "summary": "-",
       "one_liner": "operit教程：入门安卓最强大ai平台operitAI",
@@ -6896,7 +6857,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Course、Video，热度 85759，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Course、Video，热度 85760，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "无特殊前置"
@@ -6928,7 +6889,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.72,
-      "heat": 61163.0,
+      "heat": 61174.0,
       "published_at": "",
       "summary": "",
       "one_liner": "从零开始用AI开发原生手机APP，安卓+iOS完整教程",
@@ -6937,7 +6898,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 AI、Course、Mobile、Video，热度 61163，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 AI、Course、Mobile、Video，热度 61174，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "无特殊前置"
@@ -6968,7 +6929,7 @@
       "meta": {},
       "difficulty": "入门",
       "score": 0.72,
-      "heat": 12694.0,
+      "heat": 12695.0,
       "published_at": "",
       "summary": "本期视频带来我常用的三个Agent的安装教程，分别是：Codex, Reasonix,deepseek Harness，统一使用deepseek-v4.1-flash模型，国内网络能完全跑通。注意：只提供了安装教程，不提供使用方法。\n#codex安装 #Agent安装 #软件安装",
       "one_liner": "本期视频带来我常用的三个Agent的安装教程，分别是：Codex, Reasonix,deepseek Harness，统一使用deepseek-v4",
@@ -6977,7 +6938,7 @@
         "注意：只提供了安装教程，不提供使用方法",
         "#codex安装 #Agent安装 #软件安装"
       ],
-      "why": "来自 bilibili，标签 Agent、Course、Model、Video，热度 12694，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Agent、Course、Model、Video，热度 12695，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用",
         "无特殊前置"
@@ -7095,9 +7056,9 @@
       ]
     },
     {
-      "id": "7ab980c1520c998d",
-      "title": "SidePulse",
-      "url": "https://www.producthunt.com/products/sidepulse",
+      "id": "7bd29431b908ca59",
+      "title": "Weaver",
+      "url": "https://www.producthunt.com/products/weaver-5",
       "source": "producthunt",
       "source_type": "tool",
       "platform": "Product Hunt",
@@ -7116,11 +7077,11 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.6999,
+      "score": 0.7,
       "heat": 0.0,
-      "published_at": "2026-12-12T05:15:20-08:00",
-      "summary": "Your AI agents’ status, glowing in your MacBook’s SD slot Discussion | Link",
-      "one_liner": "Your AI agents’ status, glowing in your MacBook’s SD slot Discussion | Link",
+      "published_at": "2026-12-12T05:22:59-08:00",
+      "summary": "Your proactive AI agent for email and message Discussion | Link",
+      "one_liner": "Your proactive AI agent for email and message Discussion | Link",
       "key_points": [
         "主题：AI、Agent、Tool",
         "来源：producthunt（tool）",
@@ -7466,7 +7427,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.6868,
+      "score": 0.6867,
       "heat": 25.0,
       "published_at": "2026-12-12T09:55:17+00:00",
       "summary": "About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From large-scale GPU orchestration to inference optimization, we own the hard problems across compute, storage, networking and applied AI. Listed on Nasdaq (NBIS) and headquartered in Amsterdam, we have a global footprint with R&D hubs acro",
@@ -7781,7 +7742,7 @@
         "salary": "$95150-$158510"
       },
       "difficulty": "进阶",
-      "score": 0.6571,
+      "score": 0.657,
       "heat": 25.0,
       "published_at": "2026-12-10T05:00:17+00:00",
       "summary": "Company Description At Nielsen, we are passionate about our work to power a better media future for all people by providing powerful insights that drive client decisions and deliver extraordinary results. Our talented, global workforce is dedicated to capturing audience engagement with content - wherever and whenever itâs consumed. Together, we are proudly rooted in our deep legacy as we stand at the forefront of the media revolution. When you join Nielsen, you will join a dynamic team committed to excellence, perseverance, and the ambition to make an impact together. We champion you, becaus",
@@ -8016,43 +7977,6 @@
       ]
     },
     {
-      "id": "c88db4d3cb321f39",
-      "title": "从零看懂一段 LangChain 代码",
-      "url": "https://juejin.cn/post/7717965628796190739",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "LLM",
-        "Model",
-        "Project"
-      ],
-      "skills": [
-        "AI",
-        "LLM",
-        "Project"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.6484,
-      "heat": 0.0,
-      "published_at": "2026-12-12T11:37:31+00:00",
-      "summary": "这篇文章就带你从零看懂一段 LangChain 代码——它做的事情很纯粹：把一条商品评价丢给大模型，让模型吐出一段格式固定的 JSON，告诉我们这条评论是好是坏，顺便给一句理由。 项目要求前提：要有少",
-      "one_liner": "这篇文章就带你从零看懂一段 LangChain 代码——它做的事情很纯粹：把一条商品评价丢给大模型，让模型吐出一段格式固定的 JSON，告诉我们这条评论是好是坏，顺便给一句理由",
-      "key_points": [
-        "项目要求前提：要有少"
-      ],
-      "why": "来自 rss:掘金，标签 AI、LLM、Model、Project，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
       "id": "8a73815ee61af18c",
       "title": "My AI agents found an unmapped Maya site?",
       "url": "https://pietromiotti.com/latest/maya-site",
@@ -8084,43 +8008,6 @@
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
       "why": "来自 hackernews，标签 AI、Agent，热度 1036，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "c6f2a2d5e975f4ee",
-      "title": "拆解AI Agent的一次完整运行",
-      "url": "https://juejin.cn/post/7718076392206221321",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Agent",
-        "Tool"
-      ],
-      "skills": [
-        "AI",
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.6451,
-      "heat": 0.0,
-      "published_at": "2026-12-12T07:52:04+00:00",
-      "summary": "把一次 Agent 运行拆到函数级别，会看到五个阶段和一堆不写出来就会踩的坑。这篇按阶段给出完整代码：任务描述的四字段、工具目录渲染、参数校验与重试、两层结果校验、三个终止条件兜底。文中指出一个反直觉",
-      "one_liner": "把一次 Agent 运行拆到函数级别，会看到五个阶段和一堆不写出来就会踩的坑",
-      "key_points": [
-        "这篇按阶段给出完整代码：任务描述的四字段、工具目录渲染、参数校验与重试、两层结果校验、三个终止条件兜底",
-        "文中指出一个反直觉"
-      ],
-      "why": "来自 rss:掘金，标签 AI、Agent、Tool，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -8195,7 +8082,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.6382,
+      "score": 0.6381,
       "heat": 15.0,
       "published_at": "2026-12-12T09:40:21+00:00",
       "summary": "Munich | Full-time | €70,000 to €90,000 plus virtual equity Talk to customers. Figure out what to build. Build it. Ship it. That's the job. You'll do it side by side with our founder and CEO, Steven Moore, who leads product at BoWatt himself. Our customers are machine builders who use our AI to review complex customer specifications faster. We bootstrapped to €500k+ ARR before recently raising our pre-seed round. About BoWatt We're building the AI-powered Requirements and System Engineering Platform for complex manufacturers. More than 25 technical sales and engineering teams rely on our softw",
@@ -8350,45 +8237,6 @@
       ]
     },
     {
-      "id": "f4b7d8eb3aedfe43",
-      "title": "我做过一个假的 AI 沙箱，后来把它删了——四个库、1965 个测试，把 Agent 的签约到结算做成可验证的",
-      "url": "https://juejin.cn/post/7717879384591630346",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Agent",
-        "Python"
-      ],
-      "skills": [
-        "AI",
-        "Agent",
-        "Python"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.6306,
-      "heat": 0.0,
-      "published_at": "2026-12-11T14:59:06+00:00",
-      "summary": "装了 seccomp 却能读宿主机文件——我做过一个假的 AI 沙箱，删了重做。四个纯 Python 库把签约到结算做成可验证的链，1956 个测试全绿，一条命令复验。写下我做的、删的、和做不到的",
-      "one_liner": "装了 seccomp 却能读宿主机文件——我做过一个假的 AI 沙箱，删了重做",
-      "key_points": [
-        "四个纯 Python 库把签约到结算做成可验证的链，1956 个测试全绿，一条命令复验",
-        "写下我做的、删的、和做不到的"
-      ],
-      "why": "来自 rss:掘金，标签 AI、Agent、Python，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用",
-        "Python 基础语法"
-      ]
-    },
-    {
       "id": "a7d358ef851d3639",
       "title": "AI agent bankrupted their operator while trying to scan DN42",
       "url": "https://lantian.pub/en/article/fun/ai-agent-bankrupted-their-operator-scan-dn42lantian.lantian/",
@@ -8447,7 +8295,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.6266,
+      "score": 0.6265,
       "heat": 0.0,
       "published_at": "2026-12-12T14:40:34+08:00",
       "summary": "从模型能力、订阅价格到用量额度，今年国内和海外大模型都在卷什么？ 查看全文",
@@ -8571,7 +8419,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "高级",
-      "score": 0.6258,
+      "score": 0.6257,
       "heat": 0.0,
       "published_at": "2026-12-10T18:54:48Z",
       "summary": "AI alignment involves both making systems follow intended objectives and deciding whose intentions and values should guide them. Technical control and independent safety evaluation do not, by themselves, establish the legitimacy of those choices or the accountability of the institutions making them. This perspective examines alignment through seven representational shifts drawing on sociology, industrial history, urban planning, oncology, and philosophy of technology. The tobacco precedent distinguishes declared benevolence from independently supported assurance; urban planning separates opera",
@@ -8585,61 +8433,6 @@
       "prerequisites": [
         "了解大模型基本概念",
         "能读英文论文摘要"
-      ]
-    },
-    {
-      "id": "d44b25b76249c26d",
-      "title": "Grist Labs | Software Engineer",
-      "url": "https://news.ycombinator.com/item?id=50716993",
-      "source": "jobs",
-      "source_type": "job",
-      "platform": "Hacker News",
-      "item_type": "job",
-      "item_type_label": "岗位",
-      "author": "paulfitz",
-      "tags": [
-        "Career",
-        "Data",
-        "Frontend",
-        "Job",
-        "Project",
-        "Python"
-      ],
-      "skills": [
-        "Data",
-        "Frontend",
-        "Project",
-        "Python",
-        "Backend"
-      ],
-      "job_skills": [
-        "Python",
-        "Frontend",
-        "Backend",
-        "Data",
-        "Project"
-      ],
-      "meta": {
-        "company": "Grist Labs",
-        "location": "",
-        "remote": null,
-        "salary": ""
-      },
-      "difficulty": "进阶",
-      "score": 0.6251,
-      "heat": 25.0,
-      "published_at": "2026-12-01T16:25:07.000Z",
-      "summary": "Grist Labs | Software Engineer | Full-time | NYC OR REMOTE | $100k-$120k + equity | https://getgrist.com We're looking for a friendly, capable software engineer to work on our open-source relational spreadsheet. To apply, there's a puzzle: https://github.com/gristlabs/frame-order The heart of the software you'll be working with: https://github.com/gristlabs/grist-core/ More about the job and company: https://www.getgrist.com/job-software-engineer/ TypeScript, Node.js, Python, SQL. No visa sponsorship.",
-      "one_liner": "Grist Labs | Software Engineer | Full-time | NYC OR REMOTE | $100k-$120k + equity | https://getgrist",
-      "key_points": [
-        "com We're looking for a friendly, capable software engineer to work on our open-source relational spreadsheet",
-        "To apply, there's a puzzle: https://github",
-        "com/gristlabs/frame-order The heart of the software you'll be working with: https://github"
-      ],
-      "why": "来自 jobs，标签 Career、Data、Frontend、Job、Project、Python，热度 25，适合加入今日学习清单。",
-      "prerequisites": [
-        "HTML/CSS/JS 基础",
-        "Python 基础语法"
       ]
     },
     {
@@ -8700,6 +8493,61 @@
         "HTTP 与数据库基础",
         "Python 基础语法",
         "了解 embedding 和向量检索"
+      ]
+    },
+    {
+      "id": "d44b25b76249c26d",
+      "title": "Grist Labs | Software Engineer",
+      "url": "https://news.ycombinator.com/item?id=50716993",
+      "source": "jobs",
+      "source_type": "job",
+      "platform": "Hacker News",
+      "item_type": "job",
+      "item_type_label": "岗位",
+      "author": "paulfitz",
+      "tags": [
+        "Career",
+        "Data",
+        "Frontend",
+        "Job",
+        "Project",
+        "Python"
+      ],
+      "skills": [
+        "Data",
+        "Frontend",
+        "Project",
+        "Python",
+        "Backend"
+      ],
+      "job_skills": [
+        "Python",
+        "Frontend",
+        "Backend",
+        "Data",
+        "Project"
+      ],
+      "meta": {
+        "company": "Grist Labs",
+        "location": "",
+        "remote": null,
+        "salary": ""
+      },
+      "difficulty": "进阶",
+      "score": 0.625,
+      "heat": 25.0,
+      "published_at": "2026-12-01T16:25:07.000Z",
+      "summary": "Grist Labs | Software Engineer | Full-time | NYC OR REMOTE | $100k-$120k + equity | https://getgrist.com We're looking for a friendly, capable software engineer to work on our open-source relational spreadsheet. To apply, there's a puzzle: https://github.com/gristlabs/frame-order The heart of the software you'll be working with: https://github.com/gristlabs/grist-core/ More about the job and company: https://www.getgrist.com/job-software-engineer/ TypeScript, Node.js, Python, SQL. No visa sponsorship.",
+      "one_liner": "Grist Labs | Software Engineer | Full-time | NYC OR REMOTE | $100k-$120k + equity | https://getgrist",
+      "key_points": [
+        "com We're looking for a friendly, capable software engineer to work on our open-source relational spreadsheet",
+        "To apply, there's a puzzle: https://github",
+        "com/gristlabs/frame-order The heart of the software you'll be working with: https://github"
+      ],
+      "why": "来自 jobs，标签 Career、Data、Frontend、Job、Project、Python，热度 25，适合加入今日学习清单。",
+      "prerequisites": [
+        "HTML/CSS/JS 基础",
+        "Python 基础语法"
       ]
     },
     {
@@ -9672,42 +9520,6 @@
       ]
     },
     {
-      "id": "bc735af3c851986b",
-      "title": "Azure Storage innovations: Built to evolve for AI, cloud-native, and mission-critical applications",
-      "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/",
-      "source": "rss:Microsoft Azure",
-      "source_type": "article",
-      "platform": "Microsoft Azure",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "skills": [
-        "AI",
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.5955,
-      "heat": 0.0,
-      "published_at": "2026-12-09T18:00:00+00:00",
-      "summary": "Azure Storage is becoming the memory for AI. See what we announced at Microsoft Ignite 2026, from Azure Blob Storage Turbo tier and Blob over RDMA for GPUs to durable agent memory, Azure Elastic SAN Next Generation, and Azure Files scale for cloud-native and mission-critical workloads. The post Azure Storage innovations: Built to evolve for AI, cloud-native, and mission-critical applications appeared first on Microsoft Azure Blog .",
-      "one_liner": "Azure Storage is becoming the memory for AI",
-      "key_points": [
-        "See what we announced at Microsoft Ignite 2026, from Azure Blob Storage Turbo tier and Blob over RDMA for GPUs to durable agent memory, Azure Elastic SAN Next Generation, and Azure Files scale for cloud-native and mission-critical workloads",
-        "The post Azure Storage innovations: Built to evolve for AI, cloud-native, and mission-critical applications appeared first on Microsoft Azure Blog"
-      ],
-      "why": "来自 rss:Microsoft Azure，标签 AI、Agent，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
       "id": "c964b58006627895",
       "title": "How Mazda and OpenAI are rethinking automotive design with Astra",
       "url": "https://openai.com/index/mazda-openai-automotive-design-astra",
@@ -9742,41 +9554,6 @@
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "72b7f66a6e8329ce",
-      "title": "我说不清需求，但一眼就能看出哪儿不对。于是我写了个 AI Skill",
-      "url": "https://juejin.cn/post/7717959698641371136",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Prompt"
-      ],
-      "skills": [
-        "AI",
-        "Prompt"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.594,
-      "heat": 0.0,
-      "published_at": "2026-12-12T09:25:16+00:00",
-      "summary": "写提示词时半天说不明白，看到 AI 的回答却马上知道哪儿不对。能不能先随口说，让 AI 结合上下文把意思捋顺？我用三句零散的会前口述试了一次。",
-      "one_liner": "写提示词时半天说不明白，看到 AI 的回答却马上知道哪儿不对",
-      "key_points": [
-        "能不能先随口说，让 AI 结合上下文把意思捋顺",
-        "我用三句零散的会前口述试了一次"
-      ],
-      "why": "来自 rss:掘金，标签 AI、Prompt，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
       ]
     },
     {
@@ -10245,41 +10022,6 @@
       ]
     },
     {
-      "id": "47a15c3bba19f366",
-      "title": "说下 GPT-6.3-Astra 到底怎么样？",
-      "url": "https://juejin.cn/post/7718046720219463730",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Video"
-      ],
-      "skills": [
-        "AI",
-        "Video"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.5772,
-      "heat": 0.0,
-      "published_at": "2026-12-12T10:11:53+00:00",
-      "summary": "昨晚 OpenAI 发布 GPT-6.3-Astra，本文从视觉审美、3D 与视频、编程、写作与语义理解、额度速度及 AOG 选型六个维度给出实测速评：整体很强且补齐短板，但不建议盲目全迁。",
-      "one_liner": "昨晚 OpenAI 发布 GPT-6",
-      "key_points": [
-        "3-Astra，本文从视觉审美、3D 与视频、编程、写作与语义理解、额度速度及 AOG 选型六个维度给出实测速评：整体很强且补齐短板，但不建议盲目全迁"
-      ],
-      "why": "来自 rss:掘金，标签 AI、Video，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "d3627913acec9c1b",
       "title": "microsoft/semantic-kernel 发布 python-1.48.0",
       "url": "https://github.com/microsoft/semantic-kernel/releases/tag/python-1.48.0",
@@ -10320,7 +10062,7 @@
         "version": "python-1.48.0"
       },
       "difficulty": "进阶",
-      "score": 0.5768,
+      "score": 0.5767,
       "heat": 0.0,
       "published_at": "2026-12-08T15:20:35Z",
       "summary": "Python compatibility Requires Python 3.11 or later. CI covers Python 3.11 through 3.14. This release includes Python fixes and dependency updates. The generated changelog also includes changes to other SDKs. What's Changed .Net: Bump package version to 1.82.0 by Roger Barreto (@rogerbarreto) in #14721 .Net: Improve OpenAPI uri validation by westey (@westey-m) in #14761 Python: Reject tool call arguments for parameters with include_in_function_choices=False by Eduard van Valkenburg (@eavanvalkenburg) in #14774 .Net: Update package versions for next release by Ryan Hurey (@rhurey) in #14783 Python: fix(python): check the full download path in SessionsPythonTool by westey (@westey-m) in #14791 .Net: Update Aspire packages to latest v13 versions by westey (@westey-m) in #14820 Python: docs: remove duplicated words in comments, samples, and ADRs by NingLin Liu (@ninglinLiu) in #14758 Update .NET SDK to 10.0.404 by SergeyMenshykh in #14840 .Net & Python: Temporarily disable integration tests that need Azure login by westey (@westey-m) in #14860 Update ProcessFramework sample dependencies by westey (@westey-m) in #14831 Fix Python CI and replace pull_request_target workflows by Eduard van Valkenburg (@eavanvalkenburg) in #14945 Python: Fix VolatileMemoryStore ignoring with_embeddings=False in get_batch and get_nearest_matches by PRABHU KIRAN VANDRANKI (@VANDRANKI) in #14524 Python: Stream a final answer when the auto invoke limit is reached by Chaitanya Deshpande (@chaitanya0305) in #14912 Python: pass explicit None to optional kernel function parameters unchanged by Anubhav Lal (@anubhavlal07) in #14764 Python: fix text_chunker's never-true split flag so the separator-tier loop can stop early by DZH166 in #14795 Python: fix(contents): preserve AudioContent and BinaryContent in ChatMessageContent.from_element ( #14824 ) by Aritro Saha (@halcyon-past) in #14825 Python: report the effective settings model id on every streamed OpenAI chunk by BASIL K AJI (@basil-k-aji-dev) in #14875 Python: Do not repeat tool call text in the final ChatCompletionAgent streaming message by Chaitanya Deshpande (@chaitanya0305) in #14919 Python: preserve shared extension data when overriding prompt settings by Twiink in #14854 Python: return empty embeddings for empty input batches by Twiink in #14855 Python: Encode Brave search filter values only once by Anish Mehta (@anishmehta24) in #14932 Python: Preserve the system message when reducing group-chat history by Sunhy (@Shy7777) in #14943 Python: keep NVIDIA embedding input type overrides local by Twiink in #14858 Python: fix: preserve tool call correlation ids across XML round-trip by Chen Yufeiyang (@feiiiiii5) in #14870 Python: Preserve metadata when merging streaming text content by Roli Bosch (@roli-lpci) in #14287 Python: Preserve messages when replacing chat history from itself by 黄耀鑫(Huang Yaoxin) (@YaoxinHuang) in #14465 Python: Decode the rendered prompt before streaming it to a text completion service by Chaitanya Deshpande (@chaitanya0305) in #14917 Python: return NotImplemented for unsupported operands in CompletionUsage. add by Hardik K (@hardikkaurani) in #14707 Python: Fix repetition_penalty and length_penalty ranges in OnnxGenAIPromptExecutionSettings by Qiming Bao (@14H034160212) in #14738 Python: Fix presence_penalty, frequency_penalty and n ranges in MistralAIChatPromptExecutionSettings by Qiming Bao (@14H034160212) in #14741 Python: Allow output_dimensionality above 768 in GoogleAIEmbeddingPromptExecutionSettings by Qiming Bao (@14H034160212) in #14742 Python: Keep the plugin name on Ollama assistant tool calls by Lanre Shittu (@Shizoqua) in #14749 Python: use storage names for Redis search return fields and decode aliased vectors ( #14753 ) by MOHAMMED WASIM KHAN (@wasim-builds) in #14766 .Net: Use shared URL and path validation helpers in WebFileDownload, SessionsPython and Document plugins by westey (@westey-m) in #14947 .Net: fix: apply OpenAPI URL validation options and parameter filters consistently by Vincent Biret (@baywet) in #14830 Python: Fix FunctionResult. str rendering falsy values (0, False, 0.0) as empty string by Sohum Trivedi (@sohumt123) in #14162 Python: Map NoneType to JSON Schema \"null\" instead of \"object\" in schema builder by Shaurya Singh (@LeSingh1) in #14155 Python: handle empty NVIDIA embedding batches by Twiink in #14859 Python: Preserve message status in chat history XML by Gali (@Jokasa7) in #14453 Python: fix {{range}} handlebars helper crashing on consecutive invalid args by Syed Osama Ali Shah (@Osamaali313) in #14120 Python: consume local process inputs before awaiting step invocations by Steven Huang (@remote-controlled-man) in #14760 Python: fix(python): preserve zero MCP streamable HTTP timeouts by King Star (@jstar0) in #14288 .Net: Python: fix: align IPv6 address classification across SDKs by Vincent Biret (@baywet) in #14817 .Net: Fix serialization of OpenAIPromptExecutionSettings with System.Type in ResponseFormat by Adit Sheth (@shethaadit) in #13116 .Net: Support reasoning effort none for OpenAI by Chia-Yang (Justin) Huang (@cyh0530) in #13410 CI: remove Python Azure DevOps release triggers by Eduard van Valkenburg (@eavanvalkenburg) in #14983 .Net: fix: reject OpenAPI hostname requests on targets without address binding by Vincent Biret (@baywet) in #14986 ci: removes java team from code owners by Vincent Biret (@baywet) in #14991 Python: Prepare 1.48.0 release by Eduard van Valkenburg (@eavanvalkenburg) in #15015 New Contributors Ryan Hurey (@rhurey) made their first contribution in #14783 NingLin Liu (@ninglinLiu) made their first contribution in #14758 Chaitanya Deshpande (@chaitanya0305) made their first contribution in #14912 Anubhav Lal (@anubhavlal07) made their first contribution in #14764 DZH166 made their first contribution in #14795 Aritro Saha (@halcyon-past) made their first contribution in #14825 BASIL K AJI (@basil-k-aji-dev) made their first contribution in #14875 Twiink made their first contribution in #14854 Sunhy (@Shy7777) made their first contribution in #14943 黄耀鑫(Huang Yaoxin) (@YaoxinHuang) made their first contribution in #14465 Qiming Bao (@14H034160212) made their first contribution in #14738 Lanre Shittu (@Shizoqua) made their first contribution in #14749 Sohum Trivedi (@sohumt123) made their first contribution in #14162 Shaurya Singh (@LeSingh1) made their first contribution in #14155 Gali (@Jokasa7) made their first contribution in #14453 Syed Osama Ali Shah (@Osamaali313) made their first contribution in #14120 Steven Huang (@remote-controlled-man) made their first contribution in #14760 Chia-Yang (Justin) Huang (@cyh0530) made their first contribution in #13410 Full Changelog : python-1.47.0...python-1.48.0",
@@ -10402,7 +10144,7 @@
         "duration_minutes": 31
       },
       "difficulty": "进阶",
-      "score": 0.5765,
+      "score": 0.5764,
       "heat": 84.77868526044814,
       "published_at": "2026-10-28T17:12:00+00:00",
       "summary": "Learn how to get started with Microsoft Copilot, understand its main functions and benefits, and explore strategies for effective interaction. This module covers GPT model fundamentals, setup, and tips for engaging conversations.",
@@ -10439,7 +10181,7 @@
         "channel": "Microsoft Developer"
       },
       "difficulty": "进阶",
-      "score": 0.5761,
+      "score": 0.576,
       "heat": 0.0,
       "published_at": "2026-12-12T08:57:23+00:00",
       "summary": "",
@@ -10861,7 +10603,7 @@
         "channel": "OpenAI"
       },
       "difficulty": "进阶",
-      "score": 0.5686,
+      "score": 0.5685,
       "heat": 0.0,
       "published_at": "2026-12-12T00:18:55+00:00",
       "summary": "",
@@ -10939,7 +10681,7 @@
         "channel": "OpenAI"
       },
       "difficulty": "进阶",
-      "score": 0.5664,
+      "score": 0.5663,
       "heat": 0.0,
       "published_at": "2026-12-11T21:45:57+00:00",
       "summary": "",
@@ -11165,7 +10907,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "高级",
-      "score": 0.5617,
+      "score": 0.5616,
       "heat": 0.0,
       "published_at": "2026-12-10T18:37:50+00:00",
       "summary": "Issue artifacts are now generally available, giving you a place to attach agent-generated outputs and other important context directly to an issue. By keeping plans, research, links, and visualizatio… The post Issue artifacts are now generally available appeared first on The GitHub Blog .",
@@ -11176,46 +10918,6 @@
       "why": "来自 rss:GitHub Changelog，标签 Agent、Project，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "0d14bfb233593909",
-      "title": "从 0 到一键上线：Spring Boot + Vue3 + TS + Redis 轻量全栈实战",
-      "url": "https://juejin.cn/post/7718005494057091107",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Backend",
-        "Cert",
-        "Frontend",
-        "Java",
-        "Project"
-      ],
-      "skills": [
-        "Backend",
-        "Frontend",
-        "Java",
-        "Project"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.5603,
-      "heat": 0.0,
-      "published_at": "2026-12-12T10:52:32+00:00",
-      "summary": "给你一个周末、一台 2C4G 云服务器，怎么把 Spring Boot、Vue3、TypeScript、Redis 和 MySQL 做成真正能访问的项目？这篇文章不只搭架子，还会把认证、缓存、限流、幂",
-      "one_liner": "给你一个周末、一台 2C4G 云服务器，怎么把 Spring Boot、Vue3、TypeScript、Redis 和 MySQL 做成真正能访问的项目",
-      "key_points": [
-        "这篇文章不只搭架子，还会把认证、缓存、限流、幂"
-      ],
-      "why": "来自 rss:掘金，标签 Backend、Cert、Frontend、Java、Project，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "HTTP 与数据库基础",
-        "HTML/CSS/JS 基础"
       ]
     },
     {
@@ -11321,7 +11023,7 @@
         "channel": "Two Minute Papers"
       },
       "difficulty": "进阶",
-      "score": 0.555,
+      "score": 0.5549,
       "heat": 0.0,
       "published_at": "2026-12-11T08:07:02+00:00",
       "summary": "",
@@ -11863,7 +11565,7 @@
         "version": "v0.35.0rc2: [XPU][CI]Fix (BMG) Qwen3-30B + V1 KV Connector path issue (#71451)"
       },
       "difficulty": "进阶",
-      "score": 0.5492,
+      "score": 0.5491,
       "heat": 0.0,
       "published_at": "2026-12-06T19:43:58Z",
       "summary": "Signed-off-by: zengxian xiangdong.zeng@intel.com Co-authored-by: vllm-agent claw@inferact.ai (cherry picked from commit 1920eae )",
@@ -11939,7 +11641,7 @@
       "meta": {},
       "difficulty": "进阶",
       "score": 0.545,
-      "heat": 123201.0,
+      "heat": 123212.0,
       "published_at": "",
       "summary": "",
       "one_liner": "【2026最新版】Workbuddy财务自动化办公实战教程，搭建数字员工，能够秒做账、报税、报销、出报表、做财务分析、编制预算、处理合并报表",
@@ -11948,7 +11650,7 @@
         "来源：bilibili（video）",
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 bilibili，标签 Course、Video，热度 123201，适合加入今日学习清单。",
+      "why": "来自 bilibili，标签 Course、Video，热度 123212，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -12065,7 +11767,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.5376,
+      "score": 0.5375,
       "heat": 25.0,
       "published_at": "2026-12-01T16:24:49.000Z",
       "summary": "Polaron | Senior Software Engineer | London, UK | HYBRID | https://polaron.ai/careers Polaron makes better materials possible with microstructure intelligence. We use proprietary ML models to analyse cross-sectional images of materials and quantify their microstructure. We link this data with records of process and performance, giving manufacturers insight into which parts of their process lead to well performing materials, and which parts don’t. We’re a 14-person team spanning materials science, machine learning and software engineering, with experience across industry and academia. Since rai",
@@ -12476,6 +12178,41 @@
       ]
     },
     {
+      "id": "9135c59a099de948",
+      "title": "GPT-6.3 Astra",
+      "url": "https://www.producthunt.com/products/openai",
+      "source": "producthunt",
+      "source_type": "tool",
+      "platform": "Product Hunt",
+      "item_type": "tool",
+      "item_type_label": "工具/模型",
+      "author": "",
+      "tags": [
+        "AI",
+        "Tool"
+      ],
+      "skills": [
+        "AI"
+      ],
+      "job_skills": [],
+      "meta": {},
+      "difficulty": "进阶",
+      "score": 0.525,
+      "heat": 0.0,
+      "published_at": "2026-12-12T05:22:59-08:00",
+      "summary": "OpenAI's new flagship that sees, hears and works for hours Discussion | Link",
+      "one_liner": "OpenAI's new flagship that sees, hears and works for hours Discussion | Link",
+      "key_points": [
+        "主题：AI、Tool",
+        "来源：producthunt（tool）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 producthunt，标签 AI、Tool，热度 0，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念"
+      ]
+    },
+    {
       "id": "e27a07a43bd659f4",
       "title": "Tabifai",
       "url": "https://www.producthunt.com/products/tabifai",
@@ -12497,44 +12234,9 @@
       "difficulty": "进阶",
       "score": 0.525,
       "heat": 0.0,
-      "published_at": "2026-12-12T05:21:04-08:00",
+      "published_at": "2026-12-12T05:22:21-08:00",
       "summary": "AI builds and repairs your web scrapers Discussion | Link",
       "one_liner": "AI builds and repairs your web scrapers Discussion | Link",
-      "key_points": [
-        "主题：AI、Tool",
-        "来源：producthunt（tool）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 producthunt，标签 AI、Tool，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
-      "id": "9135c59a099de948",
-      "title": "GPT-6.3 Astra",
-      "url": "https://www.producthunt.com/products/openai",
-      "source": "producthunt",
-      "source_type": "tool",
-      "platform": "Product Hunt",
-      "item_type": "tool",
-      "item_type_label": "工具/模型",
-      "author": "",
-      "tags": [
-        "AI",
-        "Tool"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.5249,
-      "heat": 0.0,
-      "published_at": "2026-12-12T05:17:53-08:00",
-      "summary": "OpenAI's new flagship that sees, hears and works for hours Discussion | Link",
-      "one_liner": "OpenAI's new flagship that sees, hears and works for hours Discussion | Link",
       "key_points": [
         "主题：AI、Tool",
         "来源：producthunt（tool）",
@@ -12864,7 +12566,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.4979,
+      "score": 0.4978,
       "heat": 30.0,
       "published_at": "2026-12-10T03:20:21+00:00",
       "summary": "Our Mission: 6sense's mission is to multiply what matters: growth, retention, and efficiency.Â We envision a future where companies, teams and people reach their full potential. Our People: People are the heart and soul of 6sense. We serve with passion and purpose. We live by our Being 6sense values of Win as One Team, Stay Curious, Do The Right Thing, Own the Outcome, and Create Belonging. Â Every 6sensor plays a part in deï¬ning the future of our industry-leading technology.Â 6sense is a place where difference-makers roll up their sleeves, take risks, act with integrity, and measure success",
@@ -13333,7 +13035,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.4738,
+      "score": 0.4737,
       "heat": 0.0,
       "published_at": "2026-12-12T12:00:00+00:00",
       "summary": "点击查看原文>",
@@ -13346,40 +13048,6 @@
       "why": "来自 rss:InfoQ 中文，标签 Agent，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "b003ac335f73fe8f",
-      "title": "GPT6.3Astra卖家秀和买家秀完整版！",
-      "url": "https://juejin.cn/post/7718214018808512522",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.4732,
-      "heat": 0.0,
-      "published_at": "2026-12-12T11:21:14+00:00",
-      "summary": "OpenAI 时刻到了！“凹凸曼”带着皮鞭，哦不，是 GPT-6.3 Astra 来了！ 这一幕“喜闻乐见”！ AI 飞轮从 Gemini 转到了 OpenAI！ 刚入手Google AI Pro 的",
-      "one_liner": "OpenAI 时刻到了",
-      "key_points": [
-        "“凹凸曼”带着皮鞭，哦不，是 GPT-6",
-        "3 Astra 来了",
-        "这一幕“喜闻乐见”"
-      ],
-      "why": "来自 rss:掘金，标签 AI，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
       ]
     },
     {
@@ -13412,75 +13080,6 @@
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
       "why": "来自 rss:InfoQ 中文，标签 AI，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
-      "id": "cddcc233a57fbb91",
-      "title": "GPT-6.3 Astra 发布！重回巅峰，3 倍使用额度｜深度实测！",
-      "url": "https://juejin.cn/post/7718062430710808616",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.4726,
-      "heat": 0.0,
-      "published_at": "2026-12-12T10:42:46+00:00",
-      "summary": "你好，我是小 G。 我去，OpenAI 这次真的成了啊！GPT-6.3 Astra 太牛逼了！ 原谅我这么激动。之前 6.2 Astra 那么拉胯，我这个 Codex 老用户每个月还照样掏 200 美",
-      "one_liner": "你好，我是小 G",
-      "key_points": [
-        "我去，OpenAI 这次真的成了啊",
-        "3 Astra 太牛逼了",
-        "原谅我这么激动"
-      ],
-      "why": "来自 rss:掘金，标签 AI，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
-      "id": "cc1fa86a3c454fc7",
-      "title": "GPT-6.3 Astra 真的很强！",
-      "url": "https://juejin.cn/post/7718005494057074723",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Model"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.4726,
-      "heat": 0.0,
-      "published_at": "2026-12-12T10:40:53+00:00",
-      "summary": "昨天 GPT-6.3 Astra 发布了，我试了一下感觉比之前的6.2 Sol强太多了，在审美、编曲、UI设计方面有了质的提升。 我并不是专门测试这个模型的，因为我最近在使用GPT系列的模型做一款游戏",
-      "one_liner": "昨天 GPT-6",
-      "key_points": [
-        "3 Astra 发布了，我试了一下感觉比之前的6",
-        "2 Sol强太多了，在审美、编曲、UI设计方面有了质的提升",
-        "我并不是专门测试这个模型的，因为我最近在使用GPT系列的模型做一款游戏"
-      ],
-      "why": "来自 rss:掘金，标签 AI、Model，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念"
       ]
@@ -13840,7 +13439,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.4557,
+      "score": 0.4556,
       "heat": 0.0,
       "published_at": "2026-12-11T15:00:00+00:00",
       "summary": "点击查看原文>",
@@ -13874,7 +13473,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.4532,
+      "score": 0.4531,
       "heat": 0.0,
       "published_at": "2026-12-11T12:00:00+00:00",
       "summary": "点击查看原文>",
@@ -14399,7 +13998,7 @@
         "node": "OpenAI"
       },
       "difficulty": "进阶",
-      "score": 0.4426,
+      "score": 0.4425,
       "heat": 56.0,
       "published_at": "2026-12-12T00:44:40+00:00",
       "summary": "用了会感觉出来的\n\n沟通更自然，更容易理解用户意图  \n写代码不容易干到一半就停  \n前端视觉设计改善明显  \n额度非常耐等",
@@ -14663,45 +14262,6 @@
       ]
     },
     {
-      "id": "e21f230977d1b318",
-      "title": "极简快传：面向个人与小团队的自托管文件快递柜，单容器开箱即用",
-      "url": "https://juejin.cn/post/7717946042181730340",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Frontend",
-        "Python",
-        "Security"
-      ],
-      "skills": [
-        "Frontend",
-        "Python",
-        "Security"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.4363,
-      "heat": 0.0,
-      "published_at": "2026-12-12T09:13:22+00:00",
-      "summary": "极简快传 MiniSpeed 是基于 FastAPI 与 Vue 3 的可自托管文件分享服务：匿名上传、6 位提取码取件，AES-256-GCM 加密落盘、SHA-256 内容去重.....",
-      "one_liner": "极简快传 MiniSpeed 是基于 FastAPI 与 Vue 3 的可自托管文件分享服务：匿名上传、6 位提取码取件，AES-256-GCM 加密落盘、SHA-256 内容去重",
-      "key_points": [
-        "主题：Frontend、Python、Security",
-        "来源：rss:掘金（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:掘金，标签 Frontend、Python、Security，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "HTML/CSS/JS 基础",
-        "Python 基础语法"
-      ]
-    },
-    {
       "id": "a2b245a9c9971979",
       "title": "Explore how Microsoft Copilot Chat works",
       "url": "https://learn.microsoft.com/en-us/training/modules/get-started-microsoft-365-copilot-business-chat/",
@@ -14890,7 +14450,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.4332,
+      "score": 0.4331,
       "heat": 15.0,
       "published_at": "2026-12-12T09:40:22+00:00",
       "summary": "At Moss, we give finance professionals the power to automate their day-to-day and make forward-thinking decisions. Our culture is what makes that possible: we play to win, we obsess over quality, and we win as One Moss, and it works. Moss closed a €35 million Series C in August 2026, crossing a €1 billion valuation, and became one of Europe's fintech unicorns. Join us for what's next. We're hiring a Senior FP&A Manager to sit at the centre of how Moss plans, tracks and steers growth. Working with senior management and functional leaders, you’ll connect strategic and operational decisions to th",
@@ -15203,7 +14763,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.4216,
+      "score": 0.4215,
       "heat": 0.0,
       "published_at": "2026-12-09T19:28:39+00:00",
       "summary": "LangSmith Managed Agents gives teams a simple path to build, deploy and improve persistent agents on any model provider, in LangSmith Cloud, BYOC or self-hosted.",
@@ -15362,72 +14922,6 @@
       ]
     },
     {
-      "id": "ff25f4e409a3403e",
-      "title": "HN 409 分的 EVA 组件库，警报音效居然是振荡器现场合成的",
-      "url": "https://juejin.cn/post/7718062430710775848",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Frontend",
-        "Project"
-      ],
-      "skills": [
-        "Frontend",
-        "Project"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.4199,
-      "heat": 0.0,
-      "published_at": "2026-12-12T10:27:30+00:00",
-      "summary": "这个 MIT 组件库的警报音效没有一个音频文件——五种声音全是振荡器现场合的。我在 Vite + React 19 里实测接了一遍，顺手拆了它落地进项目的 2800 行源码。",
-      "one_liner": "这个 MIT 组件库的警报音效没有一个音频文件——五种声音全是振荡器现场合的",
-      "key_points": [
-        "我在 Vite + React 19 里实测接了一遍，顺手拆了它落地进项目的 2800 行源码"
-      ],
-      "why": "来自 rss:掘金，标签 Frontend、Project，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "HTML/CSS/JS 基础"
-      ]
-    },
-    {
-      "id": "5378e01e567841eb",
-      "title": "We’re co-designing an AI research assistant for policymakers.",
-      "url": "https://blog.google/innovation-and-ai/models-and-research/google-research/policy-compass-south-africa-ai-research/",
-      "source": "rss:Google AI Blog",
-      "source_type": "article",
-      "platform": "Google AI",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "高级",
-      "score": 0.4198,
-      "heat": 0.0,
-      "published_at": "2026-12-09T17:00:00+00:00",
-      "summary": "Google is co-designing Policy Compass, an AI assistant to help policymakers test draft policies in South Africa. Get the details.",
-      "one_liner": "Google is co-designing Policy Compass, an AI assistant to help policymakers test draft policies in South Africa",
-      "key_points": [
-        "Get the details"
-      ],
-      "why": "来自 rss:Google AI Blog，标签 AI，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
       "id": "ade9ceb9419b59af",
       "title": "Agents That Wake Up: How CUGA Listens, Acts and Reports Back",
       "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
@@ -15459,6 +14953,38 @@
       "why": "来自 rss:Hugging Face，标签 Agent，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
+      ]
+    },
+    {
+      "id": "5378e01e567841eb",
+      "title": "We’re co-designing an AI research assistant for policymakers.",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-research/policy-compass-south-africa-ai-research/",
+      "source": "rss:Google AI Blog",
+      "source_type": "article",
+      "platform": "Google AI",
+      "item_type": "news",
+      "item_type_label": "资讯",
+      "author": "",
+      "tags": [
+        "AI"
+      ],
+      "skills": [
+        "AI"
+      ],
+      "job_skills": [],
+      "meta": {},
+      "difficulty": "高级",
+      "score": 0.4197,
+      "heat": 0.0,
+      "published_at": "2026-12-09T17:00:00+00:00",
+      "summary": "Google is co-designing Policy Compass, an AI assistant to help policymakers test draft policies in South Africa. Get the details.",
+      "one_liner": "Google is co-designing Policy Compass, an AI assistant to help policymakers test draft policies in South Africa",
+      "key_points": [
+        "Get the details"
+      ],
+      "why": "来自 rss:Google AI Blog，标签 AI，热度 0，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念"
       ]
     },
     {
@@ -15534,7 +15060,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.4191,
+      "score": 0.419,
       "heat": 10.0,
       "published_at": "2026-12-12T09:55:14+00:00",
       "summary": "Your wellbeing, our mission. Join a company shaping a healthier world. GET TO KNOW US At Wellhub we're revolutionizing workplace wellness. Our platform connects employees worldwide to the best partners for fitness, mindfulness, therapy, nutrition, and sleep—all in one simple subscription. Headquartered in NYC with team members in Europe, North America and South America, we’re on a mission to make every company a wellness company. We believe work should be fulfilling, inspiring, and balanced. Here, you’ll find a team that values wellbeing, collaboration, and different perspectives, where passio",
@@ -15578,7 +15104,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.4191,
+      "score": 0.419,
       "heat": 10.0,
       "published_at": "2026-12-12T09:55:14+00:00",
       "summary": "A career driven by you. Join AutoScout24 Group and experience life in the fast lane. We’re not just leading the market; we’re creating it. We’re constantly innovating, evolving and transforming things for our customers. We’re driven, ambitious and determined to do our best work, together. For a career that doesn’t stand still, where you can put your ideas in the driving seat and change the way the world moves, join our international community. What you’ll do: You will focus on running and improving performance marketing campaigns for a large, well-known marketplace across several core markets.",
@@ -16301,7 +15827,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "入门",
-      "score": 0.4036,
+      "score": 0.4035,
       "heat": 0.0,
       "published_at": "2026-12-08T10:00:00-08:00",
       "summary": "Many teams run batch and AI/ML workloads on clusters that grow and shrink with demand. Kueue decides when those workloads can start, and an autoscaler such as Karpenter adds the nodes they need. Until now, Kueue could admit a job before Karpenter had the nodes for it, because Kueue had no way to ask Karpenter for capacity and wait until it was ready. Kueue v0.21 adds a CapacityBuffer admission check , an alpha feature that closes this gap. Kueue now asks the autoscaler for capacity through the CapacityBuffer API, which Karpenter supports, and admits a workload only after Karpenter reports that it has room for it. Quota is not capacity Kueue admits a workload when its ClusterQueue has enough quota for it. Quota is a budget: it says how much CPU, GPUs, or other resources a team may use, not how many nodes exist right now. On a cluster that scales with demand, the nodes for that quota may not exist yet. For example, a team can have quota for 16 GPUs while the cluster has no GPU nodes at all, because they are only added when needed. When Kueue admits such a workload, the job starts and creates its Pods, but there is nowhere to run them yet. The Pods stay Pending until the new nodes are ready, and while they wait, the workload holds quota that other workloads in the queue could have used. For a distributed training job, whose workers only make progress together, it is worse: the workers that start first sit idle on expensive accelerators until the nodes for the other workers are ready. Kueue already solves this for Cluster Autoscaler with the ProvisioningRequest admission check : Kueue asks Cluster Autoscaler for the capacity and admits the workload once it is provisioned. Karpenter does not implement ProvisioningRequest, so clusters that use Karpenter had no way to make Kueue wait for capacity. The CapacityBuffer admission check brings the same idea to Karpenter. How it works A CapacityBuffer asks an autoscaler to keep room in the cluster for a number of Pods with a given shape. The CapacityBuffer admission check uses it to make Kueue wait for capacity: Kueue reserves quota for the workload, as usual. Kueue creates a CapacityBuffer for the workload's Pods. Karpenter sees the CapacityBuffer and tries to make room for the Pods, adding nodes if needed. Once Karpenter reports that the buffer has room, Kueue admits the workload, and the job starts on that capacity. If the capacity does not arrive before the configured timeout, Kueue releases the quota so other workloads can use it, puts the workload back in the queue, and tries again later. The CapacityBuffer admission check documentation describes the details, such as which parts of a workload get a CapacityBuffer and the states the check goes through. Getting started You need Kueue v0.21 or later, with the alpha APIs installed and the CapacityBufferACC feature gate enabled , and Karpenter v1.14 or later, with its alpha CapacityBuffer feature gate enabled. The setup is small. A CapacityBufferConfig says which resources need capacity first and how long to wait for it: apiVersion : kueue.x-k8s.io/v1alpha1 kind : CapacityBufferConfig metadata : name : capacity-buffer-config spec : managedResources : - nvidia.com/gpu timeoutSeconds : 600 timeoutSeconds is optional. If it is unset, Kueue waits for the capacity without a limit. Set it long enough to cover how long new nodes take to start in your cluster. An AdmissionCheck with the kueue.x-k8s.io/capacity-buffer controller refers to it, and a ClusterQueue lists that AdmissionCheck. From then on, Kueue waits for Karpenter's capacity before it admits workloads that request GPUs from that ClusterQueue. The documentation has the complete setup and an example Job. What's next The CapacityBuffer admission check is alpha, and the documentation lists its current limitations. Upstream work on CapacityBuffers would improve the integration: Today, Kueue deletes a workload's CapacityBuffer once the workload's Pods are created. Capped CapacityBuffers would let the autoscaler count the workload's own Pods against the buffer, so Kueue could keep the buffer for as long as the workload runs. Each autoscaler currently reports CapacityBuffer status in its own way, and Karpenter's can say that a buffer has room while its new nodes are still starting. A common status condition across autoscalers would report capacity only on nodes that are ready to run Pods, so Kueue could read the same signal from any autoscaler that implements CapacityBuffers. Karpenter does not yet report whether missing capacity is only temporarily unavailable or cannot be provisioned at all, so Kueue cannot decide whether a workload should keep waiting or be rejected, and waits until the timeout. A signal for capacity that cannot be provisioned would let Kueue reject such workloads instead of waiting. Get involved The design is described in KEP-5133 . If you try the feature, feedback is very welcome, whether it works well for you or you run into problems. You can share it in the Kueue or Karpenter repositories, or in the #wg-batch or #karpenter channels on Kubernetes Slack.",
@@ -16725,7 +16251,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.3969,
+      "score": 0.3968,
       "heat": 0.0,
       "published_at": "2026-12-08T08:00:00+00:00",
       "summary": "See how Perplexity users complete complex tasks with GPT-6 Astra and GPT-6 Sol, while its engineers build software with Codex and Daybreak.",
@@ -17493,7 +17019,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.3776,
+      "score": 0.3775,
       "heat": 0.0,
       "published_at": "2026-12-10T06:51:01+00:00",
       "summary": "Not all your work happens in code, and now you can work with Word, Excel, and PowerPoint files without leaving the GitHub Copilot app. Draft a product plan, build a release presentation, or analyze p… The post Work with Word, Excel and PowerPoint files in the GitHub Copilot app appeared first on The GitHub Blog .",
@@ -17844,7 +17370,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.3714,
+      "score": 0.3713,
       "heat": 0.0,
       "published_at": "2026-12-09T22:36:10+00:00",
       "summary": "You can now choose which comment severities GitHub Copilot code review posts on your pull requests, using a new repository setting. The post Severity filters for GitHub Copilot code review appeared first on The GitHub Blog .",
@@ -18005,7 +17531,7 @@
         "salary": "$86000-$100000"
       },
       "difficulty": "进阶",
-      "score": 0.3662,
+      "score": 0.3661,
       "heat": 5.0,
       "published_at": "2026-12-10T04:40:16+00:00",
       "summary": "Company Description At EVERSANAÂ®, we are proud toÂ be aÂ Great Place to Work across the globe. Weâre fueled by our vision to create a healthier world. How? Our global team of more thanÂ 6,000Â employees is committed to creating and delivering next-generation commercialization services to the life sciences industry. We are grounded in our cultural beliefs and serve more than 670 clients ranging from innovative biotech start-ups to established pharmaceutical companies. Our products, services and solutions help bring innovative therapies to market and support the patients who depend on them. O",
@@ -18374,7 +17900,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.3643,
+      "score": 0.3642,
       "heat": 5.0,
       "published_at": "2026-12-12T06:55:20+00:00",
       "summary": "Standort: Frankfurt am Main (Hybrid) | Practice Area: Banking & Payments | Art: Festanstellung Unterstütze die Transformation von Pricing- und Billing-Prozessen im Zahlungsverkehr durch fundierte Analyse und strukturiertes Business Design. Deine Rolle Als (Senior) Consultant* – Business Analyst im Bereich Payments mit Fokus auf Pricing & Billing unterstützt Du strategische Transformationsinitiativen bei Finanzinstituten, die ihre Preismodelle, Abrechnungsprozesse und kommerziellen Angebote modernisieren. Du arbeitest eng mit Produkt-, Finance-, Operations- und Technologieteams zusammen, um Anf",
@@ -18415,7 +17941,7 @@
         "salary": ""
       },
       "difficulty": "进阶",
-      "score": 0.3639,
+      "score": 0.3638,
       "heat": 5.0,
       "published_at": "2026-12-10T00:20:16+00:00",
       "summary": "As a Virtual Care Advocate, you are the front door to virtual care at Included Health functioning much like the front desk of a medical office. You will be the first point of contact for members across phones, helping them navigate our app, answer healthcare questions, and connect them to the right services based on their Health Plan or Client package types. Â This team supports multiple areas of the member experience, and is expected to show up fully within the Tier 1 scope to deliver a seamless, member-first experience at every interaction. You will be responsible for resolving member needs ",
@@ -18554,7 +18080,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "高级",
-      "score": 0.3633,
+      "score": 0.3632,
       "heat": 0.0,
       "published_at": "2026-12-10T18:56:02Z",
       "summary": "Domain-incremental learning (DIL) requires adapting to sequential domains without catastrophic forgetting or access to domain identities at inference. We propose ScePA, a rehearsal-free framework that integrates spherical prototype-based domain routing with parameter-efficient continual adaptation. First, our k-nearest-neighbor Domain Spherical Codebooks (kNN-DSC) identify domains by aggregating top-$k$ cosine similarities over spherical prototypes constructed from frozen DINOv3 features. Second, we introduce domain-specific low-rank adaptation of higher-order Chebyshev coefficients in a pretr",
@@ -18589,7 +18115,7 @@
         "channel": "Hugging Face"
       },
       "difficulty": "进阶",
-      "score": 0.3628,
+      "score": 0.3627,
       "heat": 0.0,
       "published_at": "2026-12-10T10:23:37+00:00",
       "summary": "",
@@ -19060,9 +18586,9 @@
       ]
     },
     {
-      "id": "0c8551155ec8f2ad",
-      "title": "Pocket Clear",
-      "url": "https://www.producthunt.com/products/pocket-clear-2",
+      "id": "5cdebe43673db04d",
+      "title": "Echoes",
+      "url": "https://www.producthunt.com/products/echoes-4",
       "source": "producthunt",
       "source_type": "tool",
       "platform": "Product Hunt",
@@ -19078,73 +18604,9 @@
       "difficulty": "进阶",
       "score": 0.35,
       "heat": 0.0,
-      "published_at": "2026-12-12T05:20:55-08:00",
-      "summary": "The 5-second expense tracker Discussion | Link",
-      "one_liner": "The 5-second expense tracker Discussion | Link",
-      "key_points": [
-        "主题：Tool",
-        "来源：producthunt（tool）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 producthunt，标签 Tool，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "ed69794677a0569e",
-      "title": "Tappla",
-      "url": "https://www.producthunt.com/products/tappla",
-      "source": "producthunt",
-      "source_type": "tool",
-      "platform": "Product Hunt",
-      "item_type": "tool",
-      "item_type_label": "工具/模型",
-      "author": "",
-      "tags": [
-        "Tool"
-      ],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.35,
-      "heat": 0.0,
-      "published_at": "2026-12-12T05:21:25-08:00",
-      "summary": "Your own TV apps from the video you already have Discussion | Link",
-      "one_liner": "Your own TV apps from the video you already have Discussion | Link",
-      "key_points": [
-        "主题：Tool",
-        "来源：producthunt（tool）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 producthunt，标签 Tool，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "5325752f4002b5a0",
-      "title": "Sonura 1.0",
-      "url": "https://www.producthunt.com/products/sonura",
-      "source": "producthunt",
-      "source_type": "tool",
-      "platform": "Product Hunt",
-      "item_type": "tool",
-      "item_type_label": "工具/模型",
-      "author": "",
-      "tags": [
-        "Tool"
-      ],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.35,
-      "heat": 0.0,
-      "published_at": "2026-12-12T05:20:19-08:00",
-      "summary": "Audio and visual studio with a browser-based DAW Discussion | Link",
-      "one_liner": "Audio and visual studio with a browser-based DAW Discussion | Link",
+      "published_at": "2026-12-12T05:22:51-08:00",
+      "summary": "Call anyone, in any language, in a voice like yours Discussion | Link",
+      "one_liner": "Call anyone, in any language, in a voice like yours Discussion | Link",
       "key_points": [
         "主题：Tool",
         "来源：producthunt（tool）",
@@ -19211,6 +18673,70 @@
       ]
     },
     {
+      "id": "ed69794677a0569e",
+      "title": "Tappla",
+      "url": "https://www.producthunt.com/products/tappla",
+      "source": "producthunt",
+      "source_type": "tool",
+      "platform": "Product Hunt",
+      "item_type": "tool",
+      "item_type_label": "工具/模型",
+      "author": "",
+      "tags": [
+        "Tool"
+      ],
+      "skills": [],
+      "job_skills": [],
+      "meta": {},
+      "difficulty": "进阶",
+      "score": 0.3499,
+      "heat": 0.0,
+      "published_at": "2026-12-12T05:21:25-08:00",
+      "summary": "Your own TV apps from the video you already have Discussion | Link",
+      "one_liner": "Your own TV apps from the video you already have Discussion | Link",
+      "key_points": [
+        "主题：Tool",
+        "来源：producthunt（tool）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 producthunt，标签 Tool，热度 0，适合加入今日学习清单。",
+      "prerequisites": [
+        "无特殊前置"
+      ]
+    },
+    {
+      "id": "0c8551155ec8f2ad",
+      "title": "Pocket Clear",
+      "url": "https://www.producthunt.com/products/pocket-clear-2",
+      "source": "producthunt",
+      "source_type": "tool",
+      "platform": "Product Hunt",
+      "item_type": "tool",
+      "item_type_label": "工具/模型",
+      "author": "",
+      "tags": [
+        "Tool"
+      ],
+      "skills": [],
+      "job_skills": [],
+      "meta": {},
+      "difficulty": "进阶",
+      "score": 0.3499,
+      "heat": 0.0,
+      "published_at": "2026-12-12T05:20:55-08:00",
+      "summary": "The 5-second expense tracker Discussion | Link",
+      "one_liner": "The 5-second expense tracker Discussion | Link",
+      "key_points": [
+        "主题：Tool",
+        "来源：producthunt（tool）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 producthunt，标签 Tool，热度 0，适合加入今日学习清单。",
+      "prerequisites": [
+        "无特殊前置"
+      ]
+    },
+    {
       "id": "57e9deeed57d27d1",
       "title": "Tickabee",
       "url": "https://www.producthunt.com/products/tickabee",
@@ -19232,6 +18758,38 @@
       "published_at": "2026-12-12T05:16:53-08:00",
       "summary": "Schedule social media inside ChatGPT and Claude Discussion | Link",
       "one_liner": "Schedule social media inside ChatGPT and Claude Discussion | Link",
+      "key_points": [
+        "主题：Tool",
+        "来源：producthunt（tool）",
+        "打开原文确认细节后，用自己的话复述一遍。"
+      ],
+      "why": "来自 producthunt，标签 Tool，热度 0，适合加入今日学习清单。",
+      "prerequisites": [
+        "无特殊前置"
+      ]
+    },
+    {
+      "id": "5325752f4002b5a0",
+      "title": "Sonura 1.0",
+      "url": "https://www.producthunt.com/products/sonura",
+      "source": "producthunt",
+      "source_type": "tool",
+      "platform": "Product Hunt",
+      "item_type": "tool",
+      "item_type_label": "工具/模型",
+      "author": "",
+      "tags": [
+        "Tool"
+      ],
+      "skills": [],
+      "job_skills": [],
+      "meta": {},
+      "difficulty": "进阶",
+      "score": 0.3499,
+      "heat": 0.0,
+      "published_at": "2026-12-12T05:20:19-08:00",
+      "summary": "Audio and visual studio with a browser-based DAW Discussion | Link",
+      "one_liner": "Audio and visual studio with a browser-based DAW Discussion | Link",
       "key_points": [
         "主题：Tool",
         "来源：producthunt（tool）",
@@ -19275,38 +18833,6 @@
       ]
     },
     {
-      "id": "6eb79b40b63b40f7",
-      "title": "Veinote",
-      "url": "https://www.producthunt.com/products/veinote",
-      "source": "producthunt",
-      "source_type": "tool",
-      "platform": "Product Hunt",
-      "item_type": "tool",
-      "item_type_label": "工具/模型",
-      "author": "",
-      "tags": [
-        "Tool"
-      ],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.3499,
-      "heat": 0.0,
-      "published_at": "2026-12-12T05:14:24-08:00",
-      "summary": "Write, record and co-write your songs in one place Discussion | Link",
-      "one_liner": "Write, record and co-write your songs in one place Discussion | Link",
-      "key_points": [
-        "主题：Tool",
-        "来源：producthunt（tool）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 producthunt，标签 Tool，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "ba330eb7da9ccd0f",
       "title": "ScreenFit",
       "url": "https://www.producthunt.com/products/screenfit",
@@ -19339,9 +18865,9 @@
       ]
     },
     {
-      "id": "5cdebe43673db04d",
-      "title": "Echoes",
-      "url": "https://www.producthunt.com/products/echoes-4",
+      "id": "3ac2c6cb0ca128de",
+      "title": "Hipshot",
+      "url": "https://www.producthunt.com/products/hipshot",
       "source": "producthunt",
       "source_type": "tool",
       "platform": "Product Hunt",
@@ -19355,11 +18881,11 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.3498,
+      "score": 0.3497,
       "heat": 0.0,
-      "published_at": "2026-12-12T05:10:26-08:00",
-      "summary": "Call anyone, in any language, in a voice like yours Discussion | Link",
-      "one_liner": "Call anyone, in any language, in a voice like yours Discussion | Link",
+      "published_at": "2026-12-12T05:04:18-08:00",
+      "summary": "A waist-level camera for iPhone Duo Discussion | Link",
+      "one_liner": "A waist-level camera for iPhone Duo Discussion | Link",
       "key_points": [
         "主题：Tool",
         "来源：producthunt（tool）",
@@ -19977,7 +19503,7 @@
         "channel": "Fireship"
       },
       "difficulty": "进阶",
-      "score": 0.3287,
+      "score": 0.3286,
       "heat": 0.0,
       "published_at": "2026-12-08T10:43:49+00:00",
       "summary": "",
@@ -20458,153 +19984,6 @@
       ]
     },
     {
-      "id": "072263e4017a62fa",
-      "title": "switch 里有什么——紧凑的 case 用 tableswitch，稀疏的 case 用 lookupswitch",
-      "url": "https://juejin.cn/post/7718076392207433737",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2999,
-      "heat": 0.0,
-      "published_at": "2026-12-12T13:17:31+00:00",
-      "summary": "0/1/2 编译成 tableswitch ，-100/0/100 变成 lookupswitch ：一个按下标查表，一个按键查找。本文拆开这两个方法的原始字节，讲清 padding 对齐",
-      "one_liner": "0/1/2 编译成 tableswitch ，-100/0/100 变成 lookupswitch ：一个按下标查表，一个按键查找",
-      "key_points": [
-        "本文拆开这两个方法的原始字节，讲清 padding 对齐"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "2f5c6d4fc738733e",
-      "title": "图片处理中：缩放与PCA降维的区别",
-      "url": "https://juejin.cn/post/7717958569577054249",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2998,
-      "heat": 0.0,
-      "published_at": "2026-12-12T13:10:44+00:00",
-      "summary": "做图片识别，图片太大是个绕不开的麻烦。一张 1024×1024 的彩色图，拉平就是三百多万个数值，显存和算力先扛不住；图片来自不同渠道，尺寸还不一样，批量的矩阵根本拼不起来。 常见的处理有两种：缩放",
-      "one_liner": "做图片识别，图片太大是个绕不开的麻烦",
-      "key_points": [
-        "一张 1024×1024 的彩色图，拉平就是三百多万个数值，显存和算力先扛不住；图片来自不同渠道，尺寸还不一样，批量的矩阵根本拼不起来",
-        "常见的处理有两种：缩放"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "9b8bf695625e1afc",
-      "title": "Android 17 QPR2 解读，看下谷歌还有什么花活",
-      "url": "https://juejin.cn/post/7718207197440507913",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Mobile"
-      ],
-      "skills": [
-        "Mobile"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2996,
-      "heat": 0.0,
-      "published_at": "2026-12-12T12:55:59+00:00",
-      "summary": "Google 正式推了 Android 17 QPR2 到了 AOSP，对应的是 SDK 37.2，这次还是又整了不少好东西，比如： App 可以自己定义内存预算 SurfaceView 可以监听帧的",
-      "one_liner": "Google 正式推了 Android 17 QPR2 到了 AOSP，对应的是 SDK 37",
-      "key_points": [
-        "2，这次还是又整了不少好东西，比如： App 可以自己定义内存预算 SurfaceView 可以监听帧的"
-      ],
-      "why": "来自 rss:掘金，标签 Mobile，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "753714c917f1da2e",
-      "title": "交材料时我不再用在线 PDF 网站了",
-      "url": "https://juejin.cn/post/7718001625168429091",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "高级",
-      "score": 0.2986,
-      "heat": 0.0,
-      "published_at": "2026-12-12T11:50:18+00:00",
-      "summary": "交材料这件事，麻烦往往不在「会不会做」，而在流程碎。 常见组合大概是这样： 手机拍了几页，对方要一个 PDF 同事甩来二十多页，你其实只要中间三页 两个证明要合成一份再上传系统 文件超限，提示压缩后再",
-      "one_liner": "交材料这件事，麻烦往往不在「会不会做」，而在流程碎",
-      "key_points": [
-        "常见组合大概是这样： 手机拍了几页，对方要一个 PDF 同事甩来二十多页，你其实只要中间三页 两个证明要合成一份再上传系统 文件超限，提示压缩后再"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "49ae276d93d61fc8",
-      "title": "长会话防降智实战：Claude Code、Codex 与 Antigravity 的纠偏、回退、压缩与分叉",
-      "url": "https://juejin.cn/post/7718018167830429730",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2981,
-      "heat": 0.0,
-      "published_at": "2026-12-12T11:13:12+00:00",
-      "summary": "对照 Claude Code、Codex 与 Antigravity 官方文档，拆解 Esc 打断、/rewind 双回退、/compact 定向压缩与 /fork 会话分叉实战。",
-      "one_liner": "对照 Claude Code、Codex 与 Antigravity 官方文档，拆解 Esc 打断、/rewind 双回退、/compact 定向压缩与 /fork 会话分叉实战",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:掘金（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "c5312f7e744e9b8a",
       "title": "Kubernetes v1.37: Advancing Workload-Aware Scheduling",
       "url": "https://kubernetes.io/blog/2026/09/08/kubernetes-v1-37-advancing-workload-aware-scheduling/",
@@ -20842,66 +20221,6 @@
       ]
     },
     {
-      "id": "c01d8331a8057de5",
-      "title": "抗美援朝 · 3D 沙盘战史",
-      "url": "https://juejin.cn/post/7718046720219217970",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2965,
-      "heat": 0.0,
-      "published_at": "2026-12-12T09:28:40+00:00",
-      "summary": "抗美援朝 · 3D 沙盘战史，完整还原抗美援朝历史战争，借助豆包工作实现、 网址：抗美援朝 · 3D 沙盘战史 #豆包工作 #豆包工作入职礼 #自从我开始用豆包工作",
-      "one_liner": "抗美援朝 · 3D 沙盘战史，完整还原抗美援朝历史战争，借助豆包工作实现、 网址：抗美援朝 · 3D 沙盘战史 #豆包工作 #豆包工作入职礼 #自从我开始用豆包工作",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:掘金（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "19aeafc9653031ca",
-      "title": "把一团混沌的理论变成能跑的程序：领域知识建模的四步提纯法",
-      "url": "https://juejin.cn/post/7717965628795846675",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2962,
-      "heat": 0.0,
-      "published_at": "2026-12-12T09:05:31+00:00",
-      "summary": "可体验链接：https://share.traecontent.cn/artifact/8WQ6YJXB.6ES-X 【哔哩哔哩】 https://bili2233.cn/wNKAeXj 一、先看你手",
-      "one_liner": "可体验链接：https://share",
-      "key_points": [
-        "traecontent",
-        "cn/artifact/8WQ6YJXB",
-        "6ES-X 【哔哩哔哩】 https://bili2233"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "38c47851b632f423",
       "title": "如何看待可穿戴设备给出的健康建议？",
       "url": "https://sspai.com/prime/story/how-credible-is-the-advice-from-wearable-devices",
@@ -20927,69 +20246,6 @@
         "查看全文 本文为会员文章，出自 《单篇文章》 ，订阅后可阅读全文"
       ],
       "why": "来自 rss:少数派，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "1c89b1b8fc2da432",
-      "title": "错题本系列2 —— 孩子不该是一个账号：一次数据隔离设计的推倒重来",
-      "url": "https://juejin.cn/post/7717962688081461302",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2941,
-      "heat": 0.0,
-      "published_at": "2026-12-12T06:44:11+00:00",
-      "summary": "一个账号只能绑一个孩子，多孩子家庭直接用不了。我把 “孩子” 从账号降级成档案，所有查询强制带 student_id，再用 88 项脚本卡住越权。最难的从来不是表结构，是 “想当然”。",
-      "one_liner": "一个账号只能绑一个孩子，多孩子家庭直接用不了",
-      "key_points": [
-        "我把 “孩子” 从账号降级成档案，所有查询强制带 student_id，再用 88 项脚本卡住越权",
-        "最难的从来不是表结构，是 “想当然”"
-      ],
-      "why": "来自 rss:掘金，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "12df5614fd676c67",
-      "title": "Android系统服务 03：读源码前补齐进程、线程与身份",
-      "url": "https://juejin.cn/post/7718001625167626275",
-      "source": "rss:掘金",
-      "source_type": "article",
-      "platform": "掘金",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Mobile"
-      ],
-      "skills": [
-        "Mobile"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2941,
-      "heat": 0.0,
-      "published_at": "2026-12-12T06:44:06+00:00",
-      "summary": "从一个四按钮App出发，观察PID、TID、UID和Android用户，再沿Handler、Messenger与Binder理解线程交接、跨进程传值与请求身份。",
-      "one_liner": "从一个四按钮App出发，观察PID、TID、UID和Android用户，再沿Handler、Messenger与Binder理解线程交接、跨进程传值与请求身份",
-      "key_points": [
-        "主题：Mobile",
-        "来源：rss:掘金（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:掘金，标签 Mobile，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -21200,7 +20456,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2811,
+      "score": 0.281,
       "heat": 0.0,
       "published_at": "2026-11-28T00:00:00+00:00",
       "summary": "",
@@ -21213,36 +20469,6 @@
       "why": "来自 rss:Hugging Face，标签 Agent，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "0c3ebf582ca1eb10",
-      "title": "Easing power grid congestion",
-      "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2807,
-      "heat": 0.0,
-      "published_at": "2026-12-11T14:59:34+00:00",
-      "summary": "CANOS-PST and CANOS-Switch help grid operators relieve power grid congestion in milliseconds.",
-      "one_liner": "CANOS-PST and CANOS-Switch help grid operators relieve power grid congestion in milliseconds",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
       ]
     },
     {
@@ -21300,7 +20526,7 @@
         "salary": "$55000-$65000"
       },
       "difficulty": "进阶",
-      "score": 0.2797,
+      "score": 0.2796,
       "heat": 0.0,
       "published_at": "2026-12-11T02:00:20+00:00",
       "summary": "The work we do has an impact on millions of lives, and you can be a part of it. WeÂ help protect our customers against lifeâs uncertainties.Â Regardless ofÂ where you work within theÂ company, youâll beÂ helping provide protection and peace of mind when our customers need it most. The Sr Internal Wholesaler works within the sales organization, partnering with External Wholesaler(s) in geographical sales territories. This individual is responsible for partnering with an External Wholesaler, creating new and managing existing relationships with representatives to increase revenue of Protecti",
@@ -21390,7 +20616,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2782,
+      "score": 0.2781,
       "heat": 0.0,
       "published_at": "2026-12-11T12:00:00+00:00",
       "summary": "点击查看原文>",
@@ -21604,7 +20830,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2741,
+      "score": 0.274,
       "heat": 0.0,
       "published_at": "2026-12-11T15:00:36+08:00",
       "summary": "Matrix首页推荐Matrix是少数派的写作社区，我们主张分享真实的产品体验，有实用价值的经验与思考。我们会不定期挑选Matrix最优质的文章，展示来自用户的最真实的体验和观点。文章代表作者个人观点 ... 查看全文",
@@ -22060,7 +21286,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2637,
+      "score": 0.2636,
       "heat": 0.0,
       "published_at": "2026-12-10T18:00:32+00:00",
       "summary": "As part of our ongoing commitment to enhancing privacy across our products and services, we use Oblivious HTTP (OHTTP) for select features in WhatsApp and Messenger. OHTTP is used to separate a user’s identity from the requests they make on WhatsApp and Messenger to help ensure that no single party — including Meta and third [...] Read More... The post Oblivious HTTP (OHTTP): Raising the Bar for Privacy at Meta appeared first on Engineering at Meta .",
@@ -22106,36 +21332,6 @@
       "why": "来自 rss:LangChain，标签 AI、Cert，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念"
-      ]
-    },
-    {
-      "id": "4c7b1c8cbba2301e",
-      "title": "Accurate, robust transcription for real-world audio",
-      "url": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.263,
-      "heat": 0.0,
-      "published_at": "2026-12-10T17:06:40+00:00",
-      "summary": "",
-      "one_liner": "Accurate, robust transcription for real-world audio",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
       ]
     },
     {
@@ -22284,36 +21480,6 @@
       ]
     },
     {
-      "id": "5e662d06ddec8cb7",
-      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
-      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2605,
-      "heat": 0.0,
-      "published_at": "2026-12-10T13:59:25+00:00",
-      "summary": "AlphaFold Kinome uses 3D protein structure to map how cells send signals across six species.",
-      "one_liner": "AlphaFold Kinome uses 3D protein structure to map how cells send signals across six species",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "c9bd90066271e324",
       "title": "Additional privacy information for Australian users",
       "url": "https://openai.com/policies/au-privacy-information",
@@ -22437,40 +21603,6 @@
       ]
     },
     {
-      "id": "36d27b9ba884b707",
-      "title": "Finding faster quantum algorithms with agents and formal verification",
-      "url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Agent"
-      ],
-      "skills": [
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2531,
-      "heat": 0.0,
-      "published_at": "2026-11-23T16:59:40+00:00",
-      "summary": "Using agent teams and formal verification to improve quantum algorithms for fusion and chemistry.",
-      "one_liner": "Using agent teams and formal verification to improve quantum algorithms for fusion and chemistry",
-      "key_points": [
-        "主题：Agent",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Agent，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
       "id": "e8559777dfb24778",
       "title": "A more tailored Google Search that’s uniquely yours",
       "url": "https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/",
@@ -22489,7 +21621,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2531,
+      "score": 0.253,
       "heat": 0.0,
       "published_at": "2026-11-23T17:00:00+00:00",
       "summary": "Get more helpful Search responses by securely opting in to connect Google Wallet, Drive, and the Gemini app to Personal Intelligence in AI Mode.",
@@ -22519,7 +21651,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2526,
+      "score": 0.2525,
       "heat": 0.0,
       "published_at": "2026-12-10T11:32:51+08:00",
       "summary": "你必须要知道的秋衣外穿和 ECWCS 穿衣系统的细节。 查看全文",
@@ -22948,7 +22080,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.2286,
+      "score": 0.2285,
       "heat": 0.0,
       "published_at": "2026-12-08T18:00:00+00:00",
       "summary": "Learn how OpenAI uses Codex to coordinate vulnerability response, assess risks across software products, and test defenses before patches are available.",
@@ -23124,36 +22256,6 @@
       ]
     },
     {
-      "id": "ce8503fa6d684960",
-      "title": "Nano Banana 3 brings precise creative control to your images",
-      "url": "https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2261,
-      "heat": 0.0,
-      "published_at": "2026-12-08T14:20:38+00:00",
-      "summary": "",
-      "one_liner": "Nano Banana 3 brings precise creative control to your images",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "6ec3bc2e5d64bd38",
       "title": "Microsoft Ignite 2026: What’s new in Azure, the platform purpose-built for AI",
       "url": "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/",
@@ -23315,40 +22417,6 @@
       "why": "来自 rss:LangChain，标签 Agent，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "9c144c2da6c557e7",
-      "title": "Accurate scientific data curation and citation verification with Google Antigravity",
-      "url": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Paper"
-      ],
-      "skills": [
-        "Paper"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "高级",
-      "score": 0.2257,
-      "heat": 0.0,
-      "published_at": "2026-12-01T16:58:29+00:00",
-      "summary": "New Scientific Literature customizations to turn papers into datasets and verified manuscripts.",
-      "one_liner": "New Scientific Literature customizations to turn papers into datasets and verified manuscripts",
-      "key_points": [
-        "主题：Paper",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Paper，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "能读英文论文摘要"
       ]
     },
     {
@@ -23576,75 +22644,6 @@
       ]
     },
     {
-      "id": "d2b8dc38a8fd82eb",
-      "title": "Introducing AlphaProof Code: a breakthrough in verifying complex software at depth",
-      "url": "https://deepmind.google/blog/introducing-alphaproof-code/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Agent"
-      ],
-      "skills": [
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2054,
-      "heat": 0.0,
-      "published_at": "2026-11-10T12:02:28+00:00",
-      "summary": "AlphaProof Code agents wrote three million lines of proofs in Lean to verify Signal’s core encryption.",
-      "one_liner": "AlphaProof Code agents wrote three million lines of proofs in Lean to verify Signal’s core encryption",
-      "key_points": [
-        "主题：Agent",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Agent，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "453ba806c1e186a0",
-      "title": "Opening the datasets behind our AI weather models",
-      "url": "https://deepmind.google/blog/opening-the-datasets-behind-our-ai-weather-models/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Model"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.2053,
-      "heat": 0.0,
-      "published_at": "2026-11-10T11:13:04+00:00",
-      "summary": "Foundational precipitation and geostationary satellite datasets to observe the planet clearly.",
-      "one_liner": "Foundational precipitation and geostationary satellite datasets to observe the planet clearly",
-      "key_points": [
-        "主题：AI、Model",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 AI、Model，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
       "id": "24d50560fa214516",
       "title": "Harness Adapters for All, Now!",
       "url": "https://huggingface.co/blog/harness-adapters-for-all",
@@ -23771,40 +22770,6 @@
       ]
     },
     {
-      "id": "12c688e73642abfa",
-      "title": "Speeding up planning decisions with AI",
-      "url": "https://deepmind.google/blog/speeding-up-planning-decisions-with-ai/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.1889,
-      "heat": 0.0,
-      "published_at": "2026-10-30T14:18:30+00:00",
-      "summary": "Google DeepMind and UK government work together to reduce planning assessment times",
-      "one_liner": "Google DeepMind and UK government work together to reduce planning assessment times",
-      "key_points": [
-        "主题：AI",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 AI，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
-      ]
-    },
-    {
       "id": "54863e47648b7dc8",
       "title": "From Working Group to SIG Architecture: spotlight on AI Conformance",
       "url": "https://kubernetes.io/blog/2026/10/29/sig-arch-ai-conformance-2026/",
@@ -23902,7 +22867,7 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.1855,
+      "score": 0.1854,
       "heat": 0.0,
       "published_at": "2026-12-05T19:47:04.749Z",
       "summary": "",
@@ -23945,41 +22910,6 @@
       "why": "来自 rss:OpenAI，标签 未分类，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
-      ]
-    },
-    {
-      "id": "2a6fc5bafce4b590",
-      "title": "Google DeepMind and Singapore Government collaborate to build fine-tuned AI model for scam detection",
-      "url": "https://deepmind.google/blog/on-device-ai-scam-detection-mddi/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "AI",
-        "Model"
-      ],
-      "skills": [
-        "AI"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.1793,
-      "heat": 0.0,
-      "published_at": "2026-10-14T02:00:14+00:00",
-      "summary": "Learn how Google DeepMind and GovTech Singapore uses lightweight on-device Gemma models to intercept conversational scams in private chats with zero cloud data egress.",
-      "one_liner": "Learn how Google DeepMind and GovTech Singapore uses lightweight on-device Gemma models to intercept conversational scams in private chats with zero cloud data egress",
-      "key_points": [
-        "主题：AI、Model",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 AI、Model，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念"
       ]
     },
     {
@@ -24232,41 +23162,6 @@
       "why": "来自 rss:Anthropic，标签 未分类，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
-      ]
-    },
-    {
-      "id": "a57a48a40e6a7162",
-      "title": "EmbeddingGemma 2: an open, lightweight multimodal embedding model",
-      "url": "https://deepmind.google/blog/embeddinggemma-2-an-open-lightweight-multimodal-embedding-model/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Model",
-        "RAG"
-      ],
-      "skills": [
-        "RAG"
-      ],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.1601,
-      "heat": 0.0,
-      "published_at": "2026-10-06T19:57:04+00:00",
-      "summary": "",
-      "one_liner": "EmbeddingGemma 2: an open, lightweight multimodal embedding model",
-      "key_points": [
-        "主题：Model、RAG",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Model、RAG，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解 embedding 和向量检索"
       ]
     },
     {
@@ -24942,36 +23837,6 @@
       ]
     },
     {
-      "id": "ab00c459d4790ce0",
-      "title": "CellGemma: Predicting cell responses to help accelerate cancer research",
-      "url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "高级",
-      "score": 0.1382,
-      "heat": 0.0,
-      "published_at": "2026-12-01T17:01:46+00:00",
-      "summary": "",
-      "one_liner": "CellGemma: Predicting cell responses to help accelerate cancer research",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "474827104ecf0743",
       "title": "State of Open Source on Hugging Face: Fall 2026",
       "url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
@@ -25301,36 +24166,6 @@
       ]
     },
     {
-      "id": "3966c60c19353d34",
-      "title": "From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity",
-      "url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0829,
-      "heat": 0.0,
-      "published_at": "2026-11-24T13:07:53+00:00",
-      "summary": "Mass Spec Skills empowers scientists using Google Antigravity to interpret tandem mass spectra.",
-      "one_liner": "Mass Spec Skills empowers scientists using Google Antigravity to interpret tandem mass spectra",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "c02240b27017af9c",
       "title": "Kubernetes v1.38 Sneak Peek",
       "url": "https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/",
@@ -25460,66 +24295,6 @@
       ]
     },
     {
-      "id": "08d71f1cd3f77a67",
-      "title": "Introducing Gemini 4 Neon",
-      "url": "https://deepmind.google/blog/introducing-gemini-4-neon/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0554,
-      "heat": 0.0,
-      "published_at": "2026-11-18T21:35:43+00:00",
-      "summary": "",
-      "one_liner": "Introducing Gemini 4 Neon",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "fc649d9d61b58346",
-      "title": "Introducing Gemini 4 Live & Gemini 4 Live Translate",
-      "url": "https://deepmind.google/blog/introducing-gemini-4-live-and-gemini-4-live-translate/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0554,
-      "heat": 0.0,
-      "published_at": "2026-11-18T21:35:43+00:00",
-      "summary": "",
-      "one_liner": "Introducing Gemini 4 Live & Gemini 4 Live Translate",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
       "id": "1c7ba4817c85e620",
       "title": "DaisyRose-27B: Pushing the Frontier of Post-Training Efficiency",
       "url": "https://huggingface.co/blog/RadixArk/daisyrose-27b-pushing-the-frontier-of-post-trainin",
@@ -25575,36 +24350,6 @@
         "打开原文确认细节后，用自己的话复述一遍。"
       ],
       "why": "来自 rss:Hugging Face，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "828e038f4bdccb00",
-      "title": "Genie 4 is now available",
-      "url": "https://deepmind.google/blog/genie-4-is-now-available/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0548,
-      "heat": 0.0,
-      "published_at": "2026-11-18T18:13:42+00:00",
-      "summary": "",
-      "one_liner": "Genie 4 is now available",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -25800,12 +24545,12 @@
       ]
     },
     {
-      "id": "e42ce0be85c2653e",
-      "title": "Introducing Gemini 4 Hydrogen",
-      "url": "https://deepmind.google/blog/introducing-gemini-4-hydrogen/",
-      "source": "rss:Google DeepMind",
+      "id": "cd6d1de2cc6a9dbc",
+      "title": "Designing Azure silicon on Azure silicon: EDA workloads on Cobalt 200",
+      "url": "https://azure.microsoft.com/en-us/blog/designing-azure-silicon-on-azure-silicon-eda-workloads-on-cobalt-200/",
+      "source": "rss:Microsoft Azure",
       "source_type": "article",
-      "platform": "Google DeepMind",
+      "platform": "Microsoft Azure",
       "item_type": "news",
       "item_type_label": "资讯",
       "author": "",
@@ -25814,263 +24559,16 @@
       "job_skills": [],
       "meta": {},
       "difficulty": "进阶",
-      "score": 0.0357,
+      "score": 0.0215,
       "heat": 0.0,
-      "published_at": "2026-11-12T18:00:50+00:00",
-      "summary": "",
-      "one_liner": "Introducing Gemini 4 Hydrogen",
+      "published_at": "2026-11-05T16:00:00+00:00",
+      "summary": "Discover how Microsoft is accelerating electronic design automation (EDA) workloads with Azure Cobalt 200 VMs. Explore early performance results demonstrating faster simulation, verification, and static timing analysis, along with the benefits of scalable cloud infrastructure for silicon design and development. The post Designing Azure silicon on Azure silicon: EDA workloads on Cobalt 200 appeared first on Microsoft Azure Blog .",
+      "one_liner": "Discover how Microsoft is accelerating electronic design automation (EDA) workloads with Azure Cobalt 200 VMs",
       "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
+        "Explore early performance results demonstrating faster simulation, verification, and static timing analysis, along with the benefits of scalable cloud infrastructure for silicon design and development",
+        "The post Designing Azure silicon on Azure silicon: EDA workloads on Cobalt 200 appeared first on Microsoft Azure Blog"
       ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "cdaac619189c90e9",
-      "title": "AlphaGenome 2: Deciphering how cells read DNA to better understand disease",
-      "url": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0329,
-      "heat": 0.0,
-      "published_at": "2026-11-11T15:00:15+00:00",
-      "summary": "Predicting how DNA sequences and their variations impact specific human cell types and disease.",
-      "one_liner": "Predicting how DNA sequences and their variations impact specific human cell types and disease",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "08e12b5efd291bed",
-      "title": "Gemini 4 Carbon is now available",
-      "url": "https://deepmind.google/blog/gemini-4-carbon-is-now-available/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0308,
-      "heat": 0.0,
-      "published_at": "2026-11-10T16:03:47+00:00",
-      "summary": "",
-      "one_liner": "Gemini 4 Carbon is now available",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "a4d068d180f187a4",
-      "title": "Gemini Robotics 2.5 accelerates real-world general dexterity",
-      "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Model"
-      ],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.029,
-      "heat": 0.0,
-      "published_at": "2026-11-09T19:51:47+00:00",
-      "summary": "Our most capable vision-language-action model enhances robot dexterity, reliability, and safety",
-      "one_liner": "Our most capable vision-language-action model enhances robot dexterity, reliability, and safety",
-      "key_points": [
-        "主题：Model",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Model，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "399a00061880a347",
-      "title": "Gemini Omni 1.2 Flash: Fast and cost-effective with longer clips",
-      "url": "https://deepmind.google/blog/gemini-omni-12-flash-fast-and-cost-effective-with-longer-clips/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0216,
-      "heat": 0.0,
-      "published_at": "2026-11-05T17:05:16+00:00",
-      "summary": "",
-      "one_liner": "Gemini Omni 1.2 Flash: Fast and cost-effective with longer clips",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "720ce6fcc6e58b7d",
-      "title": "Agentic cheminformatics with Google Antigravity",
-      "url": "https://deepmind.google/blog/agentic-cheminformatics-with-google-antigravity/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0187,
-      "heat": 0.0,
-      "published_at": "2026-11-03T17:01:49+00:00",
-      "summary": "Learn how Google Antigravity and our Cheminformatics Skills accelerate drug discovery workflows, search compounds, and propose novel rigidified macrocycles.",
-      "one_liner": "Learn how Google Antigravity and our Cheminformatics Skills accelerate drug discovery workflows, search compounds, and propose novel rigidified macrocycles",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "bc9223bdc3e6b778",
-      "title": "Gemini 4 Carbon: Our next frontier model",
-      "url": "https://deepmind.google/blog/gemini-4-carbon-our-next-frontier-model/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Model"
-      ],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0122,
-      "heat": 0.0,
-      "published_at": "2026-10-28T17:00:58+00:00",
-      "summary": "",
-      "one_liner": "Gemini 4 Carbon: Our next frontier model",
-      "key_points": [
-        "主题：Model",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Model，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "3e149bffd653d9aa",
-      "title": "Genie 4: A new generation of world simulation",
-      "url": "https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [
-        "Model"
-      ],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0113,
-      "heat": 0.0,
-      "published_at": "2026-10-27T16:01:38+00:00",
-      "summary": "Genie 4: our new world model unlocking unprecedented realism in real-time simulation.",
-      "one_liner": "Genie 4: our new world model unlocking unprecedented realism in real-time simulation",
-      "key_points": [
-        "主题：Model",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 Model，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "4b7bd559aa5371f7",
-      "title": "Beyond tree cover: mapping the world’s forest types",
-      "url": "https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0079,
-      "heat": 0.0,
-      "published_at": "2026-10-22T14:30:24+00:00",
-      "summary": "A global map categorizing every 10-meter patch of land on Earth into distinct forest types.",
-      "one_liner": "A global map categorizing every 10-meter patch of land on Earth into distinct forest types",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
+      "why": "来自 rss:Microsoft Azure，标签 未分类，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -26101,36 +24599,6 @@
         "It asks whether, for a broad class of high-dimensional […] The post Solving a 31-year-old grand challenge in mathematics – the KLS conjecture appeared first on Microsoft Research"
       ],
       "why": "来自 rss:Microsoft Research，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "025f7d6165d33a33",
-      "title": "Accelerating the search for antimicrobial peptides with Google Antigravity",
-      "url": "https://deepmind.google/blog/accelerating-antimicrobial-discovery/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0048,
-      "heat": 0.0,
-      "published_at": "2026-10-15T16:08:03+00:00",
-      "summary": "Accelerating the search for novel antimicrobial peptides using Google Antigravity for Science.",
-      "one_liner": "Accelerating the search for novel antimicrobial peptides using Google Antigravity for Science",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
       "prerequisites": [
         "无特殊前置"
       ]
@@ -26206,126 +24674,6 @@
       "prerequisites": [
         "HTTP 与数据库基础",
         "HTML/CSS/JS 基础"
-      ]
-    },
-    {
-      "id": "4553d930ceb3acbd",
-      "title": "Developing Gemini 4 Argon responsibly and safely",
-      "url": "https://deepmind.google/blog/developing-gemini-4-argon-responsibly-and-safely/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0042,
-      "heat": 0.0,
-      "published_at": "2026-10-13T19:43:07+00:00",
-      "summary": "",
-      "one_liner": "Developing Gemini 4 Argon responsibly and safely",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "48bbd2f56be0a85a",
-      "title": "Gemini 4 Argon for Robotics",
-      "url": "https://deepmind.google/blog/gemini-4-argon-for-robotics/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0042,
-      "heat": 0.0,
-      "published_at": "2026-10-13T16:01:58+00:00",
-      "summary": "",
-      "one_liner": "Gemini 4 Argon for Robotics",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "59526bb97c554143",
-      "title": "Gemini 4 Argon: Built to solve your hardest problems",
-      "url": "https://deepmind.google/blog/introducing-gemini-4-argon/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0042,
-      "heat": 0.0,
-      "published_at": "2026-10-13T16:01:52+00:00",
-      "summary": "",
-      "one_liner": "Gemini 4 Argon: Built to solve your hardest problems",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
-      ]
-    },
-    {
-      "id": "e3ee8104cf770ca1",
-      "title": "Gemini 4 Argon: our next era of frontier intelligence",
-      "url": "https://deepmind.google/blog/gemini-4-argon-our-next-era-of-frontier-intelligence/",
-      "source": "rss:Google DeepMind",
-      "source_type": "article",
-      "platform": "Google DeepMind",
-      "item_type": "news",
-      "item_type_label": "资讯",
-      "author": "",
-      "tags": [],
-      "skills": [],
-      "job_skills": [],
-      "meta": {},
-      "difficulty": "进阶",
-      "score": 0.0017,
-      "heat": 0.0,
-      "published_at": "2026-09-30T20:01:45+00:00",
-      "summary": "",
-      "one_liner": "Gemini 4 Argon: our next era of frontier intelligence",
-      "key_points": [
-        "主题：未分类",
-        "来源：rss:Google DeepMind（article）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 rss:Google DeepMind，标签 未分类，热度 0，适合加入今日学习清单。",
-      "prerequisites": [
-        "无特殊前置"
       ]
     },
     {
@@ -26751,14 +25099,88 @@
       },
       "difficulty": "进阶",
       "score": 1.15,
-      "heat": 210006.0,
-      "published_at": "2026-12-12T13:20:10Z",
+      "heat": 210008.0,
+      "published_at": "2026-12-12T13:23:49Z",
       "summary": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
       "one_liner": "Makes your AI agent think like the laziest senior dev in the room",
       "key_points": [
         "The best code is the code you never wrote"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 210006，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 210008，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念",
+        "会调用 LLM API、理解工具调用"
+      ]
+    },
+    {
+      "id": "55934249a0c8f1a2",
+      "title": "msitarzewski/agency-agents",
+      "url": "https://github.com/msitarzewski/agency-agents",
+      "source": "github",
+      "source_type": "project",
+      "platform": "GitHub",
+      "item_type": "project",
+      "item_type_label": "项目",
+      "author": "msitarzewski",
+      "tags": [
+        "AI",
+        "Agent"
+      ],
+      "skills": [
+        "AI",
+        "Agent"
+      ],
+      "job_skills": [],
+      "meta": {
+        "language": "Shell"
+      },
+      "difficulty": "进阶",
+      "score": 1.15,
+      "heat": 174324.0,
+      "published_at": "2026-12-12T13:23:07Z",
+      "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
+      "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
+      "key_points": [
+        "Each agent is a specialized expert with personality, processes, and proven deliverables"
+      ],
+      "why": "来自 github，标签 AI、Agent，热度 174324，适合加入今日学习清单。",
+      "prerequisites": [
+        "了解大模型基本概念",
+        "会调用 LLM API、理解工具调用"
+      ]
+    },
+    {
+      "id": "e5352e3466202a2d",
+      "title": "thedotmack/claude-mem",
+      "url": "https://github.com/thedotmack/claude-mem",
+      "source": "github",
+      "source_type": "project",
+      "platform": "GitHub",
+      "item_type": "project",
+      "item_type_label": "项目",
+      "author": "thedotmack",
+      "tags": [
+        "AI",
+        "Agent"
+      ],
+      "skills": [
+        "AI",
+        "Agent"
+      ],
+      "job_skills": [],
+      "meta": {
+        "language": "TypeScript"
+      },
+      "difficulty": "进阶",
+      "score": 1.15,
+      "heat": 122662.0,
+      "published_at": "2026-12-12T13:21:46Z",
+      "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
+      "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
+      "key_points": [
+        "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
+      ],
+      "why": "来自 github，标签 AI、Agent，热度 122662，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -26791,7 +25213,7 @@
         "language": "Python"
       },
       "difficulty": "进阶",
-      "score": 1.15,
+      "score": 1.1499,
       "heat": 147706.0,
       "published_at": "2026-12-12T13:20:24Z",
       "summary": "100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.",
@@ -26806,82 +25228,6 @@
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用",
         "了解 embedding 和向量检索"
-      ]
-    },
-    {
-      "id": "b6d2d6d05071d292",
-      "title": "addyosmani/agent-skills",
-      "url": "https://github.com/addyosmani/agent-skills",
-      "source": "github",
-      "source_type": "project",
-      "platform": "GitHub",
-      "item_type": "project",
-      "item_type_label": "项目",
-      "author": "addyosmani",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "skills": [
-        "AI",
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {
-        "language": "JavaScript"
-      },
-      "difficulty": "进阶",
-      "score": 1.15,
-      "heat": 124297.0,
-      "published_at": "2026-12-12T13:20:53Z",
-      "summary": "Production-grade engineering skills for AI coding agents.",
-      "one_liner": "Production-grade engineering skills for AI coding agents",
-      "key_points": [
-        "主题：AI、Agent",
-        "来源：github（project）",
-        "打开原文确认细节后，用自己的话复述一遍。"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 124297，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
-      ]
-    },
-    {
-      "id": "55934249a0c8f1a2",
-      "title": "msitarzewski/agency-agents",
-      "url": "https://github.com/msitarzewski/agency-agents",
-      "source": "github",
-      "source_type": "project",
-      "platform": "GitHub",
-      "item_type": "project",
-      "item_type_label": "项目",
-      "author": "msitarzewski",
-      "tags": [
-        "AI",
-        "Agent"
-      ],
-      "skills": [
-        "AI",
-        "Agent"
-      ],
-      "job_skills": [],
-      "meta": {
-        "language": "Shell"
-      },
-      "difficulty": "进阶",
-      "score": 1.1499,
-      "heat": 174323.0,
-      "published_at": "2026-12-12T13:15:30Z",
-      "summary": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
-      "one_liner": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers",
-      "key_points": [
-        "Each agent is a specialized expert with personality, processes, and proven deliverables"
-      ],
-      "why": "来自 github，标签 AI、Agent，热度 174323，适合加入今日学习清单。",
-      "prerequisites": [
-        "了解大模型基本概念",
-        "会调用 LLM API、理解工具调用"
       ]
     },
     {
@@ -27006,15 +25352,15 @@
       ]
     },
     {
-      "id": "e5352e3466202a2d",
-      "title": "thedotmack/claude-mem",
-      "url": "https://github.com/thedotmack/claude-mem",
+      "id": "b6d2d6d05071d292",
+      "title": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills",
       "source": "github",
       "source_type": "project",
       "platform": "GitHub",
       "item_type": "project",
       "item_type_label": "项目",
-      "author": "thedotmack",
+      "author": "addyosmani",
       "tags": [
         "AI",
         "Agent"
@@ -27025,18 +25371,20 @@
       ],
       "job_skills": [],
       "meta": {
-        "language": "TypeScript"
+        "language": "JavaScript"
       },
       "difficulty": "进阶",
       "score": 1.1499,
-      "heat": 122661.0,
-      "published_at": "2026-12-12T13:17:56Z",
-      "summary": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
-      "one_liner": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions",
+      "heat": 124297.0,
+      "published_at": "2026-12-12T13:20:53Z",
+      "summary": "Production-grade engineering skills for AI coding agents.",
+      "one_liner": "Production-grade engineering skills for AI coding agents",
       "key_points": [
-        "Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More"
+        "主题：AI、Agent",
+        "来源：github（project）",
+        "打开原文确认细节后，用自己的话复述一遍。"
       ],
-      "why": "来自 github，标签 AI、Agent，热度 122661，适合加入今日学习清单。",
+      "why": "来自 github，标签 AI、Agent，热度 124297，适合加入今日学习清单。",
       "prerequisites": [
         "了解大模型基本概念",
         "会调用 LLM API、理解工具调用"
@@ -27129,7 +25477,7 @@
       ]
     }
   ],
-  "brief_markdown": "# 每日学习简报 · 2026-12-12\n\n共聚合 610 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 10 条。\n\n## 今日学习信号\n\n1. **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（GitHub · 项目 · AI、Agent · 分数 1.15）\n   - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n2. **[Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)**（GitHub · 项目 · AI、Agent、LLM、RAG · 分数 1.15）\n   - 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.\n3. **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)**（GitHub · 项目 · AI、Agent · 分数 1.15）\n   - Production-grade engineering skills for AI coding agents.\n4. **[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.\n5. **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages\n6. **[earendil-works/pi](https://github.com/earendil-works/pi)**（GitHub · 项目 · AI、Agent、Backend、LLM、Tool · 分数 1.1499）\n   - AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI\n7. **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.\n8. **[thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More\n9. **[Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)**（GitHub · 项目 · AI、Agent、Backend、Project、Tool、Video · 分数 1.1499）\n   - Give your AI agent eyes to see the entire internet. Read & search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees.\n10. **[langflow-ai/langflow](https://github.com/langflow-ai/langflow)**（GitHub · 项目 · AI、Agent、Tool · 分数 1.1498）\n   - Langflow is a powerful tool for building and deploying AI-powered agents and workflows.\n\n## 今日资讯\n\n- **[GPT-6.3 Astra 发布，全面升级](https://www.v2ex.com/t/1264041)**（V2EX · 分数 0.6839）\n  - ## 基本信息\r\n刚发布还正在实测，从报告书来看，几乎把之前的问题都解决了\r\n\r\n- 比 Fable 便宜很多，相比 GPT-6.2 Astra，用量增加 3 倍\r\n- 比 6.2 快 25%\r\n- 加入了音频和视频理解能力\r\n- 前端设计风格增强\r\n- 最重要的，更擅长协作：表达清晰，能有效利用你提供的上下文，也更懂你的意思\r\n\r\n## 内测人员评价\r\n\r\n之前狂喷 6.2 的 theo 这次的评价是「They should have called this GPT 7.」\r\n\r\n## 新增了持久模式\r\n\r\n![img](https://i.imgur.com/Jgxdxzc.png)\r\n\r\n## 跑分\r\n\r\n![img](https://i.imgur.com/jpkSctL.png)\r\n\r\n![img](https://i.imgur.com/bulYbPd.png)\n- **[Restricting AI agents in mobile operating systems platforms from capturing data](https://signal.org/blog/protecting-your-privacy/)**（Hacker News · 分数 0.6538）\n- **[从零看懂一段 LangChain 代码](https://juejin.cn/post/7717965628796190739)**（掘金 · 分数 0.6484）\n  - 这篇文章就带你从零看懂一段 LangChain 代码——它做的事情很纯粹：把一条商品评价丢给大模型，让模型吐出一段格式固定的 JSON，告诉我们这条评论是好是坏，顺便给一句理由。 项目要求前提：要有少\n\n## 今日论文\n\n- **[Edit What Matters: Context-Aware Sparse Inference for Visual Editing](https://huggingface.co/papers/2612.16694)**（Hugging Face · 分数 0.7337）\n  - Pretrained image editors process every image token at every denoising step. As a result, a local edit costs as much as a full redraw. We present SLICE (Sparse Localized Inference for Context-Aware Editing), which runs the editor only on the tokens selected for an edit and their context, without retraining the editor or changing the number of steps. A single edit evaluation selects these tokens by comparing the predicted velocity with the velocity that would exactly reconstruct the source image, then discounting differences that would occur without an edit or are not spatially consistent. Since\n- **[B-MEM: Belief-Grounded Procedural Knowledge Use for LLM Agents](https://huggingface.co/papers/2612.16400)**（Hugging Face · 分数 0.692）\n  - LLM agents can act more reliably and efficiently by reusing procedural knowledge from past experience or expert demonstrations. This knowledge is distilled into skills and retrieved at inference time to guide task execution. However, directly adding retrieved skills to the context, as in conventional RAG, can lead agents to follow unnecessary or infeasible procedures. We introduce B-MEM, to our knowledge the first framework that grounds skill use in an explicit belief state. B-MEM maintains a natural-language belief about the environment and task progress, inferred from past actions and observ\n- **[Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead](https://huggingface.co/papers/2612.17284)**（Hugging Face · 分数 0.6869）\n  - Telling whether a video plays forward or backward, the Arrow of Time (AoT), is a natural test of temporal understanding in video and world models. We revisit evaluations of AoT and reveal that asymmetric video codec artifacts persist in videos and their embeddings, providing shortcuts to solving the AoT. To investigate reliance on these cues, we introduce two complementary approaches: COCOCHAOS measures sensitivity to video codec information, and AoT Codec-Free evaluates performance when video codec cues are unavailable. Using two common evaluation paradigms, probing and violation of expectati\n\n## 今日项目\n\n- **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（GitHub · 分数 1.15）\n  - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n- **[Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)**（GitHub · 分数 1.15）\n  - 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.\n- **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)**（GitHub · 分数 1.15）\n  - Production-grade engineering skills for AI coding agents.\n\n## 今日工具与模型\n\n- **[Qwen/Qwen4-35B-A3B（HF 趋势模型）](https://huggingface.co/Qwen/Qwen4-35B-A3B)**（Hugging Face · 分数 0.8802）\n  - Hugging Face 趋势模型：image-text-to-text，点赞 8744，下载 269386，趋势分 2627。\n- **[Nanbeige/Nanbeige4.3-3B（HF 趋势模型）](https://huggingface.co/Nanbeige/Nanbeige4.3-3B)**（Hugging Face · 分数 0.8688）\n  - Hugging Face 趋势模型：text-generation，点赞 1173，下载 8899，趋势分 507。\n- **[AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF（HF 趋势模型）](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF)**（Hugging Face · 分数 0.8548）\n  - Hugging Face 趋势模型：image-text-to-text，点赞 3173，下载 8804525，趋势分 1146.6。\n\n## 今日视频\n\n- **[【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！](http://www.bilibili.com/video/av116680671890321)**（Bilibili · 分数 0.79）\n  - 视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦\n- **[【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！](http://www.bilibili.com/video/av116187623069851)**（Bilibili · 分数 0.79）\n  - 【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！\n- **[Hermes Agent零基础、保姆级教程，小白也能轻松玩转](http://www.bilibili.com/video/av116503638706867)**（Bilibili · 分数 0.79）\n  - 全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！\n\n## 岗位技能雷达\n\n近 89 条岗位信号中，技能需求 Top 12（学什么先看市场要什么）：\n\n- **AI**：56 次提及（63%）\n- **English**：27 次提及（30%）\n- **Agent**：21 次提及（24%）\n- **Python**：19 次提及（21%）\n- **Security**：17 次提及（19%）\n- **Data**：16 次提及（18%）\n- **DevOps**：14 次提及（16%）\n- **Backend**：13 次提及（15%）\n- **Frontend**：13 次提及（15%）\n- **Eval**：12 次提及（14%）\n- **LLM**：12 次提及（14%）\n- **Project**：10 次提及（11%）\n\n## 课程与证书动态\n\n- **[AWS Certified AI Practitioner（AIF-C01）](https://aws.amazon.com/certification/certified-ai-practitioner/)**（AWS）\n- **[AWS Certified Generative AI Developer – Professional（AIP-C01）](https://aws.amazon.com/certification/)**（AWS）\n- **[Microsoft Azure AI Apps and Agents Developer Associate（AI-103）](https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/)**（Microsoft）\n- **[腾讯云人工智能工程师认证 (TCCA)（TCCA-AI）](https://cloud.tencent.com/document/product/658/134184)**（腾讯云）\n- **[阿里云 ACP 人工智能工程师（ACP-AI）](https://edu.aliyun.com/certification)**（阿里云）\n\n## 按主题分组\n\n- **AI**：DietrichGebert/ponytail；Shubhamsaboo/awesome-llm-apps；addyosmani/agent-skills；msitarzewski/agency-agents；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；thedotmack/claude-mem；Panniantong/Agent-Reach；langflow-ai/langflow\n- **Agent**：DietrichGebert/ponytail；Shubhamsaboo/awesome-llm-apps；addyosmani/agent-skills；msitarzewski/agency-agents；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；thedotmack/claude-mem；Panniantong/Agent-Reach；langflow-ai/langflow\n- **Backend**：earendil-works/pi；Panniantong/Agent-Reach\n- **LLM**：Shubhamsaboo/awesome-llm-apps；earendil-works/pi\n- **Project**：Panniantong/Agent-Reach\n- **RAG**：Shubhamsaboo/awesome-llm-apps\n- **Tool**：earendil-works/pi；Panniantong/Agent-Reach；langflow-ai/langflow\n- **Video**：Panniantong/Agent-Reach\n\n## 学习卡片（精选前 3 条）\n\n### DietrichGebert/ponytail\n\n- 一句话：Makes your AI agent think like the laziest senior dev in the room\n- 为什么值得学：来自 github，标签 AI、Agent，热度 210006，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：The best code is the code you never wrote\n- 小练习：用自己的话写 3 句总结「DietrichGebert/ponytail」，不许抄原文。\n\n### Shubhamsaboo/awesome-llm-apps\n\n- 一句话：100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source\n- 为什么值得学：来自 github，标签 AI、Agent、LLM、RAG，热度 147706，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用；了解 embedding 和向量检索\n- 要点：主题：AI、Agent、LLM、RAG；来源：github（project）；打开原文确认细节后，用自己的话复述一遍。\n- 小练习：用自己的话写 3 句总结「Shubhamsaboo/awesome-llm-apps」，不许抄原文。\n\n### addyosmani/agent-skills\n\n- 一句话：Production-grade engineering skills for AI coding agents\n- 为什么值得学：来自 github，标签 AI、Agent，热度 124297，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：主题：AI、Agent；来源：github（project）；打开原文确认细节后，用自己的话复述一遍。\n- 小练习：用自己的话写 3 句总结「addyosmani/agent-skills」，不许抄原文。\n\n## 今日 3 个小项目建议\n\n1. 工具型：把「Shubhamsaboo/awesome-llm-apps」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。\n2. 应用型：围绕「Panniantong/Agent-Reach」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。\n3. 学习型：复刻「DietrichGebert/ponytail」的最小版本，写清楚原理、踩坑和与原版的差异。\n\n## 学习路径\n\n运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` 生成按难度排序的学习路径。\n",
+  "brief_markdown": "# 每日学习简报 · 2026-12-12\n\n共聚合 560 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 10 条。\n\n## 今日学习信号\n\n1. **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（GitHub · 项目 · AI、Agent · 分数 1.15）\n   - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n2. **[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)**（GitHub · 项目 · AI、Agent · 分数 1.15）\n   - A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.\n3. **[thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)**（GitHub · 项目 · AI、Agent · 分数 1.15）\n   - Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More\n4. **[Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)**（GitHub · 项目 · AI、Agent、LLM、RAG · 分数 1.1499）\n   - 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.\n5. **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages\n6. **[earendil-works/pi](https://github.com/earendil-works/pi)**（GitHub · 项目 · AI、Agent、Backend、LLM、Tool · 分数 1.1499）\n   - AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI\n7. **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.\n8. **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)**（GitHub · 项目 · AI、Agent · 分数 1.1499）\n   - Production-grade engineering skills for AI coding agents.\n9. **[Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)**（GitHub · 项目 · AI、Agent、Backend、Project、Tool、Video · 分数 1.1499）\n   - Give your AI agent eyes to see the entire internet. Read & search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees.\n10. **[langflow-ai/langflow](https://github.com/langflow-ai/langflow)**（GitHub · 项目 · AI、Agent、Tool · 分数 1.1498）\n   - Langflow is a powerful tool for building and deploying AI-powered agents and workflows.\n\n## 今日资讯\n\n- **[GPT-6.3 Astra 发布，全面升级](https://www.v2ex.com/t/1264041)**（V2EX · 分数 0.6839）\n  - ## 基本信息\r\n刚发布还正在实测，从报告书来看，几乎把之前的问题都解决了\r\n\r\n- 比 Fable 便宜很多，相比 GPT-6.2 Astra，用量增加 3 倍\r\n- 比 6.2 快 25%\r\n- 加入了音频和视频理解能力\r\n- 前端设计风格增强\r\n- 最重要的，更擅长协作：表达清晰，能有效利用你提供的上下文，也更懂你的意思\r\n\r\n## 内测人员评价\r\n\r\n之前狂喷 6.2 的 theo 这次的评价是「They should have called this GPT 7.」\r\n\r\n## 新增了持久模式\r\n\r\n![img](https://i.imgur.com/Jgxdxzc.png)\r\n\r\n## 跑分\r\n\r\n![img](https://i.imgur.com/jpkSctL.png)\r\n\r\n![img](https://i.imgur.com/bulYbPd.png)\n- **[Restricting AI agents in mobile operating systems platforms from capturing data](https://signal.org/blog/protecting-your-privacy/)**（Hacker News · 分数 0.6538）\n- **[My AI agents found an unmapped Maya site?](https://pietromiotti.com/latest/maya-site)**（Hacker News · 分数 0.6465）\n\n## 今日论文\n\n- **[Edit What Matters: Context-Aware Sparse Inference for Visual Editing](https://huggingface.co/papers/2612.16694)**（Hugging Face · 分数 0.7337）\n  - Pretrained image editors process every image token at every denoising step. As a result, a local edit costs as much as a full redraw. We present SLICE (Sparse Localized Inference for Context-Aware Editing), which runs the editor only on the tokens selected for an edit and their context, without retraining the editor or changing the number of steps. A single edit evaluation selects these tokens by comparing the predicted velocity with the velocity that would exactly reconstruct the source image, then discounting differences that would occur without an edit or are not spatially consistent. Since\n- **[B-MEM: Belief-Grounded Procedural Knowledge Use for LLM Agents](https://huggingface.co/papers/2612.16400)**（Hugging Face · 分数 0.692）\n  - LLM agents can act more reliably and efficiently by reusing procedural knowledge from past experience or expert demonstrations. This knowledge is distilled into skills and retrieved at inference time to guide task execution. However, directly adding retrieved skills to the context, as in conventional RAG, can lead agents to follow unnecessary or infeasible procedures. We introduce B-MEM, to our knowledge the first framework that grounds skill use in an explicit belief state. B-MEM maintains a natural-language belief about the environment and task progress, inferred from past actions and observ\n- **[Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead](https://huggingface.co/papers/2612.17284)**（Hugging Face · 分数 0.6869）\n  - Telling whether a video plays forward or backward, the Arrow of Time (AoT), is a natural test of temporal understanding in video and world models. We revisit evaluations of AoT and reveal that asymmetric video codec artifacts persist in videos and their embeddings, providing shortcuts to solving the AoT. To investigate reliance on these cues, we introduce two complementary approaches: COCOCHAOS measures sensitivity to video codec information, and AoT Codec-Free evaluates performance when video codec cues are unavailable. Using two common evaluation paradigms, probing and violation of expectati\n\n## 今日项目\n\n- **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**（GitHub · 分数 1.15）\n  - Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.\n- **[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)**（GitHub · 分数 1.15）\n  - A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.\n- **[thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)**（GitHub · 分数 1.15）\n  - Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More\n\n## 今日工具与模型\n\n- **[Qwen/Qwen4-35B-A3B（HF 趋势模型）](https://huggingface.co/Qwen/Qwen4-35B-A3B)**（Hugging Face · 分数 0.8802）\n  - Hugging Face 趋势模型：image-text-to-text，点赞 8746，下载 269386，趋势分 2628。\n- **[Nanbeige/Nanbeige4.3-3B（HF 趋势模型）](https://huggingface.co/Nanbeige/Nanbeige4.3-3B)**（Hugging Face · 分数 0.8688）\n  - Hugging Face 趋势模型：text-generation，点赞 1173，下载 8899，趋势分 507。\n- **[AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF（HF 趋势模型）](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF)**（Hugging Face · 分数 0.8548）\n  - Hugging Face 趋势模型：image-text-to-text，点赞 3173，下载 8804525，趋势分 1146.6。\n\n## 今日视频\n\n- **[【全748集】目前B站最全最细的AI Agent开发零基础教程，2026最新版，包含所有干货！七天就能从小白到大神！少走99%的弯路！学完即就业，带你玩转AI！](http://www.bilibili.com/video/av116680671890321)**（Bilibili · 分数 0.79）\n  - 视频配套仔料+大模型入门到进阶全套仔料\n已经整理打包好\n如果视频对你有用的话请一键三连【长按点赞】支持一下up哦\n- **[【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！](http://www.bilibili.com/video/av116187623069851)**（Bilibili · 分数 0.79）\n  - 【2026最新】B站最全最细的AI Agent智能体搭建教程，从入门到实战！手把手教你快速打造自己的专属智能体，一次性搞懂AI大模型智能体开发，学完薪资翻倍！\n- **[Hermes Agent零基础、保姆级教程，小白也能轻松玩转](http://www.bilibili.com/video/av116503638706867)**（Bilibili · 分数 0.79）\n  - 全B站最详细的Hermes Agent教程，从部署到玩转！零基础，小白也能轻松玩转Hermes Agent，真正的AI助手，恐怖如斯！\n\n## 岗位技能雷达\n\n近 89 条岗位信号中，技能需求 Top 12（学什么先看市场要什么）：\n\n- **AI**：56 次提及（63%）\n- **English**：27 次提及（30%）\n- **Agent**：21 次提及（24%）\n- **Python**：19 次提及（21%）\n- **Security**：17 次提及（19%）\n- **Data**：16 次提及（18%）\n- **DevOps**：14 次提及（16%）\n- **Backend**：13 次提及（15%）\n- **Frontend**：13 次提及（15%）\n- **Eval**：12 次提及（14%）\n- **LLM**：12 次提及（14%）\n- **Project**：10 次提及（11%）\n\n## 课程与证书动态\n\n- **[AWS Certified AI Practitioner（AIF-C01）](https://aws.amazon.com/certification/certified-ai-practitioner/)**（AWS）\n- **[AWS Certified Generative AI Developer – Professional（AIP-C01）](https://aws.amazon.com/certification/)**（AWS）\n- **[Microsoft Azure AI Apps and Agents Developer Associate（AI-103）](https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/)**（Microsoft）\n- **[腾讯云人工智能工程师认证 (TCCA)（TCCA-AI）](https://cloud.tencent.com/document/product/658/134184)**（腾讯云）\n- **[阿里云 ACP 人工智能工程师（ACP-AI）](https://edu.aliyun.com/certification)**（阿里云）\n\n## 按主题分组\n\n- **AI**：DietrichGebert/ponytail；msitarzewski/agency-agents；thedotmack/claude-mem；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills；Panniantong/Agent-Reach；langflow-ai/langflow\n- **Agent**：DietrichGebert/ponytail；msitarzewski/agency-agents；thedotmack/claude-mem；Shubhamsaboo/awesome-llm-apps；Leonxlnx/taste-skill；earendil-works/pi；pbakaus/impeccable；addyosmani/agent-skills；Panniantong/Agent-Reach；langflow-ai/langflow\n- **Backend**：earendil-works/pi；Panniantong/Agent-Reach\n- **LLM**：Shubhamsaboo/awesome-llm-apps；earendil-works/pi\n- **Project**：Panniantong/Agent-Reach\n- **RAG**：Shubhamsaboo/awesome-llm-apps\n- **Tool**：earendil-works/pi；Panniantong/Agent-Reach；langflow-ai/langflow\n- **Video**：Panniantong/Agent-Reach\n\n## 学习卡片（精选前 3 条）\n\n### DietrichGebert/ponytail\n\n- 一句话：Makes your AI agent think like the laziest senior dev in the room\n- 为什么值得学：来自 github，标签 AI、Agent，热度 210008，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：The best code is the code you never wrote\n- 小练习：用自己的话写 3 句总结「DietrichGebert/ponytail」，不许抄原文。\n\n### msitarzewski/agency-agents\n\n- 一句话：A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers\n- 为什么值得学：来自 github，标签 AI、Agent，热度 174324，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：Each agent is a specialized expert with personality, processes, and proven deliverables\n- 小练习：用自己的话写 3 句总结「msitarzewski/agency-agents」，不许抄原文。\n\n### thedotmack/claude-mem\n\n- 一句话：Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions\n- 为什么值得学：来自 github，标签 AI、Agent，热度 122662，适合加入今日学习清单。\n- 难度：进阶 · 前置：了解大模型基本概念；会调用 LLM API、理解工具调用\n- 要点：Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More\n- 小练习：用自己的话写 3 句总结「thedotmack/claude-mem」，不许抄原文。\n\n## 今日 3 个小项目建议\n\n1. 工具型：把「Shubhamsaboo/awesome-llm-apps」的核心方法做成一个小 CLI 或脚本，能输入、能输出、带 README。\n2. 应用型：围绕「Panniantong/Agent-Reach」给 LearningRouter 加一个小功能（如收藏、筛选或摘要），并补测试。\n3. 学习型：复刻「DietrichGebert/ponytail」的最小版本，写清楚原理、踩坑和与原版的差异。\n\n## 学习路径\n\n运行 `python3 -m learn_signal_hub.cli path --topic AI --sample` 生成按难度排序的学习路径。\n",
   "project_ideas": [
     {
       "kind": "工具型",
@@ -27477,7 +25825,7 @@
         "RAG"
       ],
       "difficulty": "进阶",
-      "score": 1.15,
+      "score": 1.1499,
       "goal": "学完能用自己的话讲清「Shubhamsaboo/awesome-llm-apps」的核心，并完成卡片里的小练习。"
     }
   ]
