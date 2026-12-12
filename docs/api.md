@@ -5,10 +5,12 @@
 ## 条目
 
 ```text
-GET /api/items?search=Agent&tag=AI&source=github&favorite=1&read=0&limit=50
-→ {"items": [{id, title, url, source, source_type, summary, author, tags,
-              published_at, heat, score, favorite, read, feedback, ...}], "total": n}
+GET /api/items?search=Agent&tag=AI&source=github&item_type=job&platform=GitHub&favorite=1&read=0&limit=50
+→ {"items": [{id, title, url, source, source_type, platform, item_type, summary,
+              author, tags, skills, job_skills, published_at, heat, score,
+              favorite, read, feedback, ...}], "total": n}
    items 已按评分（含个人化）从高到低排序
+   item_type 取八类之一：news/paper/project/course/cert/job/tool/video（不合法返回 400）
 
 GET /api/items/<id>
 → 条目详情，含 notes（笔记列表）和 card（学习卡片：one_liner/key_points/why/
@@ -28,17 +30,22 @@ POST /api/items/<id>/notes      {"body": "笔记"}     # 201 返回新笔记
 ## 简报 / 统计 / 路径
 
 ```text
-GET /api/brief            → {"markdown": "...", "items": [排名前10]}
-GET /api/stats            → {total, by_source, tags, favorites, read, notes}
+GET /api/brief            → {"markdown": "...", "items": [排名前10]}（简报含分频道小节与岗位雷达）
+GET /api/stats            → {total, by_source, by_type, by_platform, tags, favorites, read, notes}
 GET /api/tags             → {"tags": {标签: 条数}}
-GET /api/path?topic=AI    → {"path": [{step, title, url, difficulty, score, goal}]}
+GET /api/path?topic=AI    → {"path": [{step, title, url, difficulty, score, goal}]}（只含可学类型）
+GET /api/radar            → {"radar": [{skill, mentions, share}], "jobs": n}  岗位技能雷达
+GET /api/sources          → {"sources": [{source, items, healthy, last_ok_at, last_error}],
+                              "channels": {item_type: 条数}}  来源健康
 ```
 
 ## 采集与添加
 
 ```text
 POST /api/collect  {"sample": true}                  # 离线样例采集入库
-POST /api/collect  {"sources": ["arxiv", "v2ex"]}    # 联网采集指定源
+POST /api/collect  {"sources": ["arxiv", "v2ex", "jobs", "huggingface"]}  # 联网采集指定源
+   源名见 SOURCE_NAMES：github/rss/arxiv/hackernews/v2ex/reddit/video/favorites/
+   huggingface/mcp_registry/producthunt/courses/jobs/certs/github_releases
 → {"inserted": n, "updated": n, "total": n, "errors": {源: 错误}}
 
 POST /api/add      {"url": "...", "title": "...", "summary": "...", "tags": ["AI"]}

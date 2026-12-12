@@ -31,7 +31,8 @@ def generate_exercises(item: LearningItem) -> list[str]:
 
 
 def project_ideas(items: list[LearningItem], count: int = 3) -> list[dict]:
-    ranked = [item for item, _ in rank_items(items)][:count]
+    learnable = [i for i in items if i.item_type in LEARNABLE_TYPES]
+    ranked = [item for item, _ in rank_items(learnable)][:count]
     ideas = []
     for i, item in enumerate(ranked):
         kind, template = PROJECT_TEMPLATES[i % len(PROJECT_TEMPLATES)]
@@ -40,11 +41,18 @@ def project_ideas(items: list[LearningItem], count: int = 3) -> list[dict]:
     return ideas
 
 
+LEARNABLE_TYPES = ("news", "paper", "project", "course", "tool", "video")
+
+
 def learning_path(items: list[LearningItem], topic: str = "",
                   interests: list[str] | None = None) -> list[dict]:
-    """按主题过滤后，按难度（入门→高级）+ 评分排序成一条学习路径。"""
-    pool = [i for i in items if not topic or topic in i.tags
-            or topic.lower() in f"{i.title} {i.summary}".lower()]
+    """按主题过滤后，按难度（入门→高级）+ 评分排序成一条学习路径。
+
+    只排可学条目：岗位与证书是决策信号，不进学习步骤（雷达只作提示）。
+    """
+    pool = [i for i in items if i.item_type in LEARNABLE_TYPES
+            and (not topic or topic in i.tags
+                 or topic.lower() in f"{i.title} {i.summary}".lower())]
     scored = dict()
     for item, score in rank_items(pool, interests):
         scored[item.id] = score

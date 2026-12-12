@@ -1,14 +1,14 @@
 # LearningRouter · 个人学习聚合平台
 
-> **一句话简介**：个人学习聚合平台：聚合 GitHub / RSS / arXiv 等各处学习信息，去重、打标、评分，生成每日简报、学习卡片与学习路径。
+> **一句话简介**：全平台学习信息中枢：聚合资讯、论文、项目、课程、证书、岗位信号、工具/模型、视频八类学习信息，去重、打标、评分，生成每日简报、学习卡片、学习路径与岗位技能雷达。
 >
 > 🌐 **公网页面**：https://xiyangsuna.github.io/LearningRouter/ （GitHub Pages，每小时自动更新，直接打开就能看）
 >
 > 📦 **仓库**：https://github.com/xiyangsuna/LearningRouter
 
-把各个地方的学习信息聚合进来，处理成你能真正学的东西：学习卡片、每日简报、练习题、小项目想法和学习路径。
+把各个平台的学习信息聚合进来，处理成你能真正学的东西：学习卡片、每日简报、练习题、小项目想法和学习路径。
 
-不是新闻聚合，是**学习信号聚合**。信息进来之后，要回答三个问题：这是什么、为什么值得学、我下一步能做什么。
+不是新闻聚合，是**学习信号聚合**。信息进来之后，要回答三个问题：这是什么、为什么值得学、我下一步能做什么。全平台扩展设计见 [docs/design-all-platform.md](docs/design-all-platform.md)。
 
 **零安装可跑**：只用 Python 3.10+ 标准库（采集、SQLite、Web 服务、仪表盘全是标准库实现），离线样例开箱即用。
 
@@ -20,10 +20,12 @@ LearningRouter 把这些来源统一采集进来，经过**清洗去重 → 分�
 
 ## 核心功能
 
-- **8 个信息源聚合**：GitHub 热门项目、RSS / 技术博客、arXiv 论文、Hacker News、V2EX、Reddit、Bilibili / YouTube 元数据、个人收藏；单源失败自动降级，不影响其他源
-- **去重打标**：URL 规范化（去跟踪参数）、标题相似度去重，18 类标签（AI / Agent / RAG / Python / 前端 / 后端 / 数据 / 安全等）+ 难度分级
+- **全平台八类聚合（15 个采集通道）**：资讯（官方博客 RSS 包、HN、V2EX、Reddit、Product Hunt）、论文（arXiv、HF Daily Papers）、项目（GitHub 热门、关键仓库 Releases）、课程（Microsoft Learn 目录 API + DeepLearning.AI/Google Skills/AWS 等精选种子）、证书（26 张主流 AI/云/Java 认证目录，含退役避坑标注）、岗位信号（HN Who is Hiring、Remote OK、Arbeitnow）、工具/模型（HF 趋势模型、MCP 官方注册表、Product Hunt）、视频（YouTube 频道 RSS 免 key、Bilibili 元数据）；单源失败自动降级，不影响其他源
+- **岗位技能雷达**：从岗位信号抽取技能需求计数（Agent/RAG/Java/FDE/评测…），回答「市场在要什么技能、我该先学什么」，简报、仪表盘、公网页面与 `radar` 命令均有
+- **去重打标**：URL 规范化（去跟踪参数）、标题相似度去重，技能词典对齐求职方向（AI / Agent / RAG / Prompt / MCP / Eval / Java / FDE / Python / 前端 / 后端 / 数据 / 安全等）+ 难度分级；每条带平台与八类类型（`item_type`/`platform`/`skills`/`job_skills`）
+- **频道化界面**：公网页面与本地仪表盘按八类频道过滤，含证书目录表、课程频道、岗位雷达与每源健康面板（条数/降级标注）
 - **摘要提炼**：规则版默认可用；配置自己的 LLM API key 后自动升级，无 key 自动降级
-- **个人化评分**：热度 + 新鲜度 + 兴趣权重 + 可运行性 + 收藏 / 反馈 / 已读信号
+- **个人化评分**：热度 + 新鲜度（课程/证书长效衰减）+ 兴趣权重 + 可运行性 + 类型修正（在考证书/工具/课程加分、退役证书降权、岗位按技能交集加分）+ 收藏 / 反馈 / 已读信号
 - **学习转化**：学习卡片、练习题、小项目想法（工具型 / 应用型 / 学习型）、学习路径
 - **三种用法**：CLI、本地 Web 仪表盘 + JSON API、公网静态页面（GitHub Pages，每小时自动更新）
 - **进得来出得去**：OPML 订阅导入/导出、浏览器/Pocket 书签 HTML 导入、CSV/书签 HTML 导出，不锁数据
@@ -47,7 +49,7 @@ cd LearningRouter
 python3 -m learn_signal_hub.cli demo
 python3 -m learn_signal_hub.cli doctor
 
-# 1. 采集离线样例并入库（全部 8 个信息源）
+# 1. 采集离线样例并入库（全部 15 个采集通道，八类信息）
 python3 -m learn_signal_hub.cli collect --sample
 
 # 2. 生成每日学习简报
@@ -60,27 +62,38 @@ python3 -m learn_signal_hub.cli serve --port 8000
 python3 -m learn_signal_hub.cli collect
 ```
 
-## 信息源（所有地方）
+## 信息源（全平台来源矩阵）
 
-| 来源 | 采集方式 | 状态 |
-|---|---|---|
-| GitHub 热门项目 | GitHub 官方 Search API | ✅ 已实现 |
-| RSS / 技术博客 | RSS / Atom 标准订阅（配置 feeds） | ✅ 已实现 |
-| arXiv 论文 | arXiv 官方 API（Atom） | ✅ 已实现 |
-| Hacker News | Algolia HN Search API | ✅ 已实现 |
-| V2EX | 官方公开 API（热门主题） | ✅ 已实现 |
-| Reddit | 公开 JSON / RSS 接口 | ✅ 已实现（可能被限流，自动降级） |
-| Bilibili / YouTube | 只取元数据 + 字幕摘要入口，不搬运原视频 | ✅ 已实现（YouTube 需自己的 API key） |
-| 个人收藏 | 手动添加链接、JSON/CSV/文本导入 | ✅ 已实现 |
-| 官方文档 / 课程 / awesome 列表 | 通过 RSS 或个人收藏接入 | ✅ 已实现 |
+| 类型 | 来源 | 采集方式 | 状态 |
+|---|---|---|---|
+| 资讯 | 官方博客 RSS 包（OpenAI/DeepMind/Google AI/Microsoft Research/Azure/LangChain/HF/Meta/Spring/K8s/GitHub Changelog/量子位/InfoQ 中文/掘金/少数派/Product Hunt，Anthropic 用 sitemap） | RSS/Atom/sitemap（配置 feeds，可增删） | ✅ 已实现（2026-12-12 逐个联网验证可解析） |
+| 资讯 | Hacker News | Algolia HN Search API | ✅ 已实现 |
+| 资讯 | V2EX | 官方公开 API（热门主题） | ✅ 已实现 |
+| 资讯 | Reddit | 公开 JSON 接口 | ✅ 已实现（常被 403/限流，自动降级样例并标注） |
+| 论文 | arXiv | arXiv 官方 API（Atom） | ✅ 已实现 |
+| 论文 | Hugging Face Daily Papers | HF 官方 API | ✅ 已实现 |
+| 项目 | GitHub 热门项目 | GitHub 官方 Search API（无鉴权 10 次/分钟） | ✅ 已实现 |
+| 项目 | GitHub Releases（LangGraph/Spring AI/Ollama 等 12 仓库） | 官方 Atom feeds | ✅ 已实现 |
+| 课程 | Microsoft Learn | 官方目录 API（模块/时长/级别） | ✅ 已实现 |
+| 课程 | DeepLearning.AI / Google Skills / AWS Skill Builder / Coursera 等 | 人工精选种子（明确标注 curated，链接以平台为准） | ✅ 已实现（种子 15 条） |
+| 证书 | AWS/Azure/Google/阿里云/华为/腾讯云/Oracle/Databricks/Snowflake/NVIDIA/软考等 26 张 | 结构化目录（颁发机构/级别/有效期/技能/官方链接/退役状态） | ✅ 已实现（含 3 张退役避坑：MLS-C01、AI-102、TF 证书） |
+| 岗位 | HN Who is Hiring / Remote OK / Arbeitnow | Algolia + 官方公开 API，抽取技能需求 | ✅ 已实现（→ 岗位技能雷达） |
+| 工具/模型 | Hugging Face 趋势模型 | HF 官方 API（点赞/下载/趋势分） | ✅ 已实现 |
+| 工具/模型 | MCP 官方注册表 | registry.modelcontextprotocol.io API | ✅ 已实现 |
+| 工具/模型 | Product Hunt | 官方公开 Feed | ✅ 已实现 |
+| 视频 | YouTube（9 个官方/创作者频道） | 频道 RSS（免 API key） | ✅ 已实现 |
+| 视频 | Bilibili / YouTube 搜索 | 只取元数据 + 字幕摘要入口，不搬运原视频 | ✅ 已实现（搜索需自己的 API key，频道 RSS 免 key） |
+| 个人 | 个人收藏 | 手动添加链接、JSON/CSV/文本/OPML/书签导入 | ✅ 已实现（永不进公网数据） |
+
+明确不做：Boss 直聘/拉勾/小红书/抖音等登录墙平台不爬取（岗位只走公开源 + 可手动导入收藏）；X 付费 API 不接；不搬运全文与原视频。设计细节与分期见 [docs/design-all-platform.md](docs/design-all-platform.md)。
 
 采集原则：优先官方 API 和 RSS，遵守来源的服务条款，低频抓取，不做违规爬取；单个信息源失败不影响其他源，联网失败自动回退离线样例。
 
 ## 聚合处理流水线
 
-1. **采集**：8 个信息源统一成 `LearningItem`
+1. **采集**：15 个通道统一成 `LearningItem`（带 `item_type` 八类、`platform`、`skills`、`job_skills`）
 2. **清洗去重**：URL 规范化、内容哈希、标题相似度，同一个东西不重复推；入库去重不覆盖你的收藏/已读/笔记
-3. **分类打标**：AI / Agent / RAG / Python / 前端 / 后端 / 数据 / 安全等 18 类标签 + 难度分级（入门/进阶/高级）
+3. **分类打标**：AI / Agent / RAG / Prompt / MCP / Eval / Java / FDE / Python / 前端 / 后端 / 数据 / 安全等标签 + 难度分级（入门/进阶/高级）；岗位条目额外抽取技能需求
 4. **摘要提炼**：一句话、3 个要点、为什么值得学、前置知识。规则版默认可用；配置 LLM 环境变量后自动升级，无 key 自动降级
 5. **评分排序**：热度 + 新鲜度 + 兴趣权重 + 可运行性 + 个人化（收藏/喜欢加分、不喜欢减分、已读降权、与你收藏标签相似加分）
 6. **学习转化**：学习卡片、练习题、小项目想法（工具型/应用型/学习型）、按难度排序的学习路径
@@ -100,6 +113,7 @@ python3 -m learn_signal_hub.cli list --tag AI --favorite  # 列表/过滤
 python3 -m learn_signal_hub.cli search Agent              # 搜索
 python3 -m learn_signal_hub.cli path --topic AI           # 学习路径
 python3 -m learn_signal_hub.cli export --format md --output output/export.md  # 另支持 json/csv/html(书签)
+python3 -m learn_signal_hub.cli radar                     # 岗位技能雷达（--sample 离线样例）
 python3 -m learn_signal_hub.cli demo                      # 一条命令离线演示
 python3 -m learn_signal_hub.cli doctor                    # 自检环境/配置/数据库
 python3 -m learn_signal_hub.cli serve --port 8000         # Web 仪表盘 + API
@@ -118,15 +132,17 @@ python3 -m learn_signal_hub.collectors.favorites add https://example.com/a --tit
 
 ## Web 仪表盘与 API
 
-`serve` 启动后打开 http://127.0.0.1:8000/ ：搜索、标签过滤、来源过滤、只看收藏、卡片列表、收藏/已读/喜欢/不喜欢/笔记操作、每日简报视图、学习路径视图。
+`serve` 启动后打开 http://127.0.0.1:8000/ ：八类频道过滤、搜索、标签/来源过滤、只看收藏、卡片列表、收藏/已读/喜欢/不喜欢/笔记操作、每日简报视图、学习路径视图、岗位技能雷达视图、来源健康视图。
 
 JSON API（详见 [docs/api.md](docs/api.md)）：
 
 ```text
-GET  /api/items?search=&tag=&source=&favorite=1
+GET  /api/items?search=&tag=&source=&item_type=&platform=&favorite=1
 GET  /api/items/<id>                 详情 + 学习卡片 + 笔记
 POST /api/items/<id>/favorite|read|feedback|notes
 GET  /api/brief  /api/stats  /api/tags  /api/path?topic=AI
+GET  /api/radar                      岗位技能雷达
+GET  /api/sources                    来源健康（每源条数/最近成功/失败）
 POST /api/collect  /api/add
 ```
 
@@ -136,7 +152,7 @@ POST /api/collect  /api/add
 
 公网直接打开：**https://xiyangsuna.github.io/LearningRouter/**
 
-这是纯静态公开版（`docs/index.html` + `docs/data.json`，GitHub Pages 从 main 分支 `/docs` 目录发布）：学习条目卡片、搜索、标签/来源过滤、评分/时间排序、每日简报、学习路径，手机也能看。收藏/已读状态保存在访客自己浏览器的 localStorage，不上传；公网数据只含公开聚合条目和简报，不含个人收藏、笔记等私人数据。
+这是纯静态公开版（`docs/index.html` + `docs/data.json`，GitHub Pages 从 main 分支 `/docs` 目录发布）：八类频道 chips、学习条目卡片、搜索、标签/来源/平台过滤、评分/时间排序、每日简报（分频道）、岗位技能雷达、证书目录表（含退役标注）、课程频道、来源健康面板、学习路径，手机也能看。收藏/已读状态保存在访客自己浏览器的 localStorage，不上传；公网数据只含公开聚合条目和简报，不含个人收藏、笔记等私人数据。
 
 **自动更新**：GitHub Actions 工作流 [`.github/workflows/update-site.yml`](.github/workflows/update-site.yml) **每小时**自动采集各信息源、刷新 `docs/data.json` 并提交回 GitHub，GitHub Pages 随之自动重新发布，公网页面就是最新的。单源采集失败会自动降级，不会让整个更新失败；自动提交带 `[skip ci]` 且 push 触发排除了生成文件，不会无限循环。
 

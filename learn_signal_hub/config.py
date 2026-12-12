@@ -12,18 +12,47 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# 默认 RSS 订阅包：16 个官方源，2026-12-12 逐个实测可解析。
+# 条目格式 {name, platform, url, kind}；kind=sitemap 走 sitemap 增量（Anthropic 无 RSS）。
+DEFAULT_RSS_FEEDS: list[dict] = [
+    {"name": "OpenAI", "platform": "OpenAI", "url": "https://openai.com/news/rss.xml"},
+    {"name": "Google DeepMind", "platform": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml"},
+    {"name": "Google AI Blog", "platform": "Google AI", "url": "https://blog.google/technology/ai/rss/"},
+    {"name": "Microsoft Research", "platform": "Microsoft Research", "url": "https://microsoft.com/en-us/research/blog/feed/"},
+    {"name": "Microsoft Azure", "platform": "Microsoft Azure", "url": "https://azure.microsoft.com/en-us/blog/feed/"},
+    {"name": "LangChain", "platform": "LangChain", "url": "https://langchain.com/blog/rss.xml"},
+    {"name": "Hugging Face", "platform": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml"},
+    {"name": "Meta Engineering", "platform": "Meta Engineering", "url": "https://engineering.fb.com/feed/"},
+    {"name": "Spring", "platform": "Spring", "url": "https://spring.io/blog.atom"},
+    {"name": "Kubernetes", "platform": "Kubernetes", "url": "https://kubernetes.io/feed.xml"},
+    {"name": "GitHub Changelog", "platform": "GitHub", "url": "https://github.blog/changelog/feed/"},
+    {"name": "量子位", "platform": "量子位", "url": "https://www.qbitai.com/feed"},
+    {"name": "InfoQ 中文", "platform": "InfoQ 中文", "url": "https://www.infoq.cn/feed"},
+    {"name": "掘金", "platform": "掘金", "url": "https://juejin.cn/rss"},
+    {"name": "少数派", "platform": "少数派", "url": "https://sspai.com/feed"},
+    {"name": "Anthropic", "platform": "Anthropic", "url": "https://www.anthropic.com/sitemap.xml", "kind": "sitemap"},
+]
+
 DEFAULT_CONFIG: dict = {
-    "interests": {"AI": 1.0, "Agent": 1.0, "RAG": 0.9, "Python": 0.8,
+    "interests": {"AI": 1.0, "Agent": 1.0, "RAG": 0.9, "Python": 0.8, "Java": 0.8,
+                  "Prompt": 0.7, "Eval": 0.7, "MCP": 0.8, "LLM": 0.9,
                   "Video": 0.6, "Project": 0.7, "Paper": 0.5},
     "sources": {
         "github": {"enabled": True, "query": "ai agent", "per_page": 20},
-        "rss": {"enabled": True, "feeds": []},
+        "rss": {"enabled": True, "feeds": DEFAULT_RSS_FEEDS},
         "arxiv": {"enabled": True, "query": "cat:cs.AI OR cat:cs.CL", "max_results": 10},
         "hackernews": {"enabled": True, "query": "AI agent", "hits_per_page": 20},
         "v2ex": {"enabled": True},
         "reddit": {"enabled": True, "subreddits": ["MachineLearning", "programming"], "limit": 15},
         "video": {"enabled": True, "query": "AI Agent 教程", "max_results": 10},
         "favorites": {"enabled": True, "file": "data/favorites.json"},
+        "huggingface": {"enabled": True, "papers_limit": 10, "models_limit": 10},
+        "mcp_registry": {"enabled": True, "limit": 15},
+        "producthunt": {"enabled": True, "limit": 15},
+        "courses": {"enabled": True, "limit": 20},
+        "jobs": {"enabled": True, "limit_per_source": 30},
+        "certs": {"enabled": True},
+        "github_releases": {"enabled": True, "per_repo": 2},
     },
     "database": "data/learning_router.db",
     "brief": {"top_n": 10},

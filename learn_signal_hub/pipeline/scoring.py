@@ -13,13 +13,33 @@ from ..models import LearningItem, safe_float
 DEFAULT_INTERESTS = ["AI", "Agent", "RAG", "Python", "Video", "Project"]
 
 
+# 长效条目（课程/证书）衰减更慢：目录信息以月计仍然有效
+_HALF_LIFE_DAYS = {"course": 90.0, "cert": 180.0, "job": 21.0, "paper": 21.0}
+
+
 def freshness_score(item: LearningItem, now: datetime | None = None) -> float:
     dt = item.published_dt()
     if dt is None:
-        return 0.3
+        return 0.5 if item.item_type in ("course", "cert") else 0.3
     now = now or datetime.now(timezone.utc)
     days = max(0.0, (now - dt).total_seconds() / 86400)
-    return math.exp(-days / 14)  # 两周左右衰减到约 37%
+    return math.exp(-days / _HALF_LIFE_DAYS.get(item.item_type, 14.0))
+
+
+def type_bonus(item: LearningItem, interests=None) -> float:
+    """类型修正：可立即动手学的加分，退役证书降权避坑，岗位按技能交集加分。"""
+    bonus = 0.0
+    if item.item_type == "tool":
+        bonus += 0.05
+    elif item.item_type == "course":
+        bonus += 0.05
+    elif item.item_type == "cert":
+        bonus += -0.08 if item.extra.get("status") == "retired" else 0.03
+    elif item.item_type == "job":
+        wanted = set(interests) if isinstance(interests, (list, tuple, set)) else set(interests or [])
+        hits = len(set(item.job_skills) & wanted) if wanted else len(item.job_skills)
+        bonus += min(0.10, 0.03 * hits)
+    return bonus
 
 
 def relevance_score(item: LearningItem, interests: list[str] | dict[str, float] | None = None) -> float:
@@ -61,7 +81,8 @@ def score_item(item: LearningItem, interests: list[str] | dict[str, float] | Non
     relevant = relevance_score(item, interests)
     runnable = 0.15 if item.source_type == "project" and item.extra.get("language") else 0.0
     personal = personal_score(item, personal_weights)
-    return round(0.35 * heat + 0.30 * fresh + 0.35 * relevant + runnable + personal, 4)
+    return round(0.35 * heat + 0.30 * fresh + 0.35 * relevant + runnable
+                 + type_bonus(item, interests) + personal, 4)
 
 
 def rank_items(items: list[LearningItem],

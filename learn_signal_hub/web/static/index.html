@@ -41,13 +41,17 @@
     <button id="collect">采集离线样例</button>
     <button id="briefBtn">📰 每日简报</button>
     <button id="pathBtn">🗺️ 学习路径</button>
+    <button id="radarBtn">📈 岗位技能雷达</button>
+    <button id="sourcesBtn">🩺 来源健康</button>
   </div>
+  <div class="tags" id="channels"></div>
   <div class="tags" id="tags"></div>
   <div id="view"><div class="grid" id="grid"></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let activeTag="",favOnly=false,mode="list";
+let activeTag="",activeType="",favOnly=false,mode="list";
+const TYPE_LABELS={news:"资讯",paper:"论文",project:"项目",course:"课程",cert:"证书",job:"岗位",tool:"工具/模型",video:"视频"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>{try{const p=new URL(String(u??""));return(p.protocol==="http:"||p.protocol==="https:")?esc(p.href):"#"}catch(e){return"#"}};
 async function api(path,opts){const r=await fetch(path,opts);if(!r.ok)throw new Error(await r.text());return r.json();}
@@ -56,13 +60,16 @@ async function loadStats(){const s=await api("/api/stats");
   const sel=$("source");const cur=sel.value;
   sel.innerHTML='<option value="">全部来源</option>'+Object.keys(s.by_source).map(k=>`<option>${esc(k)}</option>`).join("");
   sel.value=cur;
+  $("channels").innerHTML='<button class="tag '+(activeType===""?"active":"")+'" data-type="">全部频道</button>'+
+    Object.entries(TYPE_LABELS).map(([k,label])=>`<button class="tag ${k===activeType?'active':''}" data-type="${k}">${label} ${(s.by_type||{})[k]||0}</button>`).join("");
+  document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{activeType=b.dataset.type;mode="list";load();});
   $("tags").innerHTML=Object.entries(s.tags).slice(0,24).map(([t,n])=>
     `<button class="tag ${t===activeTag?'active':''}" data-tag="${esc(t)}">${esc(t)} ${n}</button>`).join("");
   document.querySelectorAll(".tag").forEach(b=>b.onclick=()=>{activeTag=activeTag===b.dataset.tag?"":b.dataset.tag;load();});
 }
 async function load(){
   if(mode!=="list")return;
-  const p=new URLSearchParams({search:$("q").value,tag:activeTag,source:$("source").value,limit:100});
+  const p=new URLSearchParams({search:$("q").value,tag:activeTag,source:$("source").value,item_type:activeType,limit:100});
   if(favOnly)p.set("favorite","1");
   const {items}=await api("/api/items?"+p);
   $("view").innerHTML=items.length?`<div class="grid">${items.map(card).join("")}</div>`
@@ -71,7 +78,7 @@ async function load(){
 }
 function card(i){return `<article class="card ${i.read?'read':''}">
   <a href="${safeUrl(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
-  <div class="meta">${esc(i.source)} · ${esc(i.source_type)} · 热度 ${i.heat} · 分数 ${i.score}${i.author?" · "+esc(i.author):""}</div>
+  <div class="meta">${esc(TYPE_LABELS[i.item_type]||i.item_type||"")} · ${esc(i.platform||i.source)} · 热度 ${i.heat} · 分数 ${i.score}${i.author?" · "+esc(i.author):""}${i.item_type==="job"&&i.job_skills&&i.job_skills.length?" · 技能："+esc(i.job_skills.join("、")):""}</div>
   <div class="summary">${esc(i.summary||"暂无摘要，打开原文看看。")}</div>
   <div class="chips">${(i.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
   <div class="actions">
@@ -97,6 +104,11 @@ $("favOnly").onclick=e=>{favOnly=!favOnly;e.target.classList.toggle("active",fav
 $("collect").onclick=async()=>{await api("/api/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sample:true})});mode="list";load();};
 $("briefBtn").onclick=async()=>{mode="brief";const b=await api("/api/brief");
   $("view").innerHTML=`<pre>${esc(b.markdown)}</pre>`;};
+$("radarBtn").onclick=async()=>{mode="radar";const d=await api("/api/radar");
+  $("view").innerHTML=d.radar.length?`<pre>岗位技能雷达（基于 ${d.jobs} 条岗位信号）\n\n${esc(d.radar.map(r=>`${r.skill}：${r.mentions} 次提及（${Math.round(r.share*100)}%）`).join("\n"))}</pre>`
+    :'<div class="empty">暂无岗位信号：先采集岗位源（jobs）。</div>';};
+$("sourcesBtn").onclick=async()=>{mode="sources";const d=await api("/api/sources");
+  $("view").innerHTML=`<pre>${esc(d.sources.map(s=>`${s.healthy?"✅":"⚠️"} ${s.source}：库中 ${s.items} 条${s.last_ok_at?"，最近成功 "+s.last_ok_at:""}${s.last_error?"，最近失败："+s.last_error:""}`).join("\n")||"暂无来源记录")}</pre>`;};
 $("pathBtn").onclick=async()=>{mode="path";const topic=prompt("学习路径主题（留空为全部）：","AI")??"";
   const {path}=await api("/api/path?topic="+encodeURIComponent(topic));
   $("view").innerHTML=path.length?`<pre>${esc(path.map(s=>`第 ${s.step} 步（${s.difficulty}）${s.title}\n  ${s.url}\n  目标：${s.goal}`).join("\n\n"))}</pre>`

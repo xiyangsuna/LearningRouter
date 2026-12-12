@@ -13,9 +13,16 @@ from pathlib import Path
 
 from ..collectors import collect_all
 from ..collectors.rss_aggregator import dedup_items, tag_item
-from ..models import LearningItem
-from .learning import make_card, project_ideas
+from ..models import ITEM_TYPE_LABELS, LearningItem
+from ..skills import job_radar
+from .learning import LEARNABLE_TYPES, make_card, project_ideas
 from .scoring import rank_items
+
+# 简报频道小节顺序与标题（岗位雷达单独成节）
+BRIEF_CHANNELS = [
+    ("news", "今日资讯"), ("paper", "今日论文"), ("project", "今日项目"),
+    ("tool", "今日工具与模型"), ("video", "今日视频"),
+]
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,9 +48,36 @@ def render_brief(items: list[LearningItem],
              "## 今日学习信号", ""]
     for rank, (item, score) in enumerate(ranked, 1):
         tags = "、".join(item.tags) if item.tags else "未分类"
-        lines.append(f"{rank}. **[{item.title}]({item.url})**（{item.source} · {tags} · 分数 {score}）")
+        lines.append(f"{rank}. **[{item.title}]({item.url})**（{item.platform or item.source} · "
+                     f"{ITEM_TYPE_LABELS.get(item.item_type, item.item_type)} · {tags} · 分数 {score}）")
         if item.summary:
             lines.append(f"   - {item.summary}")
+    # 分频道小节：按类型取各自 Top 3（岗位走雷达、课程证书单独成节）
+    all_ranked = rank_items(items, interests, personal_weights=personal_weights)
+    for item_type, heading in BRIEF_CHANNELS:
+        channel = [(i, s) for i, s in all_ranked if i.item_type == item_type][:3]
+        if not channel:
+            continue
+        lines += ["", f"## {heading}", ""]
+        for item, score in channel:
+            lines.append(f"- **[{item.title}]({item.url})**（{item.platform or item.source} · 分数 {score}）")
+            if item.summary:
+                lines.append(f"  - {item.summary}")
+    radar = job_radar(items)
+    if radar:
+        job_total = sum(1 for i in items if i.item_type == "job")
+        lines += ["", "## 岗位技能雷达", "",
+                  f"近 {job_total} 条岗位信号中，技能需求 Top {len(radar)}（学什么先看市场要什么）：", ""]
+        for row in radar:
+            lines.append(f"- **{row['skill']}**：{row['mentions']} 次提及（{row['share']:.0%}）")
+    courses_certs = [(i, s) for i, s in all_ranked if i.item_type in ("course", "cert")][:5]
+    if courses_certs:
+        lines += ["", "## 课程与证书动态", ""]
+        for item, score in courses_certs:
+            note = ""
+            if item.item_type == "cert" and item.extra.get("status") == "retired":
+                note = f"（⚠ 已退役，替代：{item.extra.get('replaced_by', '')}）"
+            lines.append(f"- **[{item.title}]({item.url})**（{item.platform or item.source}{note}）")
     lines += ["", "## 按主题分组", ""]
     groups: dict[str, list[str]] = defaultdict(list)
     for item, _ in ranked:
@@ -52,7 +86,8 @@ def render_brief(items: list[LearningItem],
     for tag in sorted(groups):
         lines.append(f"- **{tag}**：{'；'.join(groups[tag])}")
     lines += ["", "## 学习卡片（精选前 3 条）", ""]
-    for item, _ in ranked[:3]:
+    learnable_ranked = [(i, s) for i, s in all_ranked if i.item_type in LEARNABLE_TYPES]
+    for item, _ in learnable_ranked[:3]:
         card = make_card(item)
         lines += [f"### {card['title']}", "",
                   f"- 一句话：{card['one_liner']}",

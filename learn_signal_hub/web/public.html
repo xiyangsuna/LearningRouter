@@ -40,13 +40,31 @@ ol.brief a,ol.path a{color:var(--accent);text-decoration:none}ol.brief a:hover,o
 details pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;overflow:auto}
 footer{color:var(--muted);font-size:13px;padding:24px 16px 40px}
 .empty{color:var(--muted);padding:32px 0;text-align:center}
+.channels{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.channel{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+.channel:hover{border-color:var(--accent)}
+.channel.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.radar-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.radar-row .skill{width:110px;font-weight:600}
+.radar-row .bar{flex:1;height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
+.radar-row .fill{height:100%;background:var(--accent)}
+.radar-row .num{color:var(--muted);font-size:12px;width:120px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+tr.retired td{color:var(--muted);text-decoration:line-through}
+tr.retired td.keep{text-decoration:none}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.health-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.health-item .err{color:#b45309;font-size:12px}
+.badge.type{color:var(--accent);border-color:var(--accent)}
+.badge.retired{color:#b45309;border-color:#b45309}
 code{background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-size:13px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>🧭 LearningRouter<span class="tag">公开版</span></h1>
-<p class="sub">个人学习聚合平台：把各个地方的学习信息聚合进来，处理成学习卡片、每日简报和学习路径。不是新闻聚合，是学习信号聚合。</p>
+<p class="sub">全平台学习信息中枢：聚合资讯、论文、项目、课程、证书、岗位信号、工具/模型、视频，处理成学习卡片、每日简报、学习路径与岗位技能雷达。不是新闻聚合，是学习信号聚合。</p>
 <p class="meta" id="meta">正在加载数据…</p>
 <div class="stats" id="stats"></div>
 </div></header>
@@ -56,12 +74,14 @@ code{background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-size:1
 <input type="search" id="q" placeholder="搜索标题、摘要、标签…" aria-label="搜索">
 <select id="tagSel" aria-label="按标签过滤"><option value="">全部标签</option></select>
 <select id="srcSel" aria-label="按来源过滤"><option value="">全部来源</option></select>
+<select id="platSel" aria-label="按平台过滤"><option value="">全部平台</option></select>
 <select id="sortSel" aria-label="排序">
 <option value="score">按评分</option><option value="time">按时间</option><option value="heat">按热度</option>
 </select>
 <label><input type="checkbox" id="favOnly"> 只看收藏</label>
 <label><input type="checkbox" id="hideRead"> 隐藏已读</label>
 </div>
+<nav class="channels" id="channels" aria-label="信息频道"></nav>
 <p class="small" id="count"></p>
 <div class="grid" id="grid"></div>
 <p class="empty" id="empty" hidden>没有符合条件的条目，换个关键词或清掉过滤试试。</p>
@@ -78,6 +98,32 @@ code{background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-size:1
 <h2>🗺️ 学习路径</h2>
 <p class="small">按难度从入门到高级排序，照着一步步学。</p>
 <ol class="path" id="pathList"></ol>
+</section>
+
+<section class="block" id="radarBlock">
+<h2>📈 岗位技能雷达</h2>
+<p class="small">来自 HN Who is Hiring / Remote OK / Arbeitnow 的岗位信号：市场在要什么技能，学习就优先补什么。</p>
+<div id="radarList"></div>
+</section>
+
+<section class="block" id="certBlock">
+<h2>🎓 证书目录</h2>
+<p class="small">主流 AI / 云 / Java 认证一览（含退役避坑标注）。官方链接为准，报考前请核对颁发机构页面。</p>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>证书</th><th>颁发机构</th><th>级别</th><th>有效期</th><th>技能</th><th>状态</th></tr></thead>
+<tbody id="certBody"></tbody>
+</table></div>
+</section>
+
+<section class="block" id="courseBlock">
+<h2>📚 课程频道</h2>
+<div class="grid" id="courseGrid"></div>
+</section>
+
+<section class="block" id="healthBlock">
+<h2>🩺 来源健康</h2>
+<p class="small">每个信息源本轮聚合到的条数；降级为离线样例的源会如实标注。</p>
+<div class="health-grid" id="healthGrid"></div>
 </section>
 </main>
 
@@ -100,7 +146,8 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify([...v]))}catch(e){}}
 };
 let favs=store.get("lr_favorites"), reads=store.get("lr_read");
-let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{}};
+let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{},channels:[],job_radar:[],certs:[],courses:[],source_health:[]};
+let activeChannel="";
 
 function fmtTime(iso){if(!iso)return"";const d=new Date(iso);return isNaN(d)?iso:d.toLocaleString("zh-CN",{hour12:false})}
 
@@ -114,18 +161,54 @@ function renderMeta(){
 }
 
 function fillFilters(){
-  const tags={},srcs={};
-  DATA.items.forEach(i=>{(i.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1);srcs[i.source]=(srcs[i.source]||0)+1});
+  const tags={},srcs={},plats={};
+  DATA.items.forEach(i=>{(i.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1);srcs[i.source]=(srcs[i.source]||0)+1;if(i.platform)plats[i.platform]=(plats[i.platform]||0)+1});
   const fill=(sel,obj)=>{Object.keys(obj).sort((a,b)=>obj[b]-obj[a]).forEach(k=>{
     const o=document.createElement("option");o.value=k;o.textContent=k+" ("+obj[k]+")";sel.appendChild(o)})};
-  fill($("tagSel"),tags);fill($("srcSel"),srcs);
+  fill($("tagSel"),tags);fill($("srcSel"),srcs);fill($("platSel"),plats);
+}
+
+function renderChannels(){
+  const chans=DATA.channels||[];
+  const all='<button class="channel'+(activeChannel===""?" on":"")+'" data-channel="">全部 ('+(DATA.items||[]).length+')</button>';
+  $("channels").innerHTML=all+chans.map(c=>'<button class="channel'+(activeChannel===c.item_type?" on":"")+'" data-channel="'+esc(c.item_type)+'">'+esc(c.label)+" ("+c.count+")</button>").join("");
+}
+
+function renderRadar(){
+  const rows=DATA.job_radar||[];
+  $("radarList").innerHTML=rows.length?rows.map(r=>
+    '<div class="radar-row"><span class="skill">'+esc(r.skill)+'</span><span class="bar"><span class="fill" style="display:block;width:'+Math.round((r.share||0)*100)+'%"></span></span><span class="num">'+r.mentions+' 次提及 · '+Math.round((r.share||0)*100)+'%</span></div>').join("")
+    :'<p class="small">暂无岗位信号，下一轮采集后更新。</p>';
+}
+
+function renderCerts(){
+  $("certBody").innerHTML=(DATA.certs||[]).map(c=>{
+    const retired=c.status==="retired";
+    return '<tr class="'+(retired?"retired":"")+'"><td class="keep"><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a></td><td>'+esc(c.issuer)+'</td><td>'+esc(c.level)+'</td><td>'+esc(c.validity)+'</td><td>'+esc((c.skills||[]).join("、"))+'</td><td class="keep">'+(retired?"⚠ 已退役"+(c.replaced_by?"，替代："+esc(c.replaced_by):""):"在考")+'</td></tr>'}).join("");
+}
+
+function renderCourses(){
+  $("courseGrid").innerHTML=(DATA.courses||[]).slice(0,12).map(i=>
+    '<article class="card"><div class="badges"><span class="badge src">'+esc(i.platform||i.source)+'</span><span class="badge score">评分 '+esc(i.score)+'</span>'+(i.meta&&i.meta.free?'<span class="badge">免费</span>':"")+'</div>'+
+    '<h3><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a></h3><p>'+esc(i.one_liner||i.summary||"")+'</p>'+
+    (i.meta&&i.meta.duration_minutes?'<p class="small">时长约 '+esc(i.meta.duration_minutes)+' 分钟</p>':"")+'</article>').join("")
+    ||'<p class="small">暂无课程数据。</p>';
+}
+
+function renderHealth(){
+  $("healthGrid").innerHTML=(DATA.source_health||[]).map(h=>
+    '<div class="health-item"><strong>'+esc(h.source)+'</strong> · '+h.items+' 条'+
+    (h.degraded?'<div class="err">⚠ 本轮降级样例：'+esc(h.error||"")+'</div>':"")+
+    '<div class="small">'+esc((h.types||[]).join("、"))+'</div></div>').join("");
 }
 
 function visibleItems(){
-  const q=$("q").value.trim().toLowerCase(),tag=$("tagSel").value,src=$("srcSel").value,sort=$("sortSel").value;
+  const q=$("q").value.trim().toLowerCase(),tag=$("tagSel").value,src=$("srcSel").value,plat=$("platSel").value,sort=$("sortSel").value;
   let items=DATA.items.filter(i=>{
+    if(activeChannel&&i.item_type!==activeChannel)return false;
     if(tag&&!(i.tags||[]).includes(tag))return false;
     if(src&&i.source!==src)return false;
+    if(plat&&i.platform!==plat)return false;
     if($("favOnly").checked&&!favs.has(i.id))return false;
     if($("hideRead").checked&&reads.has(i.id))return false;
     if(q){const hay=(i.title+" "+(i.summary||"")+" "+(i.one_liner||"")+" "+(i.tags||[]).join(" ")+" "+i.source).toLowerCase();
@@ -143,7 +226,10 @@ function renderCards(){
   $("empty").hidden=items.length>0;
   $("grid").innerHTML=items.map(i=>{
     const fav=favs.has(i.id),read=reads.has(i.id);
-    const badges=['<span class="badge src">'+esc(i.source)+"</span>",
+    const retired=i.meta&&i.meta.status==="retired";
+    const badges=['<span class="badge type">'+esc(i.item_type_label||i.item_type||"")+"</span>",
+      '<span class="badge src">'+esc(i.platform||i.source)+"</span>",
+      (retired?'<span class="badge retired">⚠ 已退役</span>':""),
       '<span class="badge src">'+esc(i.difficulty||"")+"</span>",
       '<span class="badge score">评分 '+esc(i.score)+"</span>"]
       .concat((i.tags||[]).map(t=>'<button class="badge" data-tag="'+esc(t)+'">'+esc(t)+"</button>")).join("");
@@ -171,6 +257,8 @@ function renderBrief(){
 }
 
 document.addEventListener("click",e=>{
+  const chBtn=e.target.closest("[data-channel]");
+  if(chBtn){activeChannel=chBtn.dataset.channel;renderChannels();renderCards();return}
   const tagBtn=e.target.closest("[data-tag]");
   if(tagBtn){$("tagSel").value=tagBtn.dataset.tag;renderCards();window.scrollTo({top:0,behavior:"smooth"});return}
   const btn=e.target.closest("[data-act]");if(!btn)return;
@@ -179,11 +267,11 @@ document.addEventListener("click",e=>{
   else{reads.has(id)?reads.delete(id):reads.add(id);store.set("lr_read",reads)}
   renderMeta();renderCards();
 });
-["q","tagSel","srcSel","sortSel","favOnly","hideRead"].forEach(id=>{
+["q","tagSel","srcSel","platSel","sortSel","favOnly","hideRead"].forEach(id=>{
   $(id).addEventListener("input",renderCards);$(id).addEventListener("change",renderCards)});
 
 fetch("data.json").then(r=>{if(!r.ok)throw new Error("data.json "+r.status);return r.json()})
-  .then(d=>{DATA=d;renderMeta();fillFilters();renderCards();renderBrief()})
+  .then(d=>{DATA=d;renderMeta();fillFilters();renderChannels();renderCards();renderBrief();renderRadar();renderCerts();renderCourses();renderHealth()})
   .catch(err=>{$("meta").textContent="数据加载失败："+err.message+"。请确认 data.json 与本页面在同一目录。"});
 </script>
 </body>

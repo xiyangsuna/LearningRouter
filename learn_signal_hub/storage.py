@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .models import LearningItem
+from .models import LearningItem, item_type_for, platform_for
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT / "data" / "learning_router.db"
@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS items (
     source TEXT, source_type TEXT, summary TEXT, author TEXT,
     tags_json TEXT DEFAULT '[]', published_at TEXT,
     heat REAL DEFAULT 0, extra_json TEXT DEFAULT '{}',
+    platform TEXT DEFAULT '', item_type TEXT DEFAULT '',
+    skills_json TEXT DEFAULT '[]', job_skills_json TEXT DEFAULT '[]',
     favorite INTEGER DEFAULT 0, read INTEGER DEFAULT 0,
     feedback INTEGER DEFAULT 0,
     created_at TEXT, updated_at TEXT
@@ -36,6 +38,15 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 CREATE INDEX IF NOT EXISTS idx_items_source ON items(source);
 CREATE INDEX IF NOT EXISTS idx_notes_item ON notes(item_id);
+CREATE TABLE IF NOT EXISTS source_health (
+    source TEXT PRIMARY KEY, last_ok_at TEXT, last_error TEXT,
+    last_count INTEGER DEFAULT 0, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS job_signals (
+    day TEXT NOT NULL, skill TEXT NOT NULL,
+    mentions INTEGER DEFAULT 0, total INTEGER DEFAULT 0,
+    PRIMARY KEY (day, skill)
+);
 """
 
 
@@ -67,7 +78,30 @@ class LearningStore:
         # Web 服务是多线程的，单连接共用必须串行化，否则并发写会互相干扰
         self._lock = threading.RLock()
         self.conn.executescript(SCHEMA)
+        self._migrate()
         self.conn.commit()
+
+    def _migrate(self) -> None:
+        """旧库兼容迁移：给已存在的 items 表补全平台新列（幂等）。"""
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(items)")}
+        for name, ddl in (("platform", "TEXT DEFAULT ''"),
+                          ("item_type", "TEXT DEFAULT ''"),
+                          ("skills_json", "TEXT DEFAULT '[]'"),
+                          ("job_skills_json", "TEXT DEFAULT '[]'")):
+            if name not in cols:
+                self.conn.execute(f"ALTER TABLE items ADD COLUMN {name} {ddl}")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_type ON items(item_type)")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_platform ON items(platform)")
+        # 回填迁移前旧行：item_type/platform 为空时按 source_type/source 推导落库，
+        # 保证 stats 分组与 item_type 过滤对旧数据也正确
+        rows = self.conn.execute(
+            "SELECT id, source, source_type, item_type, platform FROM items "
+            "WHERE item_type='' OR item_type IS NULL OR platform='' OR platform IS NULL").fetchall()
+        for row in rows:
+            self.conn.execute(
+                "UPDATE items SET item_type=?, platform=? WHERE id=?",
+                (row["item_type"] or item_type_for(row["source_type"] or "", row["source"] or ""),
+                 row["platform"] or platform_for(row["source"] or ""), row["id"]))
 
     def close(self) -> None:
         self.conn.close()
@@ -87,6 +121,10 @@ class LearningStore:
         """
         with self._lock:
             normalized = item.normalized_url or None
+            if normalized and item.item_type == "cert" and item.extra.get("code"):
+                # 同一颁发机构页面挂多张证书（如 AI-102 退役/AI-103 在考共用微软证书页）：
+                # 去重键按考试代码区分，两张证书分别入库不合并
+                normalized = f"{normalized}::cert::{item.extra['code']}"
             if normalized:
                 row = self.conn.execute(
                     "SELECT id FROM items WHERE id=? OR normalized_url=?",
@@ -102,24 +140,32 @@ class LearningStore:
                     "UPDATE items SET title=?, url=?, source_type=?, summary=?, "
                     "author=CASE WHEN ?<>'' THEN ? ELSE author END, tags_json=?, "
                     "published_at=CASE WHEN ?<>'' THEN ? ELSE published_at END, "
-                    "heat=?, extra_json=?, favorite=MAX(favorite, ?), updated_at=? "
+                    "heat=?, extra_json=?, platform=?, item_type=?, skills_json=?, "
+                    "job_skills_json=?, favorite=MAX(favorite, ?), updated_at=? "
                     "WHERE id=?",
                     (item.title, item.url, item.source_type, item.summary,
                      item.author, item.author,
                      json.dumps(item.tags, ensure_ascii=False),
                      item.published_at, item.published_at, item.heat,
-                     json.dumps(item.extra, ensure_ascii=False), favorite,
+                     json.dumps(item.extra, ensure_ascii=False),
+                     item.platform, item.item_type,
+                     json.dumps(item.skills, ensure_ascii=False),
+                     json.dumps(item.job_skills, ensure_ascii=False), favorite,
                      now, row["id"]))
                 self.conn.commit()
                 return False
             self.conn.execute(
                 "INSERT INTO items (id, normalized_url, title, url, source, source_type, "
                 "summary, author, tags_json, published_at, heat, extra_json, favorite, "
-                "created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "created_at, updated_at, platform, item_type, skills_json, job_skills_json) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (item.id, normalized, item.title, item.url, item.source,
                  item.source_type, item.summary, item.author,
                  json.dumps(item.tags, ensure_ascii=False), item.published_at, item.heat,
-                 json.dumps(item.extra, ensure_ascii=False), favorite, now, now))
+                 json.dumps(item.extra, ensure_ascii=False), favorite, now, now,
+                 item.platform, item.item_type,
+                 json.dumps(item.skills, ensure_ascii=False),
+                 json.dumps(item.job_skills, ensure_ascii=False)))
             self.conn.commit()
             return True
 
@@ -132,6 +178,14 @@ class LearningStore:
         data = dict(row)
         data["tags"] = _loads(data.pop("tags_json"), [])
         data["extra"] = _loads(data.pop("extra_json"), {})
+        data["skills"] = _loads(data.pop("skills_json", "[]"), [])
+        data["job_skills"] = _loads(data.pop("job_skills_json", "[]"), [])
+        data.setdefault("platform", "")
+        data.setdefault("item_type", "")
+        if not data["item_type"]:  # 迁移前旧行：按 source_type 推导，与模型层一致
+            data["item_type"] = item_type_for(data.get("source_type") or "", data.get("source") or "")
+        if not data["platform"]:
+            data["platform"] = platform_for(data.get("source") or "")
         data["favorite"] = bool(data["favorite"])
         data["read"] = bool(data["read"])
         return data
@@ -142,7 +196,11 @@ class LearningStore:
                             source_type=d["source_type"] or "article",
                             summary=d["summary"] or "", author=d["author"] or "",
                             tags=d["tags"], published_at=d["published_at"] or "",
-                            heat=d["heat"] or 0.0, extra=d["extra"])
+                            heat=d["heat"] or 0.0, extra=d["extra"],
+                            platform=d.get("platform") or "",
+                            item_type=d.get("item_type") or "",
+                            skills=d.get("skills") or [],
+                            job_skills=d.get("job_skills") or [])
         item.extra.update({"favorite": d["favorite"], "read": d["read"],
                            "feedback": d["feedback"], "db_id": d["id"]})
         return item
@@ -161,7 +219,7 @@ class LearningStore:
 
     def list_items(self, search: str = "", tag: str = "", source: str = "",
                    favorite: bool | None = None, read: bool | None = None,
-                   limit: int = 100) -> list[dict]:
+                   limit: int = 100, item_type: str = "", platform: str = "") -> list[dict]:
         if limit is not None and int(limit) <= 0:
             return []
         sql, params = "SELECT * FROM items WHERE 1=1", []
@@ -175,6 +233,12 @@ class LearningStore:
         if source:
             sql += " AND source=?"
             params.append(source)
+        if item_type:
+            sql += " AND item_type=?"
+            params.append(item_type)
+        if platform:
+            sql += " AND platform=?"
+            params.append(platform)
         if favorite is not None:
             sql += " AND favorite=?"; params.append(int(favorite))
         if read is not None:
@@ -205,7 +269,12 @@ class LearningStore:
         tags: Counter = Counter()
         for r in self.conn.execute("SELECT tags_json FROM items"):
             tags.update(_loads(r["tags_json"], []))
+        by_type = {r["item_type"]: r["c"] for r in self.conn.execute(
+            "SELECT item_type, COUNT(*) c FROM items GROUP BY item_type")}
+        by_platform = {r["platform"]: r["c"] for r in self.conn.execute(
+            "SELECT platform, COUNT(*) c FROM items GROUP BY platform")}
         return {"total": self.count(), "by_source": by_source,
+                "by_type": by_type, "by_platform": by_platform,
                 "tags": dict(tags.most_common()),
                 "favorites": self.conn.execute(
                     "SELECT COUNT(*) c FROM items WHERE favorite=1").fetchone()["c"],
@@ -251,6 +320,65 @@ class LearningStore:
         with self._lock:
             return [dict(r) for r in self.conn.execute(
                 "SELECT * FROM notes WHERE item_id=? ORDER BY id", (item_id,))]
+
+    # ---------- 来源健康 / 岗位信号 ----------
+    def record_source_health(self, source: str, ok: bool, count: int = 0,
+                             error: str = "") -> None:
+        now = _now()
+        with self._lock:
+            self.conn.execute(
+                "INSERT INTO source_health (source, last_ok_at, last_error, last_count, updated_at) "
+                "VALUES (?,?,?,?,?) ON CONFLICT(source) DO UPDATE SET "
+                "last_ok_at=CASE WHEN excluded.last_ok_at<>'' THEN excluded.last_ok_at ELSE source_health.last_ok_at END, "
+                "last_error=excluded.last_error, last_count=excluded.last_count, "
+                "updated_at=excluded.updated_at",
+                (source, now if ok else "", "" if ok else str(error)[:500],
+                 int(count), now))
+            self.conn.commit()
+
+    def source_health(self) -> list[dict]:
+        with self._lock:
+            rows = {r["source"]: dict(r) for r in self.conn.execute(
+                "SELECT * FROM source_health")}
+            counts = {r["source"]: r["c"] for r in self.conn.execute(
+                "SELECT source, COUNT(*) c FROM items GROUP BY source")}
+            latest = {r["source"]: r["m"] for r in self.conn.execute(
+                "SELECT source, MAX(published_at) m FROM items GROUP BY source")}
+        out = []
+        for source in sorted(set(rows) | set(counts)):
+            row = rows.get(source, {})
+            out.append({"source": source, "items": counts.get(source, 0),
+                        "last_ok_at": row.get("last_ok_at", ""),
+                        "last_error": row.get("last_error", ""),
+                        "last_count": row.get("last_count", 0),
+                        "latest_published_at": latest.get(source, "") or "",
+                        "healthy": not row.get("last_error")})
+        return out
+
+    def record_job_signals(self, day: str, counts, total: int) -> None:
+        with self._lock:
+            for skill, mentions in dict(counts).items():
+                self.conn.execute(
+                    "INSERT INTO job_signals (day, skill, mentions, total) VALUES (?,?,?,?) "
+                    "ON CONFLICT(day, skill) DO UPDATE SET mentions=excluded.mentions, total=excluded.total",
+                    (day, skill, int(mentions), int(total)))
+            self.conn.commit()
+
+    def job_radar(self, days: int = 30, top_n: int = 12) -> list[dict]:
+        """近 N 天岗位技能雷达；无历史表数据时回退到当前岗位条目现算。"""
+        from datetime import date, timedelta
+        from .skills import job_radar as _radar
+        since = (date.today() - timedelta(days=max(1, int(days)))).isoformat()
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT skill, SUM(mentions) m, MAX(total) t FROM job_signals "
+                "WHERE day>=? GROUP BY skill ORDER BY m DESC LIMIT ?",
+                (since, max(1, int(top_n)))).fetchall()
+        if rows:
+            total = max((r["t"] or 0) for r in rows) or 1
+            return [{"skill": r["skill"], "mentions": r["m"],
+                     "share": round(r["m"] / total, 3)} for r in rows]
+        return _radar(self.all_learning_items(limit=1000), top_n=top_n)
 
     # ---------- 个人化信号 ----------
     def personal_tag_weights(self) -> dict[str, float]:

@@ -18,11 +18,12 @@ python3 -m learn_signal_hub.cli serve --port 8000  # 打开 http://127.0.0.1:800
 ## 日常流程
 
 1. **采集**：`collect` 联网采集全部启用信息源并入库去重；`collect --sample` 用离线样例；`collect --source arxiv --source hackernews` 只采指定源。
-2. **看简报**：`brief` 输出 Markdown 每日简报（今日信号、主题分组、学习卡片、3 个小项目建议）；`brief --output output/brief.md` 写文件。
-3. **收藏与反馈**：网页仪表盘里点收藏/已读/👍/👎/笔记，或 CLI `add <url> --title ... --tags AI,Python`。反馈会反哺排序：喜欢的同类内容往前排，不喜欢的往后排。
-4. **学习路径**：`path --topic AI` 按难度（入门→进阶→高级）生成路径；网页里点「学习路径」也可看。
-5. **导出**：`export --format md|json|csv|html --output <文件>`（html 为浏览器书签格式）。
-6. **订阅迁移**：`import-opml <文件>` 导入 FreshRSS/Miniflux/Feedly 导出的 OPML（`--dry-run` 预览），`export-opml` 导出当前订阅。
+2. **看简报**：`brief` 输出 Markdown 每日简报（今日信号、分频道小节：今日资讯/论文/项目/工具与模型/视频、岗位技能雷达、课程与证书动态、主题分组、学习卡片、3 个小项目建议）；`brief --output output/brief.md` 写文件。
+3. **看市场要什么技能**：`radar` 输出岗位技能雷达（近 30 天岗位信号的技能提及排行，`--sample` 离线样例、`--days N` 改窗口）；网页仪表盘与公网页面也有雷达视图。学什么先看市场要什么，再用 `path --topic <技能>` 排学习路径。
+4. **收藏与反馈**：网页仪表盘里点收藏/已读/👍/👎/笔记，或 CLI `add <url> --title ... --tags AI,Python`。反馈会反哺排序：喜欢的同类内容往前排，不喜欢的往后排。
+5. **学习路径**：`path --topic AI` 按难度（入门→进阶→高级）生成路径；网页里点「学习路径」也可看。
+6. **导出**：`export --format md|json|csv|html --output <文件>`（html 为浏览器书签格式）。
+7. **订阅迁移**：`import-opml <文件>` 导入 FreshRSS/Miniflux/Feedly 导出的 OPML（`--dry-run` 预览），`export-opml` 导出当前订阅。
 
 ## 个人收藏导入
 
@@ -41,6 +42,11 @@ python3 -m learn_signal_hub.cli serve --port 8000  # 打开 http://127.0.0.1:800
 
 ```bash
 python3 -m learn_signal_hub.collectors.github_trending --query "ai agent"
+python3 -m learn_signal_hub.collectors.huggingface --sample
+python3 -m learn_signal_hub.collectors.jobs --sample
+python3 -m learn_signal_hub.collectors.certs --sample
+python3 -m learn_signal_hub.collectors.courses --sample
+python3 -m learn_signal_hub.collectors.mcp_registry --sample
 python3 -m learn_signal_hub.collectors.rss_aggregator --url https://example.com/feed.xml
 python3 -m learn_signal_hub.collectors.arxiv --query "cat:cs.CL"
 python3 -m learn_signal_hub.collectors.hackernews --query "LLM"

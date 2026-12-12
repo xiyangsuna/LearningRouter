@@ -54,6 +54,44 @@ def normalize_url(url: str) -> str:
     return urlunparse((scheme, host, path, "", urlencode(query), ""))
 
 
+# 全平台八类信息（item_type）：资讯/论文/项目/课程/证书/岗位/工具模型/视频
+ITEM_TYPES = ("news", "paper", "project", "course", "cert", "job", "tool", "video")
+ITEM_TYPE_LABELS = {"news": "资讯", "paper": "论文", "project": "项目", "course": "课程",
+                    "cert": "证书", "job": "岗位", "tool": "工具/模型", "video": "视频"}
+_SOURCE_TYPE_TO_ITEM_TYPE = {
+    "article": "news", "discussion": "news", "paper": "paper", "project": "project",
+    "course": "course", "cert": "cert", "job": "job", "tool": "tool", "model": "tool",
+    "release": "tool", "video": "video",
+}
+# 采集器名 → 默认展示平台（条目可显式覆盖，如 RSS 包/视频双平台）
+PLATFORM_BY_SOURCE = {
+    "github": "GitHub", "github_releases": "GitHub", "rss": "RSS", "arxiv": "arXiv",
+    "hackernews": "Hacker News", "v2ex": "V2EX", "reddit": "Reddit",
+    "youtube": "YouTube", "bilibili": "Bilibili", "video": "视频平台",
+    "huggingface": "Hugging Face", "mcp_registry": "MCP 注册表",
+    "producthunt": "Product Hunt", "courses": "课程平台", "jobs": "岗位平台",
+    "certs": "证书目录", "favorites": "个人收藏",
+}
+# 技能词典（tags 的技能子集；对齐求职方向：Agent/RAG/Prompt/Java/FDE/评测/Python/前端/后端/数据/安全）
+SKILL_TAXONOMY = (
+    "AI", "LLM", "Agent", "MCP", "RAG", "Prompt", "Eval", "Python", "Java",
+    "Frontend", "Backend", "Data", "DevOps", "Security", "FDE", "Mobile",
+    "Math", "English", "Project", "Paper", "Course", "Video",
+)
+
+
+def item_type_for(source_type: str = "", source: str = "") -> str:
+    """由 source_type（优先）或 source 推导八类 item_type。"""
+    if source_type in _SOURCE_TYPE_TO_ITEM_TYPE:
+        return _SOURCE_TYPE_TO_ITEM_TYPE[source_type]
+    return _SOURCE_TYPE_TO_ITEM_TYPE.get(source, "news")
+
+
+def platform_for(source: str = "") -> str:
+    """由 source 推导展示用平台名。"""
+    return PLATFORM_BY_SOURCE.get(source, source or "")
+
+
 @dataclass
 class LearningItem:
     """聚合进来的一条学习信息，来自 GitHub / RSS / 论文 / 视频等。"""
@@ -68,6 +106,21 @@ class LearningItem:
     published_at: str = ""           # ISO 8601 字符串，可为空
     heat: float = 0.0                # 热度：stars / 点赞 / 播放等原始数值
     extra: dict = field(default_factory=dict)
+    platform: str = ""               # 展示平台，如 GitHub / 量子位 / Microsoft Learn
+    item_type: str = ""              # 八类之一；为空时由 source_type 推导
+    skills: list[str] = field(default_factory=list)      # 命中的技能词典条目
+    job_skills: list[str] = field(default_factory=list)  # 岗位条目抽取的技能需求
+
+    def __post_init__(self):
+        if not self.platform:
+            self.platform = PLATFORM_BY_SOURCE.get(self.source, self.source)
+        if self.item_type not in ITEM_TYPES:
+            self.item_type = _SOURCE_TYPE_TO_ITEM_TYPE.get(self.source_type, "news")
+        if not self.skills:
+            self.skills = [t for t in self.tags if t in SKILL_TAXONOMY]
+        for skill in self.job_skills:
+            if skill not in self.skills:
+                self.skills.append(skill)
 
     @property
     def normalized_url(self) -> str:

@@ -1,18 +1,28 @@
-"""信息采集器注册表：GitHub / RSS / arXiv / Hacker News / V2EX / Reddit / 视频 / 个人收藏。
+"""信息采集器注册表：全平台 16 个采集通道。
 
-collect_all() 按配置逐个采集，单个信息源失败不影响其他源；
-sample=True 时全部用离线样例，保证零联网可验证。
+原有 8 通道：GitHub / RSS / arXiv / Hacker News / V2EX / Reddit / 视频 / 个人收藏。
+全平台扩展新增 8 通道：Hugging Face / MCP 注册表 / Product Hunt / 课程目录 /
+岗位信号 / 证书目录 / GitHub Releases / RSS 默认订阅包（rss 通道升级）。
+
+collect_all() 按配置逐个采集，单个信息源失败降级为离线样例并记录错误，
+不影响其他源；sample=True 时全部用离线样例，保证零联网可验证。
 """
 from __future__ import annotations
 
 from pathlib import Path
 
 from ..models import LearningItem
-from . import arxiv, favorites, github_trending, hackernews, reddit, rss_aggregator, v2ex, video
+from . import (arxiv, certs, courses, favorites, github_releases, github_trending,
+               hackernews, huggingface, jobs, mcp_registry, producthunt, reddit,
+               rss_aggregator, v2ex, video)
 from .rss_aggregator import dedup_items
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_NAMES = ["github", "rss", "arxiv", "hackernews", "v2ex", "reddit", "video", "favorites"]
+SOURCE_NAMES = ["github", "rss", "arxiv", "hackernews", "v2ex", "reddit", "video",
+                "favorites", "huggingface", "mcp_registry", "producthunt",
+                "courses", "jobs", "certs", "github_releases"]
+# 公网可见来源（个人收藏永远不进公网数据）
+PUBLIC_SOURCE_NAMES = [s for s in SOURCE_NAMES if s != "favorites"]
 
 
 def _sample(source: str) -> list[LearningItem]:
@@ -23,7 +33,13 @@ def _sample(source: str) -> list[LearningItem]:
         return rss_aggregator.parse_feed(sample.read_text(encoding="utf-8"), source="sample_rss")
     return {"arxiv": arxiv.sample_items, "hackernews": hackernews.sample_items,
             "v2ex": v2ex.sample_items, "reddit": reddit.sample_items,
-            "video": video.sample_items, "favorites": favorites.sample_items}[source]()
+            "video": video.sample_items, "favorites": favorites.sample_items,
+            "huggingface": huggingface.sample_items,
+            "mcp_registry": mcp_registry.sample_items,
+            "producthunt": producthunt.sample_items,
+            "courses": courses.sample_items, "jobs": jobs.sample_items,
+            "certs": certs.sample_items,
+            "github_releases": github_releases.sample_items}[source]()
 
 
 def _int_cfg(cfg: dict, key: str, default: int) -> int:
@@ -31,6 +47,42 @@ def _int_cfg(cfg: dict, key: str, default: int) -> int:
         return int(cfg.get(key, default))
     except (TypeError, ValueError):
         return default
+
+
+def _collect_rss(cfg: dict) -> list[LearningItem]:
+    feeds = cfg.get("feeds", [])
+    if isinstance(feeds, (str, dict)):
+        feeds = [feeds]
+    jobs = []
+    for feed in feeds or []:
+        if isinstance(feed, dict):
+            url = str(feed.get("url") or "")
+            platform = str(feed.get("platform") or feed.get("name") or "")
+            kind = str(feed.get("kind") or "rss")
+            source = f"rss:{feed.get('name') or platform or url}"
+        else:
+            url, platform, kind, source = str(feed), "", "rss", str(feed)
+        if url:
+            jobs.append((url, platform, kind, source))
+    items: list[LearningItem] = []
+    errors: list[str] = []
+
+    def _one(job):
+        url, platform, kind, source = job
+        return rss_aggregator.fetch_feed(url, platform=platform, kind=kind, source=source)
+
+    # 并发抓取：单个慢 feed 不拖住整轮采集（串行时 16 个 feed 最坏要数分钟）
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(_one, job): job for job in jobs}
+        for future, job in futures.items():
+            try:  # 单个 feed 失败不丢掉其他 feed 的结果
+                items += future.result()
+            except Exception as exc:
+                errors.append(f"{job[3]}: {exc}")
+    if not items and errors:
+        raise RuntimeError("；".join(errors))
+    return items
 
 
 def collect_source(source: str, config: dict | None = None,
@@ -42,19 +94,7 @@ def collect_source(source: str, config: dict | None = None,
         return github_trending.fetch_trending(cfg.get("query", "ai agent"),
                                               _int_cfg(cfg, "per_page", 20))
     if source == "rss":
-        feeds = cfg.get("feeds", [])
-        if isinstance(feeds, str):  # 配置里写成单个字符串时按一个源处理
-            feeds = [feeds]
-        items: list[LearningItem] = []
-        errors: list[str] = []
-        for feed in feeds or []:
-            try:  # 单个 feed 失败不丢掉其他 feed 的结果
-                items += rss_aggregator.fetch_feed(feed)
-            except Exception as exc:
-                errors.append(f"{feed}: {exc}")
-        if not items and errors:
-            raise RuntimeError("；".join(errors))
-        return items
+        return _collect_rss(cfg)
     if source == "arxiv":
         return arxiv.fetch_arxiv(cfg.get("query", "cat:cs.AI"), _int_cfg(cfg, "max_results", 10))
     if source == "hackernews":
@@ -65,12 +105,33 @@ def collect_source(source: str, config: dict | None = None,
     if source == "reddit":
         return reddit.fetch_reddit(cfg.get("subreddits"), _int_cfg(cfg, "limit", 15))
     if source == "video":
-        return video.fetch_video(cfg.get("query", "AI Agent 教程"), _int_cfg(cfg, "max_results", 10))
+        channels = cfg.get("youtube_channels")
+        return video.fetch_video(cfg.get("query", "AI Agent 教程"),
+                                 _int_cfg(cfg, "max_results", 10),
+                                 channels=channels if isinstance(channels, list) else None)
     if source == "favorites":
         path = Path(cfg.get("file", "data/favorites.json"))
         if not path.is_absolute():
             path = ROOT / path
         return favorites.list_favorites(path)
+    if source == "huggingface":
+        return huggingface.fetch_huggingface(_int_cfg(cfg, "papers_limit", 10),
+                                             _int_cfg(cfg, "models_limit", 10))
+    if source == "mcp_registry":
+        return mcp_registry.fetch_mcp_registry(_int_cfg(cfg, "limit", 15))
+    if source == "producthunt":
+        return producthunt.fetch_producthunt(_int_cfg(cfg, "limit", 15))
+    if source == "courses":
+        return courses.fetch_courses(_int_cfg(cfg, "limit", 20))
+    if source == "jobs":
+        return jobs.fetch_jobs(_int_cfg(cfg, "limit_per_source", 30))
+    if source == "certs":
+        return certs.fetch_certs()
+    if source == "github_releases":
+        repos = cfg.get("repos")
+        return github_releases.fetch_releases(
+            repos if isinstance(repos, list) and repos else None,
+            _int_cfg(cfg, "per_repo", 2))
     raise ValueError(f"未知信息源：{source}，可选 {SOURCE_NAMES}")
 
 

@@ -31,13 +31,23 @@ TAG_KEYWORDS: dict[str, list[str]] = {
     "Project": ["开源", "github", "项目", "仓库", "star", "stars"],
     "Data": ["数据分析", "sql", "sqlite", "pandas", "etl"],
     "DevOps": ["devops", "kubernetes", "k8s", "ci/cd", "部署", "运维", "linux"],
-    "Security": ["安全", "security", "漏洞", "加密", "认证", "oauth"],
+    "Security": ["安全", "security", "漏洞", "加密", "oauth", "鉴权", "渗透"],
     "Mobile": ["移动", "android", "ios", "flutter", "小程序", "app 开发"],
     "Math": ["数学", "算法", "algorithm", "概率", "线性代数", "统计"],
     "English": ["英语", "english", "口语", "听力", "单词"],
     "Career": ["面试", "求职", "简历", "职业", "职场", "career"],
     "Course": ["课程", "教程", "tutorial", "tutorials", "course", "courses", "入门", "学习路线"],
     "Discussion": ["讨论", "热议", "ask hn", "show hn", "社区"],
+    "Java": ["java", "spring boot", "spring ai", "spring", "jvm", "微服务"],
+    "Prompt": ["prompt", "提示词", "few-shot", "提示工程"],
+    "Eval": ["评测", "evaluation", "benchmark", "langfuse", "回归", "trace 追踪"],
+    "MCP": ["mcp", "model context protocol"],
+    "LLM": ["llm", "llms", "大模型", "large language model", "模型发布", "开源权重"],
+    "FDE": ["fde", "前沿部署", "forward deployed", "私有化部署", "客户交付"],
+    "Job": ["招聘", "岗位", "hiring", "求职", "jd", "职位"],
+    "Cert": ["证书", "认证", "certification", "考试", "备考"],
+    "Tool": ["工具", "tool", "tools", "mcp server", "插件", "cli"],
+    "Model": ["模型", "model", "models", "开源模型", "权重"],
 }
 
 
@@ -62,6 +72,10 @@ def tag_text(text: str) -> list[str]:
 def tag_item(item: LearningItem) -> LearningItem:
     found = tag_text(f"{item.title} {item.summary}")
     item.tags = sorted(set(item.tags) | set(found))
+    from ..skills import derive_skills, extract_job_skills
+    if item.item_type == "job" and not item.job_skills:
+        item.job_skills = extract_job_skills(f"{item.title} {item.summary}")
+    item.skills = derive_skills(item.tags, item.job_skills)
     return item
 
 
@@ -80,6 +94,10 @@ def dedup_items(items: list[LearningItem], title_threshold: float = 0.88) -> lis
     for item in sorted(items, key=lambda x: x.heat, reverse=True):
         url = normalize_url(item.url)
         duplicate = by_url.get(url) if url else None
+        if duplicate is not None and item.item_type == "cert" and duplicate.item_type == "cert" \
+                and item.extra.get("code") and duplicate.extra.get("code") \
+                and item.extra["code"] != duplicate.extra["code"]:
+            duplicate = None  # 同一颁发机构页面挂多张证书时按考试代码区分，不合并
         if duplicate is None and len(item.title.strip()) >= 4:
             duplicate = next(
                 (k for k in kept if len(k.title.strip()) >= 4
@@ -117,7 +135,8 @@ def _clean_html(text: str) -> str:
     return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
 
 
-def parse_feed(xml_text: str, source: str = "rss") -> list[LearningItem]:
+def parse_feed(xml_text: str, source: str = "rss", platform: str = "",
+               source_type: str = "article", item_type: str = "") -> list[LearningItem]:
     # 拒绝带实体声明的 XML，防止实体膨胀（billion laughs）类攻击；
     # 正常 RSS/Atom 不需要自定义实体。
     if "<!ENTITY" in xml_text.upper():
@@ -134,9 +153,10 @@ def parse_feed(xml_text: str, source: str = "rss") -> list[LearningItem]:
             title=_clean_html(_text(node, "title")),
             url=link,
             source=source,
-            source_type="article",
+            source_type=source_type,
             summary=_clean_html(_text(node, "description", "summary")),
             published_at=_parse_date(_text(node, "pubDate", "date")),
+            platform=platform, item_type=item_type,
         ))
     # Atom: entry（带命名空间时用通配）
     if not items:
@@ -156,16 +176,57 @@ def parse_feed(xml_text: str, source: str = "rss") -> list[LearningItem]:
                         if child.get("rel") in (None, "alternate") or not link:
                             link = child.get("href", "")
                 items.append(LearningItem(title=_clean_html(title), url=link, source=source,
-                                           source_type="article", summary=_clean_html(summary),
-                                           published_at=published))
+                                           source_type=source_type, summary=_clean_html(summary),
+                                           published_at=published,
+                                           platform=platform, item_type=item_type))
     return [tag_item(i) for i in items if i.title]
 
 
-def fetch_feed(url: str, timeout: int = 15) -> list[LearningItem]:
+def parse_sitemap_news(xml_text: str, source: str = "rss", platform: str = "",
+                       path_contains: str = "/news/", limit: int = 20) -> list[LearningItem]:
+    """解析 sitemap.xml 的新闻增量（Anthropic 无 RSS 时的官方替代路线）。
+
+    只取路径含 path_contains 的 URL，标题由 slug 人类化，日期取 lastmod。
+    """
+    if "<!ENTITY" in xml_text.upper():
+        raise ValueError("拒绝解析带 ENTITY 声明的 XML")
+    root = ET.fromstring(xml_text)
+    rows = []
+    for node in root.iter():
+        if not node.tag.endswith("}url") and node.tag != "url":
+            continue
+        loc = lastmod = ""
+        for child in node:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "loc":
+                loc = (child.text or "").strip()
+            elif tag == "lastmod":
+                lastmod = (child.text or "").strip()
+        if loc and path_contains in loc and is_safe_http_url(loc):
+            slug = loc.rstrip("/").rsplit("/", 1)[-1]
+            title = re.sub(r"[-_]+", " ", slug).strip().title() or loc
+            rows.append((lastmod, LearningItem(
+                title=f"{platform or source}: {title}", url=loc, source=source,
+                source_type="article", published_at=lastmod,
+                platform=platform, extra={"via": "sitemap"})))
+    rows.sort(key=lambda r: r[0], reverse=True)
+    return [tag_item(item) for _, item in rows[:max(1, int(limit))]]
+
+
+def fetch_feed(url: str, timeout: int = 15, platform: str = "", kind: str = "rss",
+               source: str = "") -> list[LearningItem]:
     # http_client 校验协议（拒绝 file:// 等）、限制响应大小、瞬时失败重试一次
     text = fetch_text(url, headers={"User-Agent": "LearningRouter/1.0 (+rss reader)"},
                       timeout=timeout)
-    return parse_feed(text, source=url)
+    src = source or url
+    if kind == "sitemap":
+        items = parse_sitemap_news(text, source=src, platform=platform)
+    else:
+        items = parse_feed(text, source=src, platform=platform)
+    # 每源只保留最新 30 条：部分官方 feed 返回全量历史（OpenAI 1459 条/HF 937 条），
+    # 不截断会让去重的标题相似度两两比对变成 O(n²) 拖死整轮采集
+    items.sort(key=lambda i: i.published_at or "", reverse=True)
+    return items[:30]
 
 
 def main(argv: list[str] | None = None) -> int:

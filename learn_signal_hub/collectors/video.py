@@ -14,12 +14,25 @@ import re
 import urllib.parse
 from pathlib import Path
 
-from ..http_client import fetch_bytes
+from ..http_client import fetch_bytes, fetch_text
 from ..models import LearningItem, safe_float
-from .rss_aggregator import tag_item
+from .rss_aggregator import parse_feed, tag_item
 
 ROOT = Path(__file__).resolve().parents[2]
 UA = "LearningRouter/1.0 (personal learning aggregator)"
+
+# YouTube 频道 RSS（免 API key）：频道 ID 已逐个以 Feed 返回的频道名核对（2026-12-12）
+DEFAULT_YOUTUBE_CHANNELS = [
+    {"name": "OpenAI", "channel_id": "UCXZCJLdBC09xxGZ6gcdrc6A"},
+    {"name": "Google DeepMind", "channel_id": "UCP7jMXSY2xbc3KCAE0MHQ-A"},
+    {"name": "Two Minute Papers", "channel_id": "UCbfYPyITQ-7l4upoX8nvctg"},
+    {"name": "Andrej Karpathy", "channel_id": "UCXUPKJO5MZQN11PqgIvyuvQ"},
+    {"name": "LangChain", "channel_id": "UCC-lyoTfSrcJzA1ab3APAgw"},
+    {"name": "Hugging Face", "channel_id": "UCHlNU7kIZhRgSbhHvFoy72w"},
+    {"name": "Microsoft Developer", "channel_id": "UCsMica-v34Irf9KVTh6xx-g"},
+    {"name": "SpringDeveloper", "channel_id": "UC7yfnfvEUlXUIfm8rGLwZdA"},
+    {"name": "Fireship", "channel_id": "UCsBjURrPoezykLs9EqgamOA"},
+]
 
 
 def _strip_html(text: str) -> str:
@@ -107,10 +120,41 @@ def sample_items() -> list[LearningItem]:
     return parse_youtube_search(data.get("youtube", {})) + parse_bilibili_search(data.get("bilibili", {}))
 
 
-def fetch_video(query: str = "AI Agent 教程", max_results: int = 10) -> list[LearningItem]:
+def fetch_youtube_rss(channels: list[dict] | None = None, per_channel: int = 3,
+                      timeout: int = 15) -> list[LearningItem]:
+    """YouTube 频道 RSS：官方 Feed，免 API key；单频道失败不影响其他。"""
     items: list[LearningItem] = []
     errors = []
-    for fetch in (lambda: fetch_youtube(query, max_results), lambda: fetch_bilibili(query)):
+    for ch in channels or DEFAULT_YOUTUBE_CHANNELS:
+        cid = ch.get("channel_id") or ""
+        if not cid:
+            continue
+        try:
+            text = fetch_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
+                              timeout=timeout, headers={"User-Agent": UA})
+            parsed = parse_feed(text, source="youtube", platform="YouTube",
+                                source_type="video", item_type="video")
+            for item in parsed[:max(1, int(per_channel))]:
+                item.author = item.author or ch.get("name", "")
+                item.extra.update({"channel": ch.get("name", ""), "channel_id": cid,
+                                   "platform": "youtube", "via": "channel-rss"})
+                if "Video" not in item.tags:
+                    item.tags = sorted(set(item.tags) | {"Video"})
+                items.append(item)
+        except Exception as exc:
+            errors.append(f"{ch.get('name', cid)}: {exc}")
+    if not items:
+        raise RuntimeError("；".join(errors) or "YouTube 频道 RSS 采集为空")
+    return items
+
+
+def fetch_video(query: str = "AI Agent 教程", max_results: int = 10,
+                channels: list[dict] | None = None) -> list[LearningItem]:
+    items: list[LearningItem] = []
+    errors = []
+    for fetch in (lambda: fetch_youtube_rss(channels),
+                  lambda: fetch_youtube(query, max_results),
+                  lambda: fetch_bilibili(query)):
         try:
             items += fetch()
         except Exception as exc:  # 单个平台失败不影响另一个

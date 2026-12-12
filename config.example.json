@@ -1,58 +1,174 @@
 {
-  "_说明": "复制为 config.json 后修改。interests 是兴趣标签及权重(0-1)，权重越高排序越靠前，写了 interests 会整体替换默认偏好；sources 里 enabled=false 可关掉某个信息源；rss.feeds 填你自己的订阅地址（留空则不采 RSS）。密钥不要写在这里，用环境变量。",
-  "brief": {
-    "top_n": 10
-  },
-  "database": "data/learning_router.db",
   "interests": {
     "AI": 1.0,
     "Agent": 1.0,
-    "Frontend": 0.4,
-    "Paper": 0.5,
-    "Project": 0.7,
-    "Python": 0.8,
     "RAG": 0.9,
-    "Video": 0.6
+    "Python": 0.8,
+    "Java": 0.8,
+    "Prompt": 0.7,
+    "Eval": 0.7,
+    "MCP": 0.8,
+    "LLM": 0.9,
+    "Video": 0.6,
+    "Project": 0.7,
+    "Paper": 0.5
   },
   "sources": {
+    "github": {
+      "enabled": true,
+      "query": "ai agent",
+      "per_page": 20
+    },
+    "rss": {
+      "enabled": true,
+      "feeds": [
+        {
+          "name": "OpenAI",
+          "platform": "OpenAI",
+          "url": "https://openai.com/news/rss.xml"
+        },
+        {
+          "name": "Google DeepMind",
+          "platform": "Google DeepMind",
+          "url": "https://deepmind.google/blog/rss.xml"
+        },
+        {
+          "name": "Google AI Blog",
+          "platform": "Google AI",
+          "url": "https://blog.google/technology/ai/rss/"
+        },
+        {
+          "name": "Microsoft Research",
+          "platform": "Microsoft Research",
+          "url": "https://microsoft.com/en-us/research/blog/feed/"
+        },
+        {
+          "name": "Microsoft Azure",
+          "platform": "Microsoft Azure",
+          "url": "https://azure.microsoft.com/en-us/blog/feed/"
+        },
+        {
+          "name": "LangChain",
+          "platform": "LangChain",
+          "url": "https://langchain.com/blog/rss.xml"
+        },
+        {
+          "name": "Hugging Face",
+          "platform": "Hugging Face",
+          "url": "https://huggingface.co/blog/feed.xml"
+        },
+        {
+          "name": "Meta Engineering",
+          "platform": "Meta Engineering",
+          "url": "https://engineering.fb.com/feed/"
+        },
+        {
+          "name": "Spring",
+          "platform": "Spring",
+          "url": "https://spring.io/blog.atom"
+        },
+        {
+          "name": "Kubernetes",
+          "platform": "Kubernetes",
+          "url": "https://kubernetes.io/feed.xml"
+        },
+        {
+          "name": "GitHub Changelog",
+          "platform": "GitHub",
+          "url": "https://github.blog/changelog/feed/"
+        },
+        {
+          "name": "量子位",
+          "platform": "量子位",
+          "url": "https://www.qbitai.com/feed"
+        },
+        {
+          "name": "InfoQ 中文",
+          "platform": "InfoQ 中文",
+          "url": "https://www.infoq.cn/feed"
+        },
+        {
+          "name": "掘金",
+          "platform": "掘金",
+          "url": "https://juejin.cn/rss"
+        },
+        {
+          "name": "少数派",
+          "platform": "少数派",
+          "url": "https://sspai.com/feed"
+        },
+        {
+          "name": "Anthropic",
+          "platform": "Anthropic",
+          "url": "https://www.anthropic.com/sitemap.xml",
+          "kind": "sitemap"
+        }
+      ]
+    },
     "arxiv": {
       "enabled": true,
-      "max_results": 10,
-      "query": "cat:cs.AI OR cat:cs.CL"
+      "query": "cat:cs.AI OR cat:cs.CL",
+      "max_results": 10
+    },
+    "hackernews": {
+      "enabled": true,
+      "query": "AI agent",
+      "hits_per_page": 20
+    },
+    "v2ex": {
+      "enabled": true
+    },
+    "reddit": {
+      "enabled": true,
+      "subreddits": [
+        "MachineLearning",
+        "programming"
+      ],
+      "limit": 15
+    },
+    "video": {
+      "enabled": true,
+      "query": "AI Agent 教程",
+      "max_results": 10
     },
     "favorites": {
       "enabled": true,
       "file": "data/favorites.json"
     },
-    "github": {
+    "huggingface": {
       "enabled": true,
-      "per_page": 20,
-      "query": "ai agent"
+      "papers_limit": 10,
+      "models_limit": 10
     },
-    "hackernews": {
+    "mcp_registry": {
       "enabled": true,
-      "hits_per_page": 20,
-      "query": "AI agent"
+      "limit": 15
     },
-    "reddit": {
+    "producthunt": {
       "enabled": true,
-      "limit": 15,
-      "subreddits": [
-        "MachineLearning",
-        "programming"
-      ]
+      "limit": 15
     },
-    "rss": {
+    "courses": {
       "enabled": true,
-      "feeds": []
+      "limit": 20
     },
-    "v2ex": {
+    "jobs": {
+      "enabled": true,
+      "limit_per_source": 30
+    },
+    "certs": {
       "enabled": true
     },
-    "video": {
+    "github_releases": {
       "enabled": true,
-      "max_results": 10,
-      "query": "AI Agent 教程"
+      "per_repo": 2
     }
+  },
+  "database": "data/learning_router.db",
+  "brief": {
+    "top_n": 10
+  },
+  "storage": {
+    "db_path": "data/learning_router.db"
   }
 }

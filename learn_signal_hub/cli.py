@@ -69,13 +69,23 @@ def _doctor(args, config) -> int:
     feeds = ((config.get("sources") or {}).get("rss") or {}).get("feeds") or []
     checks.append(("RSS 订阅", True,
                    f"{len(feeds)} 个" + ("" if feeds else "（为空：collect 时 RSS 源无内容，可用 import-opml 导入订阅）")))
+    enabled = [s for s in SOURCE_NAMES
+               if ((config.get("sources") or {}).get(s, {}) or {}).get("enabled", True)]
+    checks.append(("信息源通道", True, f"{len(enabled)}/{len(SOURCE_NAMES)} 个启用：{'、'.join(enabled)}"))
     db = Path(args.db or config.get("database") or DEFAULT_DB)
     if not db.is_absolute():
         db = ROOT / db
     if db.exists():
         try:
-            store = LearningStore(db); count = store.count(); store.close()
+            store = LearningStore(db); count = store.count()
+            health = store.source_health()
+            store.close()
             checks.append(("数据库", True, f"{db}，共 {count} 条"))
+            for row in health:
+                checks.append((f"来源 {row['source']}", row["healthy"],
+                               f"库中 {row['items']} 条"
+                               + (f"，最近成功 {row['last_ok_at']}" if row["last_ok_at"] else "")
+                               + (f"，最近失败：{row['last_error'][:80]}" if row["last_error"] else "")))
         except Exception as exc:  # 数据库损坏也要人话报告，不抛 traceback
             checks.append(("数据库", False, f"{db} 打不开：{exc}。可先备份后删除该文件，collect 会重建"))
     else:
@@ -162,6 +172,10 @@ def main(argv: list[str] | None = None) -> int:
 
     dc = sub.add_parser("doctor", help="自检环境/配置/数据库/样例/公网数据")
     dc.add_argument("--json", action="store_true", help="以 JSON 输出检查结果")
+
+    rd = sub.add_parser("radar", help="岗位技能雷达（市场在要什么技能）")
+    rd.add_argument("--sample", action="store_true", help="用离线样例岗位计算")
+    rd.add_argument("--days", type=_positive_int, default=30, help="统计天数（默认 30）")
 
     io_ = sub.add_parser("import-opml", help="从 OPML 导入 RSS 订阅到 config.json（FreshRSS/Miniflux/Feedly 导出）")
     io_.add_argument("source", help="OPML 文件路径")
@@ -279,8 +293,39 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps([i.to_dict() for i in items], ensure_ascii=False, indent=2))
             else:
                 result = store.upsert_items(items)
+                # 记录来源健康 + 岗位信号聚合（doctor/雷达用）
+                from collections import Counter as _Counter
+                per_source = _Counter(i.source for i in items)
+                wanted = args.source or [s for s in SOURCE_NAMES
+                                         if ((config.get("sources") or {}).get(s, {}) or {}).get("enabled", True)]
+                for source in wanted:
+                    store.record_source_health(source, source not in errors,
+                                               per_source.get(source, 0),
+                                               errors.get(source, ""))
+                from .skills import job_skill_counts as _jsc
+                from datetime import date as _date
+                job_items = [i for i in items if i.item_type == "job"]
+                if job_items:
+                    store.record_job_signals(_date.today().isoformat(),
+                                             _jsc(job_items), len(job_items))
                 print(f"采集 {len(items)} 条：新增 {result['inserted']}，"
                       f"去重更新 {result['updated']}，库中共 {store.count()} 条。")
+            return 0
+        if args.cmd == "radar":
+            if args.sample:
+                from .skills import job_radar as _radar
+                rows = _radar(load_sample_items())
+                total = sum(1 for i in load_sample_items() if i.item_type == "job")
+            else:
+                rows = store.job_radar(days=args.days)
+                total = store.stats()["by_type"].get("job", 0)
+            if not rows:
+                print("暂无岗位信号：先运行 collect 采集岗位源（jobs），或 radar --sample 看样例。")
+                return 0
+            print(f"岗位技能雷达（近 {args.days} 天，基于 {total} 条岗位信号）：")
+            for row in rows:
+                bar = "█" * max(1, round(row["share"] * 20))
+                print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）")
             return 0
         if args.cmd == "brief":
             items = _items_for(args, config, store)

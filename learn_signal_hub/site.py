@@ -20,9 +20,10 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .collectors import collect_all
+from .collectors import PUBLIC_SOURCE_NAMES, collect_all
 from .collectors.rss_aggregator import dedup_items
-from .models import LearningItem, is_safe_http_url
+from .models import ITEM_TYPE_LABELS, LearningItem, is_safe_http_url
+from .skills import job_radar
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
 from .pipeline.scoring import rank_items
@@ -31,7 +32,7 @@ from .pipeline.summarize import classify_difficulty, rule_summary
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "docs"
 TEMPLATE = Path(__file__).resolve().parent / "web" / "public.html"
-PUBLIC_SOURCES = ["github", "rss", "arxiv", "hackernews", "v2ex", "reddit", "video"]
+PUBLIC_SOURCES = list(PUBLIC_SOURCE_NAMES)
 # 私人来源，永远不进公网数据
 PRIVATE_SOURCES = {"favorites"}
 
@@ -49,8 +50,18 @@ def public_items(items: list[LearningItem]) -> list[LearningItem]:
     return out
 
 
+_META_KEYS = ("language", "repo", "version", "server_name", "transport", "status",
+              "code", "issuer", "level", "validity", "replaced_by", "official_url",
+              "free", "curated", "duration_minutes", "company", "location", "remote",
+              "salary", "model_id", "likes", "downloads", "pipeline_tag",
+              "arxiv_id", "channel", "node", "subreddit")
+
+
 def item_to_public(item: LearningItem, score: float) -> dict:
-    """条目转公网卡片字段；不带 extra 里的笔记/反馈等私人状态。"""
+    """条目转公网卡片字段；不带 extra 里的笔记/反馈等私人状态。
+
+    meta 只透传白名单内的公开结构化字段（证书状态、岗位公司、模型下载量等）。
+    """
     summary = rule_summary(item)
     return {
         "id": item.id,
@@ -58,8 +69,14 @@ def item_to_public(item: LearningItem, score: float) -> dict:
         "url": item.url,
         "source": item.source,
         "source_type": item.source_type,
+        "platform": item.platform,
+        "item_type": item.item_type,
+        "item_type_label": ITEM_TYPE_LABELS.get(item.item_type, item.item_type),
         "author": item.author,
         "tags": item.tags,
+        "skills": item.skills,
+        "job_skills": item.job_skills,
+        "meta": {k: item.extra[k] for k in _META_KEYS if k in item.extra},
         "difficulty": classify_difficulty(item),
         "score": score,
         "heat": item.heat,
@@ -76,12 +93,41 @@ def build_site_data(items: list[LearningItem],
                     interests: list[str] | dict[str, float] | None = None,
                     data_source: str = "离线样例",
                     generated_at: str | None = None,
-                    top_n: int = 10) -> dict:
-    """把条目组装成公网站点数据（条目、简报、路径、统计）。"""
+                    top_n: int = 10,
+                    errors: dict[str, str] | None = None) -> dict:
+    """把条目组装成公网站点数据（条目、简报、路径、频道、雷达、证书、来源健康）。"""
     items = dedup_items(public_items(items))
     top_n = max(0, int(top_n))
     ranked = rank_items(items, interests)
     cards = [item_to_public(item, score) for item, score in ranked]
+    by_type = Counter(c["item_type"] for c in cards)
+    channels = [{"item_type": t, "label": ITEM_TYPE_LABELS.get(t, t), "count": by_type.get(t, 0)}
+                for t in ITEM_TYPE_LABELS]
+    # 来源健康：每源条数 + 最近发布时间 + 本轮失败标记（降级样例也如实标注）
+    health = []
+    for source in sorted({c["source"] for c in cards} | set(errors or {})):
+        src_cards = [c for c in cards if c["source"] == source]
+        health.append({
+            "source": source, "items": len(src_cards),
+            "platforms": sorted({c["platform"] for c in src_cards}),
+            "types": sorted({c["item_type"] for c in src_cards}),
+            "latest_published_at": max((c["published_at"] for c in src_cards), default=""),
+            "degraded": source in (errors or {}),
+            "error": (errors or {}).get(source, "")[:200],
+        })
+    certs = [{"name": c["meta"].get("cert_name") or c["title"], "title": c["title"],
+              "url": c["url"], "issuer": c["meta"].get("issuer", c["platform"]),
+              "code": c["meta"].get("code", ""), "level": c["meta"].get("level", ""),
+              "validity": c["meta"].get("validity", ""),
+              "status": c["meta"].get("status", "active"),
+              "replaced_by": c["meta"].get("replaced_by", ""),
+              "skills": c["skills"]}
+             for c in cards if c["item_type"] == "cert"]
+    brief_sections = {}
+    for item_type in ITEM_TYPE_LABELS:
+        section = [c for c in cards if c["item_type"] == item_type][:3]
+        if section:
+            brief_sections[item_type] = section
     return {
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "data_source": data_source,
@@ -89,7 +135,15 @@ def build_site_data(items: list[LearningItem],
             "total": len(cards),
             "sources": dict(Counter(c["source"] for c in cards)),
             "tags": dict(Counter(t for c in cards for t in c["tags"])),
+            "types": dict(by_type),
+            "platforms": dict(Counter(c["platform"] for c in cards)),
         },
+        "channels": channels,
+        "job_radar": job_radar(items),
+        "certs": certs,
+        "courses": [c for c in cards if c["item_type"] == "course"],
+        "source_health": health,
+        "brief_sections": brief_sections,
         "items": cards,
         "brief_top": cards[:top_n],
         "brief_markdown": render_brief(items, interests, top_n=top_n),
@@ -124,33 +178,34 @@ def write_site(data: dict, out_dir: Path | str = DEFAULT_OUT) -> dict:
 
 
 def collect_for_site(config: dict | None = None, sample: bool = False,
-                     store=None) -> tuple[list[LearningItem], str]:
+                     store=None) -> tuple[list[LearningItem], str, dict[str, str]]:
     """采集公网数据：真实采集优先，单源失败自动降级样例；无数据时离线兜底。
 
-    返回 (条目, 数据来源说明)。store 传入且有数据时优先用数据库（排除收藏）。
+    返回 (条目, 数据来源说明, {源: 错误})。store 传入且有数据时优先用数据库。
     """
     if store is not None:
         items = public_items(store.all_learning_items())
         if items:
-            return items, "本地数据库（公开条目）"
+            return items, "本地数据库（公开条目）", {}
     if sample:
-        return public_items(load_sample_items()), "离线样例"
+        return public_items(load_sample_items()), "离线样例", {}
     items, errors = collect_all(config, sources=PUBLIC_SOURCES, sample=False)
     items = public_items(items)
     if not items:
-        return public_items(load_sample_items()), "离线样例（联网采集无数据，自动兜底）"
+        return public_items(load_sample_items()), "离线样例（联网采集无数据，自动兜底）", errors
     if errors:
         failed = "、".join(sorted(errors))
-        return items, f"真实采集（{failed} 失败，已降级样例）"
-    return items, "真实采集"
+        return items, f"真实采集（{failed} 失败，已降级样例）", errors
+    return items, "真实采集", {}
 
 
 def build_site(config: dict | None = None, sample: bool = False, store=None,
                interests: list[str] | dict[str, float] | None = None,
                out_dir: Path | str = DEFAULT_OUT) -> dict:
     """一键生成公网站点，返回 {条目数, 数据来源, 文件路径}。"""
-    items, data_source = collect_for_site(config, sample=sample, store=store)
-    data = build_site_data(items, interests=interests, data_source=data_source)
+    items, data_source, errors = collect_for_site(config, sample=sample, store=store)
+    data = build_site_data(items, interests=interests, data_source=data_source,
+                           errors=errors)
     files = write_site(data, out_dir)
     return {"total": data["stats"]["total"], "data_source": data_source,
             "generated_at": data["generated_at"], "files": files, "data": data}

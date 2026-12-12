@@ -10,6 +10,8 @@
   POST /api/items/<id>/notes          {"body": "笔记内容"}
   GET  /api/brief                     每日简报（Markdown + 排名）
   GET  /api/stats /api/tags           统计与标签
+  GET  /api/radar                     岗位技能雷达
+  GET  /api/sources                   来源健康（每源条数/最近成功/失败）
   GET  /api/path?topic=AI             学习路径
   POST /api/collect                   {"sample": true} 采集并入库
   POST /api/add                       {"url":..., "title":...} 手动添加收藏
@@ -145,9 +147,14 @@ def make_handler(store: LearningStore, config: dict):
                     return self._send(200, STATIC.read_bytes(), "text/html; charset=utf-8")
                 return self._send(200, "<h1>LearningRouter</h1>", "text/html; charset=utf-8")
             if path == "/api/items":
+                item_type = query.get("item_type", "")
+                if item_type and item_type not in (
+                        "news", "paper", "project", "course", "cert", "job", "tool", "video"):
+                    raise BadRequest("item_type 不合法")
                 rows = store.list_items(
                     search=query.get("search", ""), tag=query.get("tag", ""),
                     source=query.get("source", ""),
+                    item_type=item_type, platform=query.get("platform", ""),
                     favorite=(query["favorite"] == "1") if "favorite" in query else None,
                     read=(query["read"] == "1") if "read" in query else None,
                     limit=_parse_limit(query.get("limit")))
@@ -177,6 +184,12 @@ def make_handler(store: LearningStore, config: dict):
                     "items": self._ranked_dicts(items)[:10]})
             if path == "/api/stats":
                 return self._send(200, store.stats())
+            if path == "/api/radar":
+                return self._send(200, {"radar": store.job_radar(),
+                                        "jobs": store.stats()["by_type"].get("job", 0)})
+            if path == "/api/sources":
+                return self._send(200, {"sources": store.source_health(),
+                                        "channels": store.stats()["by_type"]})
             if path == "/api/tags":
                 return self._send(200, {"tags": store.stats()["tags"]})
             if path == "/api/path":

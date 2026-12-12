@@ -164,7 +164,7 @@ def test_http_client_scheme_size_and_retry():
 def test_collect_rss_partial_failure_and_unknown_source():
     good = [LearningItem(title="好文章标题", url="https://e.com/good", source="rss")]
 
-    def fake_fetch(feed, timeout=15):
+    def fake_fetch(feed, timeout=15, **kwargs):  # fetch_feed 现含 platform/kind/source 参数
         if "bad" in feed:
             raise RuntimeError("feed 挂了")
         return good
