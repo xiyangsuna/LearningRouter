@@ -39,7 +39,7 @@ from .skills import enriched_radar, radar_non_skill, radar_regions, region_of, s
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
 from .pipeline.route import build_route, route_defaults as _route_defaults
-from .pipeline.scoring import rank_items
+from .pipeline.scoring import diverse_top, rank_items
 from .pipeline.summarize import classify_difficulty, rule_summary
 from .pipeline.weekly import build_weekly
 
@@ -242,6 +242,7 @@ def build_site_data(items: list[LearningItem],
         section = [c for c in cards if c["item_type"] == item_type][:3]
         if section:
             brief_sections[item_type] = section
+    card_by_id = {c["id"]: c for c in cards}
     default_profile = {"role": (profile or {}).get("role", ""),
                        "my_skills": list((profile or {}).get("my_skills") or my_skills or []),
                        "target_certs": list((profile or {}).get("target_certs") or []),
@@ -330,7 +331,13 @@ def build_site_data(items: list[LearningItem],
         "source_health": health,
         "brief_sections": brief_sections,
         "items": cards,
-        "brief_top": [c for c in cards if not c["archived"]][:top_n],
+        # 精选与简报一致：排除归档与岗位、同源限额，避免单一来源刷屏
+        "brief_top": [card_by_id[item.id]
+                      for item, _ in diverse_top(
+                          [(i, sc) for i, sc in ranked
+                           if i.item_type != "job" and not is_archived(i)],
+                          top_n)
+                      if item.id in card_by_id],
         "brief_markdown": render_brief(items, interests, top_n=top_n,
                                        my_skills=my_skills, profile=profile),
         "project_ideas": project_ideas(items),

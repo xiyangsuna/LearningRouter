@@ -69,6 +69,35 @@ def test_cli_build_site_sample():
         assert (out / "index.html").exists() and (out / "data.json").exists()
 
 
+
+def test_site_brief_top_is_source_diverse_and_excludes_jobs():
+    items = [
+        LearningItem(title=f"GitHub 项目 {i}", url=f"https://example.com/gh{i}",
+                     source="github", source_type="project", item_type="project",
+                     summary="AI Agent 项目", tags=["AI", "Agent"], heat=100000 - i,
+                     published_at="2026-12-12T00:00:00+00:00",
+                     extra={"language": "Python"})
+        for i in range(10)
+    ] + [
+        LearningItem(title=f"博客文章 {i}", url=f"https://example.com/blog{i}",
+                     source="rss", source_type="article", item_type="news",
+                     summary="AI Agent 文章", tags=["AI", "Agent"], heat=10,
+                     published_at="2026-12-12T00:00:00+00:00")
+        for i in range(10)
+    ]
+    job = LearningItem(title="AI 工程师招聘", url="https://example.com/job1",
+                       source="jobs", source_type="job", item_type="job",
+                       summary="AI Agent 岗位", tags=["AI", "Agent"], heat=999999,
+                       published_at="2026-12-12T00:00:00+00:00",
+                       job_skills=["AI", "Agent"])
+    data = build_site_data([job, *items], data_source="离线样例",
+                           generated_at="2026-12-13T00:00:00+00:00")
+    sources = [c["source"] for c in data["brief_top"]]
+    assert len(sources) == 10
+    assert sources.count("github") <= 4, sources
+    assert all(c["item_type"] != "job" for c in data["brief_top"])
+
+
 def test_workflow_hourly_and_no_self_trigger_loop():
     wf = (ROOT / ".github" / "workflows" / "update-site.yml").read_text(encoding="utf-8")
     assert 'cron: "0 * * * *"' in wf                 # 每小时自动更新
@@ -82,7 +111,8 @@ def test_workflow_hourly_and_no_self_trigger_loop():
 
 
 if __name__ == "__main__":
-    for name, fn in sorted(dict(globals()).items()):
-        if name.startswith("test_"):
-            fn(); print(f"PASS {name}")
-    print("全部 5 个测试通过")
+    _tests = [(n, f) for n, f in sorted(dict(globals()).items())
+              if n.startswith("test_")]
+    for name, fn in _tests:
+        fn(); print(f"PASS {name}")
+    print(f"全部 {len(_tests)} 个测试通过")

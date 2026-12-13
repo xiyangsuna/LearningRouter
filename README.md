@@ -245,7 +245,7 @@ learn_signal_hub/
     static/index.html     # 本地仪表盘页面
     public.html           # 公网公开版页面模板
 sample_data/              # 每个信息源的离线样例
-tests/                    # 50 个测试（采集/存储/流水线/CLI/Web/公网站点/安全健壮性）
+tests/                    # 169 个测试（采集/存储/流水线/CLI/Web/公网站点/推荐/路线/质量/规则/安全健壮性）
 docs/                     # 公网站点（index.html/data.json）+ 架构、使用、配置、API 文档
 .github/workflows/        # 每小时自动采集更新公网页面
 config.example.json       # 配置示例

@@ -16,7 +16,7 @@ from ..collectors.rss_aggregator import dedup_items, tag_item
 from ..models import ITEM_TYPE_LABELS, LearningItem
 from ..skills import enriched_radar, radar_non_skill, skill_gap
 from .learning import LEARNABLE_TYPES, make_card, project_ideas
-from .scoring import rank_items
+from .scoring import diverse_top, rank_items
 
 # 简报频道小节顺序与标题（岗位雷达单独成节）
 BRIEF_CHANNELS = [
@@ -56,7 +56,14 @@ def render_brief(items: list[LearningItem],
     visible = [i for i in items if i.id not in exclude]
     ranked_all = rank_items(visible, interests, personal_weights=personal_weights)
     ranked_all.sort(key=lambda pair: (0 if pair[0].id in pinned else 1, -pair[1]))
-    ranked = ranked_all[:top_n]
+    # 精选只排可学信号且同源限额：岗位走下方雷达小节，不占学习信号位
+    # （限额后岗位高分会挤进来，实测出现过同公司岗位占位）；
+    # 用户规则置顶的条目不受限额影响，优先保留。
+    pinned_ranked = [pair for pair in ranked_all if pair[0].id in pinned]
+    rest_ranked = [pair for pair in ranked_all
+                   if pair[0].id not in pinned and pair[0].item_type != "job"]
+    ranked = (pinned_ranked + diverse_top(
+        rest_ranked, max(0, top_n - len(pinned_ranked))))[:top_n]
     from .events import cluster_events, event_metrics
     events, item_event = cluster_events(items, state_map=state_map)
     metrics = event_metrics(items, events)
@@ -68,7 +75,7 @@ def render_brief(items: list[LearningItem],
                        "可在站点开启「含归档」查看）。")
     lines = [f"# 每日学习简报 · {today}", "",
              f"共聚合 {len(items)} 条学习信号，合并为 {metrics['events']} 个事件"
-             f"（{metrics['clusters']} 组同一事件多来源），按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。"
+             f"（{metrics['clusters']} 组同一事件多来源），按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条（同源限额，避免单一来源刷屏）。"
              + (f" {filter_note}" if filter_note else ""), ""]
     # 个性化推荐：根据学习情况（掌握度/兴趣/路径/证书目标）算今日 Top 5 + 复习提醒
     from .recommend import recommend_bundle

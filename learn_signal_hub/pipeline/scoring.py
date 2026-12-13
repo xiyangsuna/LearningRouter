@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 from datetime import datetime, timezone
 
 from ..models import LearningItem, safe_float
@@ -95,4 +96,46 @@ def rank_items(items: list[LearningItem],
                personal_weights: dict[str, float] | None = None
                ) -> list[tuple[LearningItem, float]]:
     scored = [(item, score_item(item, interests, now, personal_weights)) for item in items]
-    return sorted(scored, key=lambda pair: pair[1], reverse=True)
+
+    def sort_key(pair):
+        item, score = pair
+        dt = item.published_dt()
+        # 同分时按热度、发布时间决胜，避免精选列表顺序随采集顺序漂移、
+        # 分数几乎相同的一批条目看起来没有区别。
+        return (score, math.log10(max(0.0, safe_float(item.heat)) + 1),
+                dt.timestamp() if dt else 0.0)
+
+    return sorted(scored, key=sort_key, reverse=True)
+
+
+def diverse_top(ranked: list[tuple[LearningItem, float]], top_n: int,
+                max_per_source: int = 4, max_per_type: int = 6
+                ) -> list[tuple[LearningItem, float]]:
+    """从已排序列表里选精选 Top N，限制同一来源/同一类型的条数。
+
+    真实数据里 GitHub 热门项目分数普遍饱和（热度+相关性双满分），
+    不限额时精选 10 条会被单一来源刷屏，简报失去「聚合各处」的意义。
+    被限额挡下的条目只在其他来源不够凑满 top_n 时按原序补回。
+    """
+    if top_n <= 0:
+        return []
+    picked: list[tuple[int, LearningItem, float]] = []
+    deferred: list[tuple[int, LearningItem, float]] = []
+    source_counts: Counter = Counter()
+    type_counts: Counter = Counter()
+    for idx, (item, score) in enumerate(ranked):
+        if len(picked) >= top_n:
+            break
+        if (source_counts[item.source] >= max_per_source
+                or type_counts[item.item_type] >= max_per_type):
+            deferred.append((idx, item, score))
+            continue
+        picked.append((idx, item, score))
+        source_counts[item.source] += 1
+        type_counts[item.item_type] += 1
+    for entry in deferred:
+        if len(picked) >= top_n:
+            break
+        picked.append(entry)
+    picked.sort(key=lambda entry: entry[0])  # 保持原评分顺序展示
+    return [(item, score) for _, item, score in picked]

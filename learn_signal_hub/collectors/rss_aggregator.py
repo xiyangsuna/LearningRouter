@@ -108,6 +108,40 @@ def tag_text(text: str) -> list[str]:
             if any(pat.search(low) if pat else w in low for w, pat in pairs)]
 
 
+# 伞形技能：只在摘要里顺带提到时不该排在具体技能前面，
+# 否则 Java 面试指南会因为摘要一句「AI 应用开发」被当成 AI 内容推荐。
+_UMBRELLA_SKILLS = {"AI", "LLM"}
+# 分类标签不是可学技能（v1.6 分类兜底类），在 skills 顺序里垫底，
+# 不能因为标题有「面试」就把 Career 顶成主技能。
+_CLASSIFICATION_TAGS = {"Project", "Paper", "Course", "Video",
+                        "Tool", "Career", "Discussion"}
+
+
+def _ordered_tags(item: LearningItem, preset_tags: set[str]) -> list[str]:
+    """标签按证据强弱排序：标题命中/采集器预置的具体技能 > 标题伞形技能
+    > 仅摘要命中的具体技能 > 仅摘要命中的伞形技能。
+    同档看关键词在文本里首次出现的位置，越靠前越像主题。"""
+    title_tags = set(tag_text(item.title))
+    rule_order = {tag: idx for idx, tag in enumerate(TAG_KEYWORDS)}
+    text = f"{item.title} {item.summary}".lower()
+
+    def tier(tag: str) -> int:
+        if tag in _CLASSIFICATION_TAGS:
+            return 4
+        strong = tag in title_tags or tag in preset_tags
+        if strong:
+            return 1 if tag in _UMBRELLA_SKILLS else 0
+        return 3 if tag in _UMBRELLA_SKILLS else 2
+
+    def first_pos(tag: str) -> int:
+        positions = [text.find(word.lower()) for word in TAG_KEYWORDS.get(tag, [])]
+        found = [pos for pos in positions if pos >= 0]
+        return min(found) if found else -1
+
+    return sorted(item.tags,
+                  key=lambda t: (tier(t), first_pos(t), rule_order.get(t, 99), t))
+
+
 def tag_item(item: LearningItem) -> LearningItem:
     """打标：关键词证据 + 来源/类型先验（v1.6 覆盖率修复）。
 
@@ -116,6 +150,7 @@ def tag_item(item: LearningItem) -> LearningItem:
     避免把无关内容硬标成可学技能。命中的先验记录在 extra.tag_priors，
     便于质量报告做精度抽查。
     """
+    preset_tags = set(item.tags)
     found = tag_text(f"{item.title} {item.summary}")
     priors: list[str] = []
     for tag in PLATFORM_PRIORS.get(item.platform or "", []):
@@ -132,7 +167,9 @@ def tag_item(item: LearningItem) -> LearningItem:
     from ..skills import derive_skills, extract_job_skills
     if item.item_type == "job" and not item.job_skills:
         item.job_skills = extract_job_skills(f"{item.title} {item.summary}")
-    item.skills = derive_skills(item.tags, item.job_skills)
+    # skills 顺序即主技能顺序（推荐理由/路线主技能都看 skills[0]），
+    # 必须按证据强弱排，不能按字母序让 AI 永远排第一。
+    item.skills = derive_skills(_ordered_tags(item, preset_tags), item.job_skills)
     return item
 
 
