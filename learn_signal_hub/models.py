@@ -77,6 +77,9 @@ SKILL_TAXONOMY = (
     "AI", "LLM", "Agent", "MCP", "RAG", "Prompt", "Eval", "Python", "Java",
     "Frontend", "Backend", "Data", "DevOps", "Security", "FDE", "Mobile",
     "Math", "English", "Project", "Paper", "Course", "Video",
+    # v1.6 分类兜底类（非可学技能，推荐掌握度里按噪声排除）：
+    # Tool 工具产品、Career 岗位/职场、Discussion 社区讨论
+    "Tool", "Career", "Discussion",
 )
 
 

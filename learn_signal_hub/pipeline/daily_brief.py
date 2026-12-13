@@ -44,23 +44,40 @@ def render_brief(items: list[LearningItem],
                  my_skills: list[str] | None = None,
                  profile: dict | None = None,
                  state_map: dict | None = None,
-                 health: list[dict] | None = None) -> str:
+                 health: list[dict] | None = None,
+                 rules=None, include_archived: bool = False) -> str:
     today = today or date.today().isoformat()
-    ranked = rank_items(items, interests, personal_weights=personal_weights)[:top_n]
+    # v1.6：规则隐藏与归档条目退出简报精选/频道（计数如实标注）；
+    # 置顶条目在精选排序中优先。
+    from .recommend import exclusion_ids
+    exclude, excl_info = exclusion_ids(items, rules=rules,
+                                       include_archived=include_archived)
+    pinned = set(excl_info["pinned_ids"])
+    visible = [i for i in items if i.id not in exclude]
+    ranked_all = rank_items(visible, interests, personal_weights=personal_weights)
+    ranked_all.sort(key=lambda pair: (0 if pair[0].id in pinned else 1, -pair[1]))
+    ranked = ranked_all[:top_n]
     from .events import cluster_events, event_metrics
     events, item_event = cluster_events(items, state_map=state_map)
     metrics = event_metrics(items, events)
     event_by_id = {e["id"]: e for e in events}
+    filter_note = ""
+    if excl_info["hidden_count"] or excl_info["archived_count"]:
+        filter_note = (f"已按规则隐藏 {excl_info['hidden_count']} 条 · "
+                       f"已归档 {excl_info['archived_count']} 条（超过 180 天，"
+                       "可在站点开启「含归档」查看）。")
     lines = [f"# 每日学习简报 · {today}", "",
              f"共聚合 {len(items)} 条学习信号，合并为 {metrics['events']} 个事件"
-             f"（{metrics['clusters']} 组同一事件多来源），按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。", ""]
+             f"（{metrics['clusters']} 组同一事件多来源），按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。"
+             + (f" {filter_note}" if filter_note else ""), ""]
     # 个性化推荐：根据学习情况（掌握度/兴趣/路径/证书目标）算今日 Top 5 + 复习提醒
     from .recommend import recommend_bundle
     effective_profile = dict(profile or {})
     if my_skills and not effective_profile.get("my_skills"):
         effective_profile["my_skills"] = list(my_skills)
     bundle = recommend_bundle(items, state_map=state_map,
-                              profile=effective_profile, top_n=5)
+                              profile=effective_profile, top_n=5,
+                              rules=rules, include_archived=include_archived)
     lines += ["## 今日为你推荐", ""]
     if bundle["cold_start"]:
         lines.append("（冷启动：还没有你的学习状态，先按市场热度与岗位需求排序；"
@@ -104,7 +121,8 @@ def render_brief(items: list[LearningItem],
         route = build_route(items, state_map=state_map,
                             profile=effective_profile,
                             radar=enriched_radar(
-                                items, my_skills=effective_profile.get("my_skills")))
+                                items, my_skills=effective_profile.get("my_skills")),
+                            rules=rules, include_archived=include_archived)
     except Exception:
         route = None
     if route and route["progress"]["total_steps"]:
@@ -157,7 +175,7 @@ def render_brief(items: list[LearningItem],
         if item.summary:
             lines.append(f"   - {item.summary}")
     # 分频道小节：按类型取各自 Top 3（岗位走雷达、课程证书单独成节）
-    all_ranked = rank_items(items, interests, personal_weights=personal_weights)
+    all_ranked = ranked_all
     for item_type, heading in BRIEF_CHANNELS:
         channel = [(i, s) for i, s in all_ranked if i.item_type == item_type][:3]
         if not channel:

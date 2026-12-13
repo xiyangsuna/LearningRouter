@@ -25,6 +25,11 @@
   POST /api/state                     设置学习状态 {id|url, state, value}
   GET  /api/state/export              导出画像+状态 JSON
   POST /api/state/import              导入画像+状态 JSON
+  GET  /api/items/<id>/text           全文（本地阅读；?fetch=1 触发抓取）
+  GET  /api/rules                     规则列表（rules.json）
+  POST /api/rules                     保存规则 {rules:[...]}
+  GET  /api/quality                   数据质量指标
+  GET  /api/graph                     技能图谱（分层布局+节点详情）
   POST /api/collect                   {"sample": true} 采集并入库
   POST /api/add                       {"url":..., "title":...} 手动添加收藏
 只绑定本机使用；不要把这个开发服务器直接暴露到公网。
@@ -130,14 +135,34 @@ def make_handler(store: LearningStore, config: dict):
                 raise BadRequest("请求体必须是 JSON 对象")
             return data
 
-        def _ranked_dicts(self, items):
-            from ..collectors.courses import primary_skill_of
+        def _rules(self):
+            from ..rules import load_rules
+            try:
+                return load_rules(config=config)
+            except Exception:
+                return []
+
+        def _ranked_dicts(self, items, show_hidden: bool = False,
+                          include_archived: bool = False):
+            from ..collectors.courses import (assign_course_primary_skill,
+                                              primary_skill_of)
+            from ..collectors.rss_aggregator import tag_item
             from ..pipeline.events import cluster_events
+            from ..pipeline.quality import age_days, is_archived
+            from ..rules import apply_rules
             from ..skills import region_of
+            for item in items:
+                tag_item(item)
+                if item.item_type == "course":
+                    assign_course_primary_skill(item)
             personal = store.personal_tag_weights()
             ranked = rank_items(items, weights, personal_weights=personal)
             events, item_event = cluster_events(items)
             event_by_id = {e["id"]: e for e in events}
+            text_status = store.full_text_status_map()
+            rules_result = apply_rules(items, self._rules())
+            hidden_ids = set(rules_result["hidden_ids"])
+            pinned_ids = set(rules_result["pinned_ids"])
             out = []
             for item, score in ranked:
                 data = item.to_dict()
@@ -150,12 +175,29 @@ def make_handler(store: LearningStore, config: dict):
                 data["feedback"] = item.extra.get("feedback", 0)
                 data["event_id"] = item_event.get(item.id, "")
                 data["event_count"] = event_by_id.get(data["event_id"], {}).get("count", 1)
+                data["archived"] = is_archived(item)
+                age = age_days(item)
+                data["age_days"] = round(age, 1) if age is not None else None
+                data["hidden_by_rule"] = item.id in hidden_ids
+                data["pinned"] = item.id in pinned_ids
+                fetch = (item.extra or {}).get("summary_fetch") or {}
+                data["summary_status"] = "ok" if item.summary.strip() \
+                    else str(fetch.get("status") or "missing")
+                data["full_text"] = text_status.get(item.id)
                 if item.item_type == "job":
                     data["region"] = region_of(item)
                 if item.item_type == "course":
                     data["primary_skill"] = primary_skill_of(item)
+                if data["hidden_by_rule"] and not show_hidden:
+                    continue
+                if data["archived"] and not include_archived:
+                    continue
                 out.append(data)
-            return out
+            out.sort(key=lambda d: (0 if d["pinned"] else 1, -d["score"]))
+            out_meta = {"hidden_count": rules_result["hidden_count"],
+                        "archived_count": sum(1 for i in items if is_archived(i)),
+                        "pinned_ids": rules_result["pinned_ids"]}
+            return out, out_meta
 
         def do_GET(self):
             try:
@@ -180,13 +222,15 @@ def make_handler(store: LearningStore, config: dict):
                 if item_type and item_type not in (
                         "news", "paper", "project", "course", "cert", "job", "tool", "video"):
                     raise BadRequest("item_type 不合法")
+                include_archived = query.get("archived") in ("1", "true")
                 rows = store.list_items(
                     search=query.get("search", ""), tag=query.get("tag", ""),
                     source=query.get("source", ""),
                     item_type=item_type, platform=query.get("platform", ""),
                     favorite=(query["favorite"] == "1") if "favorite" in query else None,
                     read=(query["read"] == "1") if "read" in query else None,
-                    limit=_parse_limit(query.get("limit")))
+                    limit=_parse_limit(query.get("limit")),
+                    include_archived=True)
                 items = []
                 for row in rows:
                     item = LearningItem.from_dict(row)
@@ -195,10 +239,38 @@ def make_handler(store: LearningStore, config: dict):
                                        "skipped": row["skipped"], "state": row["state"],
                                        "feedback": row["feedback"]})
                     items.append(item)
-                return self._send(200, {"items": self._ranked_dicts(items),
-                                        "total": len(items)})
+                ranked, meta = self._ranked_dicts(
+                    items, show_hidden=query.get("show_hidden") in ("1", "true"),
+                    include_archived=include_archived)
+                return self._send(200, {"items": ranked, "total": len(ranked),
+                                        "meta": meta})
             if path.startswith("/api/items/"):
                 parts = path.strip("/").split("/")
+                if len(parts) == 4 and parts[3] == "text":
+                    item_id = unquote(parts[2])
+                    data = store.get(item_id)
+                    if not data:
+                        return self._send(404, {"error": "条目不存在"})
+                    stored = store.get_full_text(item_id)
+                    if query.get("fetch") in ("1", "true") and (
+                            not stored or stored.get("status") != "ok"):
+                        from ..fulltext import fetch_full_text
+                        item = LearningItem.from_dict(data)
+                        result = fetch_full_text(item)
+                        store.save_full_text(item_id, result)
+                        stored = store.get_full_text(item_id)
+                    if not stored:
+                        return self._send(200, {
+                            "item_id": item_id, "status": "not_fetched",
+                            "text": "", "blocks": [], "chars": 0,
+                            "excerpt": data.get("summary") or "",
+                            "url": data.get("url") or "",
+                            "note": "尚未抓取全文；点「抓取全文」或运行 CLI fetch-text"})
+                    return self._send(200, {
+                        "item_id": item_id, **stored,
+                        "excerpt": data.get("summary") or "",
+                        "url": data.get("url") or "",
+                        "note": "全文仅存本地供个人阅读，版权归原站"})
                 if len(parts) != 3:
                     return self._send(404, {"error": "not found"})
                 item_id = unquote(parts[2])
@@ -207,15 +279,44 @@ def make_handler(store: LearningStore, config: dict):
                     return self._send(404, {"error": "条目不存在"})
                 data["card"] = make_card(LearningItem.from_dict(data))
                 return self._send(200, data)
+            if path == "/api/rules":
+                from ..rules import describe_rule, test_rules
+                rules = self._rules()
+                items = store.all_learning_items(limit=2000)
+                return self._send(200, {
+                    "rules": [{**r, "description": describe_rule(r)} for r in rules],
+                    "test": test_rules(items, rules)})
+            if path == "/api/quality":
+                from ..collectors.courses import course_skill_coverage
+                from ..pipeline.quality import quality_metrics
+                items = store.all_learning_items(limit=5000)
+                metrics = quality_metrics(items)
+                metrics["course_skill_coverage"] = course_skill_coverage(items)
+                return self._send(200, {"quality": metrics})
+            if path == "/api/graph":
+                from ..pipeline.route import build_route
+                from ..pipeline.skill_graph import build_skill_graph
+                from ..skills import enriched_radar
+                items = store.all_learning_items(limit=2000)
+                profile = resolve_profile(config, store)
+                radar = enriched_radar(items, my_skills=profile.get("my_skills"))
+                route = build_route(items, state_map=store.state_map(),
+                                    profile=profile, radar=radar,
+                                    rules=self._rules())
+                return self._send(200, {"skill_graph": build_skill_graph(
+                    items, state_map=store.state_map(), profile=profile,
+                    radar=radar, route=route)})
             if path == "/api/brief":
                 items = store.all_learning_items()
                 personal = store.personal_tag_weights()
+                ranked, meta = self._ranked_dicts(items)
                 return self._send(200, {
                     "markdown": render_brief(items, weights, personal_weights=personal,
                                              profile=resolve_profile(config, store),
                                              state_map=store.state_map(),
-                                             health=store.source_health()),
-                    "items": self._ranked_dicts(items)[:10]})
+                                             health=store.source_health(),
+                                             rules=self._rules()),
+                    "items": ranked[:10], **meta})
             if path == "/api/profile":
                 from ..pipeline.recommend import build_profile, profile_summary
                 profile = resolve_profile(config, store)
@@ -228,7 +329,8 @@ def make_handler(store: LearningStore, config: dict):
                 items = store.all_learning_items(limit=2000)
                 bundle = recommend_bundle(
                     items, state_map=store.state_map(),
-                    profile=resolve_profile(config, store), top_n=top_n)
+                    profile=resolve_profile(config, store), top_n=top_n,
+                    rules=self._rules())
                 return self._send(200, bundle)
             if path == "/api/review":
                 from ..pipeline.recommend import review_queue
@@ -321,7 +423,8 @@ def make_handler(store: LearningStore, config: dict):
                     items, state_map=store.state_map(), profile=profile,
                     radar=enriched_radar(items, my_skills=profile.get("my_skills")),
                     variant=variant, hours_per_week=hours,
-                    gap_threshold=settings["gap_threshold"])
+                    gap_threshold=settings["gap_threshold"],
+                    rules=self._rules())
                 return self._send(200, {"route": route})
             if path == "/api/path":
                 from ..skills import skill_gap
@@ -407,6 +510,21 @@ def make_handler(store: LearningStore, config: dict):
                 except ValueError as exc:
                     raise BadRequest(str(exc))
                 return self._send(200, result)
+            if path == "/api/rules":
+                from ..rules import (describe_rule, normalize_rules, rules_file_for,
+                                     save_rules, test_rules)
+                raw = body.get("rules")
+                if not isinstance(raw, list):
+                    raise BadRequest("rules 必须是数组")
+                try:
+                    rules = normalize_rules(raw)
+                except ValueError as exc:
+                    raise BadRequest(str(exc))
+                save_rules(rules, rules_file_for(config))
+                items = store.all_learning_items(limit=2000)
+                return self._send(200, {
+                    "rules": [{**r, "description": describe_rule(r)} for r in rules],
+                    "test": test_rules(items, rules)})
             if path == "/api/collect":
                 sources = body.get("sources")
                 if sources is not None and (

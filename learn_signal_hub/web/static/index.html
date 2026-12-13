@@ -369,6 +369,51 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
 .notebox .nb-actions{display:flex;gap:8px;margin-top:6px}
 .feedback-on{background:var(--primary-soft)!important;border-color:var(--primary)!important;color:var(--primary-ink)!important}
 @media (max-width:767px){.viewnav{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px}.viewbtn{width:auto;flex:none;min-height:44px;border:1px solid var(--line-strong);border-radius:999px}.row-actions{flex-wrap:wrap}.actbtn{flex:1 1 29%}}
+/* v1.6 技能图谱 / 规则 / 阅读器 / 质量 */
+.graph-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.graph-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line-strong)}
+.graph-legend .band0{background:var(--surface-2)}
+.graph-legend .band1{background:#7DD3C8}
+.graph-legend .band2{background:var(--primary)}
+.graph-legend .band3{background:var(--accent)}
+.graph-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:8px}
+.graph-svg{display:block;min-width:640px;width:100%;height:auto}
+.gnode{cursor:pointer}
+.gnode circle{stroke:var(--line-strong);stroke-width:1.6}
+.gnode text{font-size:12px;font-weight:600;fill:var(--ink);pointer-events:none}
+.gnode .gsub{font-size:10px;font-weight:400;fill:var(--muted)}
+.gnode:focus{outline:none}
+.gnode:focus circle,.gnode:hover circle{stroke:var(--primary-ink);stroke-width:2.6}
+.gnode.selected circle{stroke:var(--accent);stroke-width:3}
+.gedge{stroke:var(--faint);stroke-width:1.4;fill:none;marker-end:url(#garrow)}
+.graph-detail{margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:var(--surface)}
+.graph-detail h3{margin:0 0 6px;font-size:16px}
+.graph-detail p{margin:4px 0;font-size:13px;color:var(--muted);line-height:1.6}
+.graph-detail ul{margin:6px 0;padding-left:18px;font-size:13px}
+.graph-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.graph-list button{min-height:40px}
+.rules-form{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.rules-form input,.rules-form select{min-height:42px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit}
+.rule-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.rule-row:last-child{border-bottom:0}
+.rule-row p{margin:0;font-size:13px}
+.feed-note{font-size:12px;color:var(--muted);margin:2px 0 8px;min-height:16px}
+.badge.pin-b{background:var(--accent);color:#fff;border-color:var(--accent)}
+.badge.arch-b{background:var(--surface-2);color:var(--muted)}
+.badge.hidden-b{background:var(--accent);color:#fff;border-color:var(--accent)}
+.quality-line{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--muted);margin:2px 0 12px}
+.quality-line b{color:var(--ink);font-family:var(--mono)}
+.reader-progress{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.reader-progress i{display:block;height:100%;width:0;background:var(--primary);transition:width .15s}
+.reader-body{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;background:var(--surface);line-height:1.85}
+.reader-body.font-s{font-size:14px}
+.reader-body.font-m{font-size:16px}
+.reader-body.font-l{font-size:19px}
+.reader-body h3{margin:14px 0 6px;font-size:1.15em}
+.reader-body p{margin:0 0 12px}
+.reader-body pre{background:var(--surface-2);padding:10px;border-radius:var(--radius-s);overflow:auto;font-size:.85em}
+.reader-body blockquote{border-left:3px solid var(--primary);margin:0 0 12px;padding-left:12px;color:var(--muted)}
+@media (max-width:767px){.rule-row{grid-template-columns:1fr}.reader-body{padding:14px}}
 </style>
 </head>
 <body>
@@ -406,8 +451,11 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       <select id="sourceSel" aria-label="按来源过滤"><option value="">全部来源</option></select>
       <select id="tagSel" aria-label="按标签过滤"><option value="">全部标签</option></select>
       <label class="toggle"><input type="checkbox" id="favOnly">只看收藏</label>
+      <label class="toggle"><input type="checkbox" id="showHidden">显示规则隐藏</label>
+      <label class="toggle"><input type="checkbox" id="includeArchived">含归档</label>
       <span class="feed-count mono" id="count"></span>
     </div>
+    <div class="feed-note" id="feedNote" aria-live="polite"></div>
     <main class="feed" id="feed" aria-label="学习信号流" tabindex="-1">
       <div class="skel" aria-hidden="true"><i class="w85"></i><i class="w60"></i><i class="w40"></i></div>
       <div class="skel" aria-hidden="true"><i class="w60"></i><i class="w85"></i><i class="w40"></i></div>
@@ -451,11 +499,12 @@ function renderThemeBtn(){const dark=document.documentElement.dataset.theme==="d
 $("themeBtn").addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;try{localStorage.setItem("lr_theme",next)}catch(e){}renderThemeBtn();toast(next==="dark"?"已切换深色模式":"已切换浅色模式")});
 renderThemeBtn();
 
-let mode=(["route","path"].includes(new URLSearchParams(location.search).get("view"))?"path":(new URLSearchParams(location.search).get("view")==="brief"?"brief":"feed")), activeType="", STATS=null, ITEMS=[], EVENTS=[], ROUTE=null, RADAR_REGION="all";
+const VIEW_PARAM=new URLSearchParams(location.search).get("view");
+let mode=(["route","path"].includes(VIEW_PARAM)?"path":(VIEW_PARAM==="brief"?"brief":(["graph","rules"].includes(VIEW_PARAM)?VIEW_PARAM:"feed"))), activeType="", STATS=null, ITEMS=[], EVENTS=[], ROUTE=null, RADAR_REGION="all", GRAPH_SELECTED="", READER_FONT="m";
 let ROUTE_PREFS={variant:"full",hours:5};
 try{const rp=JSON.parse(localStorage.getItem("lr_route_prefs")||"{}");if(rp.variant==="fast"||rp.variant==="full")ROUTE_PREFS.variant=rp.variant;if(+rp.hours>0)ROUTE_PREFS.hours=Math.min(80,+rp.hours)}catch(e){}
 function saveRoutePrefs(){try{localStorage.setItem("lr_route_prefs",JSON.stringify(ROUTE_PREFS))}catch(e){}}
-const VIEWS=[["feed","信号流",ICON.feed],["brief","每日简报",ICON.brief],["path","完整路线",ICON.path],["radar","技能雷达",ICON.radar],["sources","来源健康",ICON.health]];
+const VIEWS=[["feed","信号流",ICON.feed],["brief","每日简报",ICON.brief],["path","完整路线",ICON.path],["graph","技能图谱",ICON.path],["radar","技能雷达",ICON.radar],["rules","规则过滤",ICON.health],["sources","来源健康",ICON.health]];
 function renderViews(){
   $("viewNav").innerHTML=VIEWS.map(v=>'<button class="viewbtn" data-view="'+v[0]+'" aria-pressed="'+(mode===v[0])+'">'+v[2]+"<span>"+v[1]+"</span></button>").join("");
 }
@@ -477,6 +526,10 @@ function fmtCtx(n){n=+n||0;if(!n)return"";return n>=1e6?(n/1e6).toFixed(n%1e6?2:
 function fmtPrice(v){v=+v;if(!isFinite(v))return"";return v===0?"免费":"$"+(v<0.01?v.toFixed(4):v.toFixed(2))+"/1M"}
 function metaBadges(i){
   const m=i.extra||{};let h="";
+  if(i.pinned)h+='<span class="badge pin-b">置顶</span>';
+  if(i.hidden_by_rule)h+='<span class="badge hidden-b">规则隐藏</span>';
+  if(i.archived)h+='<span class="badge arch-b">已归档</span>';
+  if(i.full_text&&i.full_text.status==="ok")h+='<span class="badge live">已存全文 '+i.full_text.chars+' 字</span>';
   if(m.context_length)h+='<span class="badge mono">上下文 '+fmtCtx(m.context_length)+'</span>';
   if(m.price_prompt_per_1m!==undefined&&m.price_prompt_per_1m!==null)h+='<span class="badge mono">入 '+fmtPrice(m.price_prompt_per_1m)+'</span>';
   if(m.price_completion_per_1m!==undefined&&m.price_completion_per_1m!==null)h+='<span class="badge mono">出 '+fmtPrice(m.price_completion_per_1m)+'</span>';
@@ -511,6 +564,7 @@ function rowHtml(i){
     (i.item_type==="job"&&(i.job_skills||[]).length?'<span>技能 '+esc(i.job_skills.join("、"))+"</span>":"")+tags+metaBadges(i)+((i.event_count||0)>=2?'<span class="badge event-badge">同一事件 · '+i.event_count+' 个来源</span>':"")+(i.completed?'<span class="badge done-b">已学完</span>':"")+"</div>"+eventSourcesHtml(i)+
     '<div class="notebox" id="note-'+esc(i.id)+'" hidden><label class="sr-only" for="nt-'+esc(i.id)+'">笔记内容</label><textarea id="nt-'+esc(i.id)+'" placeholder="写一条笔记，保存到本地库"></textarea><div class="nb-actions"><button class="btn primary" data-note-save="'+esc(i.id)+'">保存笔记</button><button class="btn" data-note-cancel="'+esc(i.id)+'">取消</button></div></div></div>'+
     '<div class="row-actions">'+
+    '<button class="actbtn" data-read-full="'+esc(i.id)+'">阅读全文</button>'+
     '<button class="actbtn" data-act="favorite" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.favorite+'">'+ICON.star(!!i.favorite)+(i.favorite?"已收藏":"收藏")+'</button>'+
     '<button class="actbtn" data-act="read" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.read+'">'+ICON.check+(i.read?"已读":"标已读")+'</button>'+
     '<button class="actbtn'+(i.feedback===1?" feedback-on":"")+'" data-act="like" data-id="'+esc(i.id)+'" aria-pressed="'+(i.feedback===1)+'" aria-label="喜欢">'+ICON.thumb(true)+'喜欢</button>'+
@@ -523,11 +577,18 @@ function rowHtml(i){
 async function loadFeed(){
   const p=new URLSearchParams({search:$("q").value,tag:$("tagSel").value,source:$("sourceSel").value,item_type:activeType,limit:100});
   if($("favOnly").checked)p.set("favorite","1");
+  if($("showHidden").checked)p.set("show_hidden","1");
+  if($("includeArchived").checked)p.set("archived","1");
   const d=await api("/api/items?"+p);
   ITEMS=d.items||[];
   try{const ev=await api("/api/events");EVENTS=ev.events||[]}catch(e){EVENTS=[]}
   const clusters=EVENTS.filter(e=>(e.count||0)>=2).length;
   $("count").textContent="共 "+ITEMS.length+" 条"+(clusters?" · 已合并 "+clusters+" 组同一事件":"");
+  const meta=d.meta||{};const noteParts=[];
+  if(meta.hidden_count)noteParts.push("已按规则隐藏 "+meta.hidden_count+" 条"+($("showHidden").checked?"（正在显示）":"，勾选「显示规则隐藏」可查看"));
+  if(meta.archived_count)noteParts.push("已归档 "+meta.archived_count+" 条（超过 180 天）"+($("includeArchived").checked?"（正在显示）":"，勾选「含归档」可查看"));
+  if((meta.pinned_ids||[]).length)noteParts.push("置顶 "+meta.pinned_ids.length+" 条");
+  $("feedNote").textContent=noteParts.join(" · ");
   $("empty").hidden=ITEMS.length>0;
   $("emptyText").textContent=STATS&&STATS.total?"没有符合条件的信号。换个关键词或清掉过滤。":"库里还没有信号。先采集离线样例，或者联网采集一次。";
   const renderedEvents=new Set();const feedItems=[];
@@ -603,11 +664,92 @@ async function loadRoutePanel(){
   slot.innerHTML=h;
 }
 
+function readerBlocksHtml(blocks){
+  return (blocks||[]).map(b=>{
+    if(b.type==="heading")return "<h3>"+esc(b.text)+"</h3>";
+    if(b.type==="code")return "<pre>"+esc(b.text)+"</pre>";
+    if(b.type==="quote")return "<blockquote>"+esc(b.text)+"</blockquote>";
+    if(b.type==="list_item")return '<p class="reader-li">• '+esc(b.text)+"</p>";
+    return "<p>"+esc(b.text)+"</p>";
+  }).join("");
+}
+async function openReader(id,instant){
+  const slot=$("panelSlot");
+  slot.innerHTML='<section class="panel reader-panel"><div class="panel-head"><h2>阅读全文</h2><span class="hint">正在抓取原文并提取正文（尊重 robots.txt）…</span></div></section>';
+  slot.scrollIntoView(instant?{block:"start"}:{behavior:"smooth"});
+  let d;
+  try{d=await api("/api/items/"+encodeURIComponent(id)+"/text?fetch=1")}
+  catch(e){showError("抓取全文失败："+e.message);return}
+  const item=ITEMS.find(i=>i.id===id)||{};
+  const body=d.status==="ok"?readerBlocksHtml(d.blocks):
+    "<p>"+esc(d.excerpt||item.summary||"暂无摘录。")+"</p><p class=\"hint\">全文提取状态："+esc(d.status||"")+"（"+esc(d.reason||"")+"）。可打开原文阅读，或稍后重试。</p>";
+  slot.innerHTML='<section class="panel reader-panel" aria-label="阅读全文"><div class="panel-head"><h2>阅读全文</h2><span class="hint">'+esc(d.title||item.title||"")+'</span><span class="spacer"></span>'+
+    '<span class="seg" role="group" aria-label="字号"><button type="button" data-reader-font="s" aria-pressed="'+(READER_FONT==="s")+'">小</button><button type="button" data-reader-font="m" aria-pressed="'+(READER_FONT==="m")+'">中</button><button type="button" data-reader-font="l" aria-pressed="'+(READER_FONT==="l")+'">大</button></span>'+
+    '<button class="btn" data-reader-close type="button">关闭</button></div>'+
+    '<div class="reader-progress" aria-hidden="true"><i id="readerProgress"></i></div>'+
+    '<p class="hint">'+(d.status==="ok"?"全文 "+d.chars+" 字 · "+d.paragraphs+" 段 · 已存本地 SQLite，搜索可命中正文。":"")+'<a href="'+safeUrl(d.url||item.url)+'" target="_blank" rel="noopener noreferrer">打开原文 ↗</a></p>'+
+    '<div class="reader-body font-'+READER_FONT+'" id="readerBody" tabindex="0">'+body+"</div></section>";
+  const rb=$("readerBody");
+  rb.addEventListener("scroll",()=>{const max=rb.scrollHeight-rb.clientHeight;$("readerProgress").style.width=(max>0?Math.round(rb.scrollTop/max*100):100)+"%"});
+  toast(d.status==="ok"?"全文已提取（"+d.chars+" 字）":"全文提取未成功："+(d.reason||d.status));
+}
+async function loadGraphPanel(){
+  const slot=$("panelSlot");
+  const d=await api("/api/graph");
+  const graph=d.skill_graph||{};
+  if(!graph.nodes||!graph.nodes.length){slot.innerHTML='<section class="panel"><div class="panel-head"><h2>技能图谱</h2></div><p class="panel-sub">暂无图谱数据，先采集一轮。</p></section>';return}
+  const bySkill={};graph.nodes.forEach(n=>bySkill[n.skill]=n);
+  const bandFill=["var(--surface-2)","#7DD3C8","var(--primary)","var(--accent)"];
+  const edges=(graph.edges||[]).map(e=>{const a=bySkill[e.from],b=bySkill[e.to];if(!a||!b)return"";return '<line class="gedge" x1="'+(a.x+a.radius)+'" y1="'+a.y+'" x2="'+(b.x-b.radius-4)+'" y2="'+b.y+'"/>'}).join("");
+  const nodeSvg=graph.nodes.map(n=>'<g class="gnode'+(GRAPH_SELECTED===n.skill?" selected":"")+'" data-graph-skill="'+esc(n.skill)+'" tabindex="0" role="button" aria-label="技能 '+esc(n.skill)+'，掌握度 '+Math.round((n.mastery||0)*100)+'% '+esc(n.band_label)+'，市场占比 '+Math.round((n.share||0)*100)+'%"><circle cx="'+n.x+'" cy="'+n.y+'" r="'+n.radius+'" fill="'+bandFill[n.band||0]+'"/><text x="'+n.x+'" y="'+(n.y-2)+'" text-anchor="middle">'+esc(n.skill)+'</text><text class="gsub" x="'+n.x+'" y="'+(n.y+12)+'" text-anchor="middle">'+Math.round((n.share||0)*100)+'% · '+Math.round((n.mastery||0)*100)+'%</text></g>').join("");
+  const sel=bySkill[GRAPH_SELECTED]||graph.nodes.slice().sort((a,b)=>(b.share||0)-(a.share||0))[0];
+  GRAPH_SELECTED=sel.skill;
+  const ev=sel.evidence||{};
+  const detail="<h3>"+esc(sel.skill)+" · "+esc(sel.band_label)+" "+Math.round((sel.mastery||0)*100)+"%"+(sel.gap?' <span class="badge hidden-b">差距</span>':"")+"</h3>"+
+    "<p>市场占比 "+Math.round((sel.share||0)*100)+"%（"+(sel.mentions||0)+" 次提及）· 国内 "+Math.round((sel.domestic_share||0)*100)+"% · 相关条目 "+(sel.item_count||0)+" 条</p>"+
+    "<p>掌握度来源："+esc(ev.provenance||"行为证据"+sel.band_label)+" · 学完 "+(ev.completed||0)+" 条 · 收藏 "+(ev.favorites||0)+" 条</p>"+
+    "<p>前置技能："+esc((sel.prerequisites||[]).join("、")||"无")+" · 后续技能："+esc((sel.dependents||[]).join("、")||"无")+"</p>"+
+    ((sel.route_steps||[]).length?"<p>路线中的步骤：</p><ul>"+sel.route_steps.map(s=>"<li>第 "+s.step+" 步 "+esc(s.title)+"（"+esc(s.difficulty)+" · 约 "+s.est_hours+" 小时"+(s.completed?" · 已学完":"")+"）</li>").join("")+"</ul>":"<p>当前路线未为该技能排步。</p>")+
+    ((sel.top_items||[]).length?"<p>相关条目：</p><ul>"+sel.top_items.map(t=>'<li><a href="'+safeUrl(t.url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.title)+"</a>（"+esc(t.platform||"")+"）</li>").join("")+"</ul>":"");
+  slot.innerHTML='<section class="panel graph-panel" aria-label="技能图谱"><div class="panel-head"><h2>技能图谱</h2><span class="hint">节点大小 = 岗位市场占比，颜色 = 你的掌握度档位，箭头 = 前置关系；点节点看详情</span></div>'+
+    '<div class="graph-legend" aria-hidden="true"><span><i class="band0"></i>未接触</span><span><i class="band1"></i>入门</span><span><i class="band2"></i>进阶</span><span><i class="band3"></i>熟练</span><span class="hint">从左到右为前置层级</span></div>'+
+    '<div class="graph-wrap"><svg class="graph-svg" viewBox="0 0 '+graph.width+' '+graph.height+'" role="group" aria-label="技能依赖图谱"><defs><marker id="garrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--faint)"/></marker></defs>'+edges+nodeSvg+"</svg></div>"+
+    '<div class="graph-detail" aria-live="polite">'+detail+"</div>"+
+    '<div class="graph-list" aria-label="技能列表（键盘可达）">'+graph.nodes.map(n=>'<button class="btn" type="button" data-graph-skill="'+esc(n.skill)+'" aria-pressed="'+(GRAPH_SELECTED===n.skill)+'">'+esc(n.skill)+" · "+esc(n.band_label)+" "+Math.round((n.mastery||0)*100)+"%</button>").join("")+"</div></section>";
+}
+async function loadRulesPanel(){
+  const slot=$("panelSlot");
+  const d=await api("/api/rules");
+  window.__rules=d.rules||[];
+  const test=d.test||{};
+  const rows=(d.rules||[]).map(r=>{
+    const hit=(test.rules||[]).find(p=>p.id===r.id);
+    return '<div class="rule-row"><p><b>'+esc(r.name||r.description)+'</b><br><span class="hint">'+esc(r.description)+" · 命中 "+(hit?hit.hits:0)+" 条 · "+(r.enabled?"启用":"停用")+'</span></p><span class="review-actions"><button class="actbtn" data-rule-toggle="'+esc(r.id)+'">'+(r.enabled?"停用":"启用")+'</button><button class="actbtn" data-rule-del="'+esc(r.id)+'">删除</button></span></div>';
+  }).join("");
+  const chLabels={news:"资讯",paper:"论文",project:"项目",course:"课程",cert:"证书",job:"岗位",tool:"工具/模型",video:"视频"};
+  slot.innerHTML='<section class="panel" aria-label="规则过滤"><div class="panel-head"><h2>规则过滤</h2><span class="hint">按关键词/来源/频道/技能自动隐藏、置顶、打标或整源静音；存于本地 rules.json</span><span class="spacer"></span><span class="hint mono">当前隐藏 '+(test.hidden_count||0)+' 条 · 置顶 '+(test.pinned_count||0)+' 条</span></div>'+
+    '<div class="rules-form" role="group" aria-label="新增规则"><select id="ruleAction" aria-label="规则动作"><option value="hide">隐藏</option><option value="pin">置顶</option><option value="tag">打标</option><option value="mute-source">整源静音</option></select>'+
+    '<input id="ruleKeyword" type="text" placeholder="关键词（标题/摘要）" aria-label="关键词"><input id="ruleSource" type="text" placeholder="来源，如 reddit" aria-label="来源">'+
+    '<select id="ruleChannel" aria-label="频道"><option value="">全部频道</option>'+Object.entries(chLabels).map(([k,v])=>'<option value="'+k+'">'+v+"</option>").join("")+"</select>"+
+    '<input id="ruleSkill" type="text" placeholder="技能，如 Agent" aria-label="技能"><input id="rulePlatform" type="text" placeholder="平台，如 V2EX" aria-label="平台"><input id="ruleTag" type="text" placeholder="标签（打标动作）" aria-label="标签">'+
+    '<button class="btn primary" id="ruleAdd" type="button">添加规则</button></div>'+
+    (rows||'<p class="panel-sub">暂无规则。例：动作选「隐藏」、关键词填你不想看的词，添加后信息流/简报/推荐/路线立即生效。</p>')+
+    '<div class="profile-actions"><button class="btn" id="rulesExport" type="button">导出规则</button><button class="btn" id="rulesImportBtn" type="button">导入规则</button><input type="file" id="rulesImportFile" accept="application/json" hidden></div>'+
+    '<p class="panel-sub">优先级：整源静音 &gt; 隐藏 &gt; 置顶 &gt; 打标。规则同时作用于信号流、每日简报、推荐与完整路线；CLI 可用 <code>rules list|add|remove|test</code> 管理同一份 rules.json。</p></section>';
+  $("rulesImportFile").addEventListener("change",async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const payload=JSON.parse(await f.text());const r=await post("/api/rules",{rules:payload.rules||payload});toast("规则导入完成："+r.rules.length+" 条");await loadAll()}
+    catch(err){showError("导入失败："+err.message)}
+    e.target.value="";
+  });
+}
 async function loadPanel(){
   const slot=$("panelSlot");
   if(mode==="brief"){const b=await api("/api/brief");slot.innerHTML='<section class="panel"><div class="panel-head"><h2>每日简报</h2></div><details open><summary>简报全文（Markdown）</summary><pre>'+esc(b.markdown)+"</pre></details></section>";return}
   if(mode==="path"){await loadRoutePanel();return}
-  if(mode==="sources"){const d=await api("/api/sources");slot.innerHTML='<section class="panel"><div class="panel-head"><h2>来源健康</h2><span class="hint">每源库中条数、14 天成功柱与 7 天成功率</span></div><div class="health-grid">'+(d.sources.length?d.sources.map(s=>{
+  if(mode==="graph"){await loadGraphPanel();return}
+  if(mode==="rules"){await loadRulesPanel();return}
+  if(mode==="sources"){const d=await api("/api/sources");let qHtml="";try{const q=(await api("/api/quality")).quality||{};if(q.total)qHtml='<div class="quality-line"><span>摘要覆盖 <b>'+Math.round((q.summary_accounted_coverage||0)*100)+'%</b>（含已记录抓取失败）</span><span>打标覆盖 <b>'+Math.round((q.tagging_coverage||0)*100)+'%</b></span><span>过期降权 <b>'+(q.stale_over_90d||0)+'</b> 条</span><span>已归档 <b>'+(q.archived_over_180d||0)+'</b> 条</span><span>无日期 <b>'+(q.undated||0)+'</b> 条</span></div>'}catch(e){}slot.innerHTML='<section class="panel"><div class="panel-head"><h2>来源健康</h2><span class="hint">每源库中条数、14 天成功柱与 7 天成功率</span></div>'+qHtml+'<div class="health-grid">'+(d.sources.length?d.sources.map(s=>{
     const hist=s.history||[];
     const spark=hist.length?'<div class="spark" role="img" aria-label="'+esc(s.source)+' 近 14 天采集成功情况">'+hist.slice(-14).map(x=>'<i class="'+(x.success===true?"ok":x.success===false?"bad":"")+'" style="height:'+(x.success===true?22:x.success===false?8:4)+'px" title="'+esc(x.day||"")+' '+(x.success===true?"成功 "+(x.items||0)+" 条":x.success===false?"失败":"无记录")+(x.latency_ms?" · "+x.latency_ms+"ms":"")+'"></i>').join("")+"</div>":"";
     const rate=(s.success_rate_7d===null||s.success_rate_7d===undefined)?"":" · 7天成功率 "+Math.round(s.success_rate_7d*100)+"%";
@@ -720,6 +862,33 @@ $("collectLive").addEventListener("click",()=>doCollect(false));
 $("collectSample").addEventListener("click",()=>doCollect(true));
 $("emptyBtn").addEventListener("click",()=>doCollect(true));
 document.addEventListener("click",async e=>{
+  const graphBtn=e.target.closest("[data-graph-skill]");
+  if(graphBtn){GRAPH_SELECTED=graphBtn.dataset.graphSkill;await loadGraphPanel();return}
+  const readBtn=e.target.closest("[data-read-full]");
+  if(readBtn){await openReader(readBtn.dataset.readFull);return}
+  const fontBtn=e.target.closest("[data-reader-font]");
+  if(fontBtn){READER_FONT=fontBtn.dataset.readerFont;document.querySelectorAll("[data-reader-font]").forEach(b=>b.setAttribute("aria-pressed",String(b===fontBtn)));const rb=$("readerBody");if(rb)rb.className="reader-body font-"+READER_FONT;return}
+  if(e.target.closest("[data-reader-close]")){await loadPanel();return}
+  const ruleToggle=e.target.closest("[data-rule-toggle]");
+  if(ruleToggle){try{const rules=(window.__rules||[]).map(r=>r.id===ruleToggle.dataset.ruleToggle?{...r,enabled:!r.enabled}:r);const clean=rules.map(r=>({id:r.id,name:r.name,enabled:r.enabled,match:r.match,action:r.action,tag:r.tag}));await post("/api/rules",{rules:clean});toast("规则已切换");await loadAll()}catch(err){showError("保存规则失败："+err.message)}return}
+  const ruleDel=e.target.closest("[data-rule-del]");
+  if(ruleDel){try{const clean=(window.__rules||[]).filter(r=>r.id!==ruleDel.dataset.ruleDel).map(r=>({id:r.id,name:r.name,enabled:r.enabled,match:r.match,action:r.action,tag:r.tag}));await post("/api/rules",{rules:clean});toast("规则已删除");await loadAll()}catch(err){showError("删除规则失败："+err.message)}return}
+  if(e.target.id==="ruleAdd"){
+    try{
+      const rule={id:"rule-"+Date.now().toString(36),enabled:true,action:$("ruleAction").value,tag:$("ruleTag").value,
+        match:{keyword:$("ruleKeyword").value,source:$("ruleSource").value,channel:$("ruleChannel").value,skill:$("ruleSkill").value,platform:$("rulePlatform").value}};
+      const clean=[...(window.__rules||[]).map(r=>({id:r.id,name:r.name,enabled:r.enabled,match:r.match,action:r.action,tag:r.tag})),rule];
+      await post("/api/rules",{rules:clean});toast("规则已添加");await loadAll();
+    }catch(err){showError("添加规则失败："+err.message)}
+    return;
+  }
+  if(e.target.id==="rulesExport"){
+    const clean=(window.__rules||[]).map(r=>({id:r.id,name:r.name,enabled:r.enabled,match:r.match,action:r.action,tag:r.tag}));
+    const blob=new Blob([JSON.stringify({version:1,rules:clean},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learningrouter-rules.json";a.click();URL.revokeObjectURL(a.href);
+    toast("规则已导出");return;
+  }
+  if(e.target.id==="rulesImportBtn"){$("rulesImportFile").click();return}
   const regionBtn=e.target.closest("[data-region]");
   if(regionBtn){RADAR_REGION=regionBtn.dataset.region;await loadRadar();toast("雷达已切换到"+({all:"全部",domestic:"国内",overseas:"海外"}[RADAR_REGION]||"全部")+"岗位");return}
   const reviewBtn=e.target.closest("[data-review]");
@@ -761,16 +930,18 @@ document.addEventListener("change",async e=>{
   await post("/api/profile",{role:prof.role||"",my_skills:prof.my_skills||[],target_certs:prof.target_certs||[],self_ratings:ratings});
   toast(rate.value?skill+" 已自评为"+rate.value:skill+" 自评已清除");await loadAll()}catch(err){showError("保存自评失败："+err.message)}
 });
-["q","sourceSel","tagSel","favOnly"].forEach(id=>{$(id).addEventListener("input",()=>{if(mode==="feed"||mode==="radar")loadFeed().catch(e=>showError(e.message))});$(id).addEventListener("change",()=>{if(mode==="feed"||mode==="radar")loadFeed().catch(e=>showError(e.message))})});
+["q","sourceSel","tagSel","favOnly","showHidden","includeArchived"].forEach(id=>{$(id).addEventListener("input",()=>{if(mode==="feed"||mode==="radar")loadFeed().catch(e=>showError(e.message))});$(id).addEventListener("change",()=>{if(mode==="feed"||mode==="radar")loadFeed().catch(e=>showError(e.message))})});
 document.addEventListener("change",e=>{const hs=e.target.closest("[data-route-hours]");if(hs){ROUTE_PREFS.hours=+hs.value||5;saveRoutePrefs();loadPanel().catch(err=>showError(err.message));toast("已按每周 "+ROUTE_PREFS.hours+" 小时重排周计划")}});
-document.addEventListener("keydown",e=>{
+document.addEventListener("keydown",async e=>{
+  const g=e.target.closest&&e.target.closest("[data-graph-skill]");
+  if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GRAPH_SELECTED=g.dataset.graphSkill;await loadGraphPanel();return}
   const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||"");
   if(e.key==="/"&&!typing){e.preventDefault();$("q").focus();$("q").select()}
   if(e.key==="Escape"&&document.activeElement===$("q")){$("q").value="";loadFeed().catch(()=>{})}
   const chBtn=e.target.closest&&e.target.closest("[data-channel]");
   if(chBtn&&["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"].includes(e.key)){e.preventDefault();const btns=[...document.querySelectorAll("[data-channel]")];const idx=btns.indexOf(chBtn);const next=(e.key==="ArrowDown"||e.key==="ArrowRight")?btns[Math.min(btns.length-1,idx+1)]:btns[Math.max(0,idx-1)];if(next)next.focus()}
 });
-loadAll();
+loadAll().then(()=>{const readId=new URLSearchParams(location.search).get("read");if(readId)openReader(readId,true)});
 </script>
 </body>
 </html>

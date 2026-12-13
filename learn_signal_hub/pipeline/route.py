@@ -652,19 +652,25 @@ def build_route(items, state_map: dict | None = None, profile: dict | None = Non
                 hours_per_week: float = DEFAULT_HOURS_PER_WEEK,
                 gap_threshold: float = GAP_THRESHOLD,
                 now=None, previous_route: dict | None = None,
-                built: dict | None = None) -> dict:
+                built: dict | None = None, rules=None,
+                include_archived: bool = False) -> dict:
     """生成完整个性化推荐路线（分阶段、自适应、带周计划）。
 
     items 可为 LearningItem 列表或站点 dict 列表；radar 可传富集雷达行
     （含 delta7/trend）；previous_route 传入上一版路线时，新进路线的
     技能步骤标 is_new（雷达刷新插入的新差距技能）。
+    v1.6：rules 隐藏与归档条目不进路线候选（已学完的保留计入进度）。
     """
     from datetime import datetime, timezone
     now = now or datetime.now(timezone.utc)
     variant = "fast" if str(variant).lower() == "fast" else "full"
     built = built or build_profile(items, state_map, profile,
                                    radar=radar, now=now)
-    views = built["views"]
+    from .recommend import exclusion_ids
+    exclude, excl_info = exclusion_ids(items, rules=rules,
+                                       include_archived=include_archived, now=now)
+    views = [v for v in built["views"]
+             if v["state"]["completed"] or v["id"] not in exclude]
     prof = built["profile"]
     radar_map = _radar_map(items, views, radar, prof, now)
     mastery = built["mastery"]
@@ -978,6 +984,8 @@ def build_route(items, state_map: dict | None = None, profile: dict | None = Non
         "weekly_plan": weekly,
         "notes": notes,
         "profile": prof,
+        "hidden_count": excl_info["hidden_count"],
+        "archived_count": excl_info["archived_count"],
         "generated_at": now.isoformat(),
     }
 

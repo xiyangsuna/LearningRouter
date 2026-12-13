@@ -309,7 +309,10 @@ def test_site_data_profile_defaults_and_recommend_config():
     assert data["profile_defaults"]["target_certs"] == ["AI-103"]
     assert data["recommendation_config"]["weights"] == WEIGHTS
     assert "今日为你推荐" in data["brief_markdown"]
-    assert data["items"][0]["skills"] == ["RAG"] and data["items"][0]["difficulty"]
+    # v1.6：站点构建时重打标，类型先验会补 Course；实质技能仍须含 RAG
+    assert "RAG" in data["items"][0]["skills"]
+    assert set(data["items"][0]["skills"]) <= {"RAG", "Course"}
+    assert data["items"][0]["difficulty"]
 
 
 def test_path_excludes_completed():

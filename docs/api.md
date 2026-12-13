@@ -64,3 +64,11 @@ POST /api/add      {"url": "...", "title": "...", "summary": "...", "tags": ["AI
 - `POST /api/profile`：保存画像 `{role, my_skills, target_certs}`。
 - `POST /api/state`：设置条目状态 `{id 或 url, state: favorite|read|completed|skipped, value}`。
 - `GET /api/state/export` / `POST /api/state/import`：状态 JSON 导出/导入（与公网页 localStorage 互通）。
+
+## 数据质量 / 全文 / 规则 / 图谱（v1.6）
+
+- `GET /api/items?archived=1&show_hidden=1`：默认信息流排除归档（>180 天，课程/证书豁免）与规则隐藏条目；响应 `meta` 含 `hidden_count`、`archived_count`、`pinned_ids`。每条带 `archived`、`age_days`、`hidden_by_rule`、`pinned`、`summary_status`、`full_text` 状态。
+- `GET /api/items/{id}/text`：本地全文（`status: ok` 时含 `text`/`blocks`/`chars`）；未抓取返回 `status: not_fetched` + 摘录。`?fetch=1` 触发抓取提取并存入本地 SQLite（遵守 robots.txt、逐域限速）；全文只存本地，不进公网 data.json。
+- `GET /api/quality`：数据质量指标（摘要覆盖/有交代覆盖、打标覆盖、过期/归档/无日期计数、课程主技能覆盖）。
+- `GET /api/graph`：17 技能依赖图谱（分层布局坐标、节点市场占比/掌握度/证据/路线步骤/相关条目、边=前置关系）。
+- `GET /api/rules`：规则列表（含中文描述）+ 试运行结果（每条命中数、总隐藏/置顶数）。`POST /api/rules` `{rules: [...]}`：校验后原子保存到 rules.json 并返回试运行结果。规则：`{id, name, enabled, match: {keyword, source, channel, skill, platform}, action: hide|pin|tag|mute-source, tag}`；优先级 mute-source > hide > pin > tag；隐藏条目同时退出简报/推荐/路线（已学完的仍计进度）。

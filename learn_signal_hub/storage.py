@@ -71,6 +71,13 @@ CREATE TABLE IF NOT EXISTS source_health_history (
     error TEXT DEFAULT '', updated_at TEXT DEFAULT '',
     PRIMARY KEY (day, source)
 );
+CREATE TABLE IF NOT EXISTS item_texts (
+    item_id TEXT PRIMARY KEY REFERENCES items(id),
+    status TEXT DEFAULT '', text TEXT DEFAULT '',
+    blocks_json TEXT DEFAULT '[]', title TEXT DEFAULT '',
+    chars INTEGER DEFAULT 0, reason TEXT DEFAULT '',
+    fetched_at TEXT DEFAULT ''
+);
 """
 
 
@@ -179,6 +186,11 @@ class LearningStore:
         self.conn.execute(
             "UPDATE items SET state_updated_at=COALESCE(NULLIF(state_updated_at,''), updated_at) "
             "WHERE favorite=1 OR read=1 OR feedback!=0")
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS item_texts ("
+            "item_id TEXT PRIMARY KEY REFERENCES items(id), status TEXT DEFAULT '', "
+            "text TEXT DEFAULT '', blocks_json TEXT DEFAULT '[]', title TEXT DEFAULT '', "
+            "chars INTEGER DEFAULT 0, reason TEXT DEFAULT '', fetched_at TEXT DEFAULT '')")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_type ON items(item_type)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_platform ON items(platform)")
         # 回填迁移前旧行：item_type/platform 为空时按 source_type/source 推导落库，
@@ -338,14 +350,24 @@ class LearningStore:
 
     def list_items(self, search: str = "", tag: str = "", source: str = "",
                    favorite: bool | None = None, read: bool | None = None,
-                   limit: int = 100, item_type: str = "", platform: str = "") -> list[dict]:
+                   limit: int = 100, item_type: str = "", platform: str = "",
+                   include_archived: bool = True) -> list[dict]:
         if limit is not None and int(limit) <= 0:
             return []
-        sql, params = "SELECT * FROM items WHERE 1=1", []
+        sql, params = "SELECT items.* FROM items WHERE 1=1", []
         if search:
-            sql += (" AND (title LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\'"
-                    " OR author LIKE ? ESCAPE '\\')")
-            params += [f"%{_escape_like(search)}%"] * 3
+            # 搜索覆盖标题/摘要/作者 + 已抓全文（item_texts），离线阅读可搜正文
+            sql += (" AND (items.title LIKE ? ESCAPE '\\' OR items.summary LIKE ? ESCAPE '\\'"
+                    " OR items.author LIKE ? ESCAPE '\\'"
+                    " OR EXISTS (SELECT 1 FROM item_texts WHERE item_texts.item_id=items.id"
+                    " AND item_texts.text LIKE ? ESCAPE '\\'))")
+            params += [f"%{_escape_like(search)}%"] * 4
+        if not include_archived:
+            from .pipeline.quality import ARCHIVE_DAYS
+            sql += (" AND NOT (items.item_type NOT IN ('course','cert')"
+                    " AND items.published_at<>''"
+                    " AND julianday('now') - julianday(items.published_at) > ?)")
+            params.append(ARCHIVE_DAYS)
         if tag:
             sql += " AND tags_json LIKE ? ESCAPE '\\'"
             params.append(f'%"{_escape_like(tag)}"%')
@@ -847,6 +869,89 @@ class LearningStore:
             extra.update(patch or {})
             self.conn.execute("UPDATE items SET extra_json=?, updated_at=? WHERE id=?",
                               (json.dumps(extra, ensure_ascii=False), _now(), item_id))
+            self.conn.commit()
+            return True
+
+    # ---------- 全文 / 摘要回填（v1.6） ----------
+    def save_full_text(self, item_id: str, result: dict) -> bool:
+        """保存全文提取结果（成功或失败都落库，失败带原因不假装抓过）。"""
+        with self._lock:
+            if not self._get_locked(item_id):
+                return False
+            self.conn.execute(
+                "INSERT INTO item_texts (item_id, status, text, blocks_json, title, "
+                "chars, reason, fetched_at) VALUES (?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(item_id) DO UPDATE SET status=excluded.status, "
+                "text=excluded.text, blocks_json=excluded.blocks_json, "
+                "title=excluded.title, chars=excluded.chars, reason=excluded.reason, "
+                "fetched_at=excluded.fetched_at",
+                (item_id, str(result.get("status") or "failed")[:40],
+                 str(result.get("text") or "")[:400000],
+                 json.dumps(result.get("blocks") or [], ensure_ascii=False),
+                 str(result.get("title") or "")[:500],
+                 int(result.get("chars") or len(str(result.get("text") or ""))),
+                 str(result.get("reason") or "")[:200],
+                 str(result.get("fetched_at") or _now())))
+            self.conn.commit()
+            return True
+
+    def get_full_text(self, item_id: str) -> dict | None:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT * FROM item_texts WHERE item_id=?", (item_id,)).fetchone()
+        if not row:
+            return None
+        data = dict(row)
+        data["blocks"] = _loads(data.pop("blocks_json"), [])
+        data["paragraphs"] = sum(
+            1 for b in data["blocks"]
+            if isinstance(b, dict) and b.get("type") in ("paragraph", "list_item", "quote"))
+        return data
+
+    def full_text_status_map(self) -> dict[str, dict]:
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT item_id, status, chars, fetched_at, reason FROM item_texts").fetchall()
+        return {r["item_id"]: {"status": r["status"], "chars": r["chars"],
+                                "fetched_at": r["fetched_at"], "reason": r["reason"]}
+                for r in rows}
+
+    def items_missing_text(self, limit: int = 50) -> list[LearningItem]:
+        """还没有成功全文的文章型条目（news/paper/project/tool/video）。"""
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT items.* FROM items LEFT JOIN item_texts "
+                "ON item_texts.item_id=items.id "
+                "WHERE items.item_type IN ('news','paper','project','tool','video') "
+                "AND items.url<>'' AND (item_texts.item_id IS NULL "
+                "OR item_texts.status<>'ok') ORDER BY items.heat DESC LIMIT ?",
+                (max(1, int(limit)),)).fetchall()
+        return [self._row_to_item(r) for r in rows]
+
+    def items_missing_summary(self, limit: int = 150) -> list[LearningItem]:
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT * FROM items WHERE (summary='' OR summary IS NULL) "
+                "AND url<>'' ORDER BY heat DESC LIMIT ?",
+                (max(1, int(limit)),)).fetchall()
+        return [self._row_to_item(r) for r in rows]
+
+    def update_summary(self, item_id: str, summary: str,
+                       fetch_record: dict | None = None) -> bool:
+        """写回回填摘要 + summary_fetch 记录（成功填摘要，失败只记原因）。"""
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT extra_json FROM items WHERE id=?", (item_id,)).fetchone()
+            if not row:
+                return False
+            extra = _loads(row["extra_json"], {})
+            if fetch_record:
+                extra["summary_fetch"] = fetch_record
+            self.conn.execute(
+                "UPDATE items SET summary=CASE WHEN ?<>'' THEN ? ELSE summary END, "
+                "extra_json=?, updated_at=? WHERE id=?",
+                (summary or "", summary or "",
+                 json.dumps(extra, ensure_ascii=False), _now(), item_id))
             self.conn.commit()
             return True
 

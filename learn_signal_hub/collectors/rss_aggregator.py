@@ -20,34 +20,73 @@ from ..http_client import fetch_text
 from ..models import LearningItem, is_safe_http_url, normalize_url
 
 TAG_KEYWORDS: dict[str, list[str]] = {
-    "AI": ["ai", "llm", "llms", "大模型", "人工智能", "gpt", "transformer", "transformers"],
-    "Agent": ["agent", "agents", "智能体", "mcp", "tool use", "工具调用"],
-    "RAG": ["rag", "检索增强", "向量", "embedding", "知识库"],
-    "Python": ["python", "fastapi", "django", "flask"],
-    "Frontend": ["react", "vue", "next.js", "前端", "typescript", "javascript"],
-    "Backend": ["后端", "api", "apis", "数据库", "postgres", "redis", "docker"],
-    "Video": ["视频", "短视频", "抖音", "bilibili", "youtube", "字幕"],
-    "Paper": ["论文", "arxiv", "paper", "papers", "研究"],
-    "Project": ["开源", "github", "项目", "仓库", "star", "stars"],
-    "Data": ["数据分析", "sql", "sqlite", "pandas", "etl"],
-    "DevOps": ["devops", "kubernetes", "k8s", "ci/cd", "部署", "运维", "linux"],
-    "Security": ["安全", "security", "漏洞", "加密", "oauth", "鉴权", "渗透"],
-    "Mobile": ["移动", "android", "ios", "flutter", "小程序", "app 开发"],
-    "Math": ["数学", "算法", "algorithm", "概率", "线性代数", "统计"],
-    "English": ["英语", "english", "口语", "听力", "单词"],
-    "Career": ["面试", "求职", "简历", "职业", "职场", "career"],
+    "AI": ["ai", "llm", "llms", "大模型", "人工智能", "gpt", "transformer", "transformers",
+           "machine learning", "机器学习", "深度学习", "deep learning", "神经网络",
+           "copilot", "物联网", "语音识别", "计算机视觉", "computer vision",
+           "robot", "robots", "robotics", "机器人", "具身", "multimodal", "多模态",
+           "fine-tuning", "fine tuning", "微调", "inference", "推理优化", "训练"],
+    "Agent": ["agent", "agents", "agentic", "智能体", "mcp", "tool use", "工具调用",
+              "multi-agent", "多智能体", "swarm", "harness", "subagent", "subagents",
+              "langgraph", "langchain", "agent memory", "智能体记忆"],
+    "RAG": ["rag", "检索增强", "向量", "embedding", "embeddings", "知识库",
+            "vector database", "向量数据库", "retrieval"],
+    "Python": ["python", "fastapi", "django", "flask", "pytorch", "numpy", "pandas"],
+    "Frontend": ["react", "vue", "next.js", "前端", "typescript", "javascript",
+                 "web development", "html", "css", "客户端", "webpage", "浏览器"],
+    "Backend": ["后端", "api", "apis", "数据库", "postgres", "redis", "docker",
+                "serverless", "lambda", "微服务", "microservices", "rust", "php",
+                "golang", "pprof", "mqtt",
+                "golang", "node.js", "后端开发", "服务端"],
+    "Video": ["视频", "短视频", "抖音", "bilibili", "youtube", "字幕", "影视", "电影"],
+    "Paper": ["论文", "arxiv", "paper", "papers", "研究", "neurips", "icml", "iclr"],
+    "Project": ["开源", "github", "项目", "仓库", "star", "stars", "hackathon", "开源项目"],
+    "Data": ["数据分析", "sql", "sqlite", "pandas", "etl", "data engineering", "数据工程",
+             "数据集", "dataset", "data pipeline", "数据管道", "bigquery", "spark"],
+    "DevOps": ["devops", "kubernetes", "k8s", "ci/cd", "部署", "运维", "linux",
+               "deployment", "deploy", "容器", "虚拟机", "virtual machine", "服务器",
+               "s3", "cloud", "云原生", "tpu", "gpu 集群"],
+    "Security": ["安全", "security", "漏洞", "加密", "oauth", "鉴权", "渗透",
+                 "privacy", "隐私", "cybersecurity", "网络安全", "zero trust",
+                 "encryption", "authentication", "sandbox", "沙箱"],
+    "Mobile": ["移动", "android", "ios", "flutter", "小程序", "app 开发",
+               "iphone", "mobile", "可穿戴", "wearable", "tesla", "移动端"],
+    "Math": ["数学", "算法", "algorithm", "概率", "线性代数", "统计", "mathematics"],
+    "English": ["英语", "english", "口语", "听力", "单词", "hiragana", "katakana", "jlpt", "日语"],
+    "Career": ["面试", "求职", "简历", "职业", "职场", "career", "数字游民",
+               "远程办公", "remote work", "hiring", "招聘"],
     "Course": ["课程", "教程", "tutorial", "tutorials", "course", "courses", "入门", "学习路线"],
-    "Discussion": ["讨论", "热议", "ask hn", "show hn", "社区"],
-    "Java": ["java", "spring boot", "spring ai", "spring", "jvm", "微服务"],
-    "Prompt": ["prompt", "提示词", "few-shot", "提示工程"],
-    "Eval": ["评测", "evaluation", "benchmark", "langfuse", "回归", "trace 追踪"],
+    "Discussion": ["讨论", "热议", "ask hn", "show hn", "社区", "怎么看", "如何看待"],
+    "Java": ["java", "spring boot", "spring ai", "spring", "jvm", "微服务", "jdk", "zgc"],
+    "Prompt": ["prompt", "提示词", "few-shot", "提示工程", "prompting"],
+    "Eval": ["评测", "evaluation", "benchmark", "langfuse", "回归", "trace 追踪",
+             "evals", "observability", "可观测", "red teaming"],
     "MCP": ["mcp", "model context protocol"],
-    "LLM": ["llm", "llms", "大模型", "large language model", "模型发布", "开源权重"],
+    "LLM": ["llm", "llms", "大模型", "large language model", "模型发布", "开源权重",
+            "claude", "gemini", "chatgpt", "llama", "qwen", "nemotron", "olmo",
+            "deepseek", "opus", "sonnet", "haiku", "ollama", "openai", "anthropic",
+            "token", "tokens", "context window", "上下文窗口"],
     "FDE": ["fde", "前沿部署", "forward deployed", "私有化部署", "客户交付"],
     "Job": ["招聘", "岗位", "hiring", "求职", "jd", "职位"],
     "Cert": ["证书", "认证", "certification", "考试", "备考"],
-    "Tool": ["工具", "tool", "tools", "mcp server", "插件", "cli"],
+    "Tool": ["工具", "tool", "tools", "mcp server", "插件", "cli", "app", "widget", "tracker"],
     "Model": ["模型", "model", "models", "开源模型", "权重"],
+}
+
+# 来源先验：AI 实验室/框架官方博客的条目默认与 AI 相关（标题常不带 AI 字样，
+# 如 Anthropic 的 sitemap slug 标题）；只补 AI 一类，不臆造更细技能。
+PLATFORM_PRIORS: dict[str, list[str]] = {
+    "Anthropic": ["AI"], "OpenAI": ["AI"], "Google DeepMind": ["AI"],
+    "Google AI": ["AI"], "Google AI Blog": ["AI"], "Hugging Face": ["AI"],
+    "LangChain": ["AI", "Agent"], "Meta AI": ["AI"],
+    "Microsoft Research": ["AI"], "Product Hunt": ["Tool"],
+    "V2EX": ["Discussion"], "V2EX 酷工作": ["Career"],
+    "Hacker News": [], "少数派": [],
+}
+# 类型先验：条目类型本身就是分类证据（视频→Video 等分类兜底类）。
+TYPE_PRIORS: dict[str, list[str]] = {
+    "video": ["Video"], "paper": ["Paper"], "project": ["Project"],
+    "course": ["Course"], "tool": ["Tool"], "job": ["Career"],
+    "cert": ["Cert"],
 }
 
 
@@ -70,8 +109,26 @@ def tag_text(text: str) -> list[str]:
 
 
 def tag_item(item: LearningItem) -> LearningItem:
+    """打标：关键词证据 + 来源/类型先验（v1.6 覆盖率修复）。
+
+    先验只补分类级证据：AI 实验室博客→AI、视频→Video、工具→Tool、
+    岗位→Career、V2EX 讨论→Discussion；细技能仍靠标题/摘要关键词，
+    避免把无关内容硬标成可学技能。命中的先验记录在 extra.tag_priors，
+    便于质量报告做精度抽查。
+    """
     found = tag_text(f"{item.title} {item.summary}")
+    priors: list[str] = []
+    for tag in PLATFORM_PRIORS.get(item.platform or "", []):
+        if tag not in found:
+            priors.append(f"platform:{tag}")
+            found.append(tag)
+    for tag in TYPE_PRIORS.get(item.item_type or "", []):
+        if tag not in found:
+            priors.append(f"type:{tag}")
+            found.append(tag)
     item.tags = sorted(set(item.tags) | set(found))
+    if priors:
+        item.extra["tag_priors"] = priors
     from ..skills import derive_skills, extract_job_skills
     if item.item_type == "job" and not item.job_skills:
         item.job_skills = extract_job_skills(f"{item.title} {item.summary}")

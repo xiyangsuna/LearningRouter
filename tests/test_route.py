@@ -352,13 +352,16 @@ def test_site_route_fields():
     data = build_site_data(items, profile=PROFILE)
     assert data["route_defaults"]["skill_deps"]["RAG"]
     assert "AI产品经理" in data["route_defaults"]["role_skills"]
-    assert data["route_schema"]["version"] == 3
+    assert data["route_schema"]["version"] == 4  # v1.6：data.json 新增图谱/质量/规则字段
     assert "path" in data  # 简版字段保留兼容
     assert "学习路线进度" in data["brief_markdown"]
     assert "radar_regions" in data and "domestic" in data["radar_regions"]
     assert "events" in data and "cert_recommendations" in data
     assert "weekly" in data and "health_history" in data
     assert "review_defaults" in data and "course_skill_coverage" in data
+    assert data["skill_graph"]["nodes"] and data["skill_graph"]["edges"]
+    assert data["quality"]["total"] == data["stats"]["total"] == len(data["items"])
+    assert data["rules_defaults"]["actions"] == ["hide", "pin", "tag", "mute-source"]
 
 
 if __name__ == "__main__":

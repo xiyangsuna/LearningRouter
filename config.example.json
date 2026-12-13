@@ -198,5 +198,10 @@
     "variant": "full",
     "hours_per_week": 5,
     "gap_threshold": 0.15
+  },
+  "rules_file": "rules.json",
+  "fulltext": {
+    "min_interval_seconds": 1.0,
+    "timeout_seconds": 12
   }
 }

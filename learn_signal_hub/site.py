@@ -21,8 +21,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .collectors import PUBLIC_SOURCE_NAMES, collect_all, collect_all_detailed
-from .collectors.courses import course_skill_coverage, primary_skill_of
-from .collectors.rss_aggregator import dedup_items
+from .collectors.courses import (assign_course_primary_skill, course_skill_coverage,
+                                 primary_skill_of)
+from .collectors.rss_aggregator import dedup_items, tag_item
+from .pipeline.quality import is_archived, quality_metrics
+from .pipeline.skill_graph import build_skill_graph
+from .rules import ACTIONS as RULE_ACTIONS, MATCH_KEYS as RULE_MATCH_KEYS
 from .models import ITEM_TYPE_LABELS, SKILL_TAXONOMY, LearningItem, is_safe_http_url
 from .config import config_profile as _config_profile
 from .config import my_skills as _config_my_skills
@@ -73,7 +77,9 @@ _META_KEYS = ("language", "repo", "version", "server_name", "transport", "status
               # v1.5：地区 / 课程主技能证据
               "region", "source_platform", "primary_skill",
               "primary_skill_evidence", "skill_confidence", "targeted_skill",
-              "seed_primary", "seed_skills")
+              "seed_primary", "seed_skills",
+              # v1.6：摘要回填记录 / 打标先验（质量透明）
+              "summary_fetch", "tag_priors")
 
 
 def item_to_public(item: LearningItem, score: float) -> dict:
@@ -91,6 +97,10 @@ def item_to_public(item: LearningItem, score: float) -> dict:
             skills = [primary, *[s for s in skills if s != primary]]
     if item.item_type == "job":
         meta.setdefault("region", region_of(item))
+    from .pipeline.quality import age_days
+    age = age_days(item)
+    fetch = (item.extra or {}).get("summary_fetch") or {}
+    summary_status = "ok" if item.summary.strip() else str(fetch.get("status") or "missing")
     return {
         "id": item.id,
         "title": item.title,
@@ -110,6 +120,11 @@ def item_to_public(item: LearningItem, score: float) -> dict:
         "heat": item.heat,
         "published_at": item.published_at,
         "summary": item.summary,
+        "summary_status": summary_status,
+        "archived": is_archived(item),
+        "age_days": round(age, 1) if age is not None else None,
+        # 公网阅读器只给摘录 + 原文链接（全文只存本地仪表盘，不再分发）
+        "excerpt": (item.summary or summary["one_liner"] or "")[:400],
         "one_liner": summary["one_liner"],
         "key_points": summary["key_points"],
         "why": summary["why"],
@@ -130,6 +145,11 @@ def build_site_data(items: list[LearningItem],
                     store=None) -> dict:
     """把条目组装成公网站点数据（条目、简报、路径、频道、雷达、证书、来源健康）。"""
     items = dedup_items(public_items(items))
+    # v1.6：用最新打标规则重打标（旧库条目也受益），课程主技能按严格规则重算
+    for item in items:
+        tag_item(item)
+        if item.item_type == "course":
+            assign_course_primary_skill(item)
     top_n = max(0, int(top_n))
     ranked = rank_items(items, interests)
     cards = [item_to_public(item, score) for item, score in ranked]
@@ -232,8 +252,12 @@ def build_site_data(items: list[LearningItem],
         cert_recommendations = recommend_certs(items, built=built, certs=certs, radar=radar_all)
         route = build_route(items, profile=default_profile, radar=radar_all, certs=certs)
         weekly = build_weekly(items, built=built, radar=radar_all, route=route, health=health)
+        skill_graph = build_skill_graph(items, profile=default_profile,
+                                        radar=radar_all, route=route, built=built)
     except Exception:
-        cert_recommendations, weekly = [], {}
+        cert_recommendations, weekly, skill_graph = [], {}, {}
+    quality = quality_metrics(items)
+    quality["course_skill_coverage"] = course_skill_coverage(items)
     return {
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "data_source": data_source,
@@ -243,6 +267,19 @@ def build_site_data(items: list[LearningItem],
             "tags": dict(Counter(t for c in cards for t in c["tags"])),
             "types": dict(by_type),
             "platforms": dict(Counter(c["platform"] for c in cards)),
+            "archived": quality["archived_over_180d"],
+            "stale": quality["stale_over_90d"],
+        },
+        # v1.6 数据质量与技能图谱
+        "quality": quality,
+        "skill_graph": skill_graph,
+        "rules_defaults": {
+            "actions": list(RULE_ACTIONS),
+            "match_keys": list(RULE_MATCH_KEYS),
+            "channels": list(ITEM_TYPE_LABELS),
+            "defaults": [],
+            "note": "规则存浏览器 localStorage（公网）或 rules.json（本地）；"
+                    "优先级 mute-source > hide > pin > tag",
         },
         "channels": channels,
         "job_radar": radar_all,
@@ -281,9 +318,10 @@ def build_site_data(items: list[LearningItem],
         # 在浏览器本地按你的学习状态计算分阶段路线；path 字段保留简版兼容。
         "route_defaults": _route_defaults(),
         "route_schema": {
-            "version": 3,
-            "note": "v1.5 路线数据：route_defaults 提供岗位技能映射、技能依赖图、"
-                    "阶段与预计学时默认值；课程步要求主技能命中，热度带国内/海外拆分；"
+            "version": 4,
+            "note": "v1.6 路线数据：route_defaults 提供岗位技能映射、技能依赖图、"
+                    "阶段与预计学时默认值；课程步要求主技能命中（Security/Backend/Data "
+                    "需标题证据）；归档与规则隐藏条目不进路线；"
                     "path 保留 v1.x 简版路径字段兼容旧消费方",
             "stages": ["foundation", "core", "project", "cert", "interview"],
         },
@@ -292,7 +330,7 @@ def build_site_data(items: list[LearningItem],
         "source_health": health,
         "brief_sections": brief_sections,
         "items": cards,
-        "brief_top": cards[:top_n],
+        "brief_top": [c for c in cards if not c["archived"]][:top_n],
         "brief_markdown": render_brief(items, interests, top_n=top_n,
                                        my_skills=my_skills, profile=profile),
         "project_ideas": project_ideas(items),
@@ -338,6 +376,12 @@ def collect_for_site_detailed(config: dict | None = None, sample: bool = False,
     items, errors, stats = collect_all_detailed(config, sources=PUBLIC_SOURCES, sample=False)
     items = public_items(items)
     if items:
+        # v1.6 摘要回填：无摘要条目抓 meta/首段（robots+限速，失败记原因）
+        try:
+            from .fulltext import backfill_summaries
+            backfill_summaries(items, cap=160)
+        except Exception:
+            pass
         # 存活检查（顺序+限量）：定向/种子课程优先，保证路线主课程被查到。
         items.sort(key=lambda i: (0 if i.item_type == "course" and (
             i.extra.get("targeted_skill") or i.extra.get("curated")) else 1))

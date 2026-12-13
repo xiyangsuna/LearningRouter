@@ -81,8 +81,12 @@ def score_item(item: LearningItem, interests: list[str] | dict[str, float] | Non
     relevant = relevance_score(item, interests)
     runnable = 0.15 if item.source_type == "project" and item.extra.get("language") else 0.0
     personal = personal_score(item, personal_weights)
-    return round(0.35 * heat + 0.30 * fresh + 0.35 * relevant + runnable
-                 + type_bonus(item, interests) + personal, 4)
+    score = (0.35 * heat + 0.30 * fresh + 0.35 * relevant + runnable
+             + type_bonus(item, interests) + personal)
+    # v1.6 过期降权：非目录条目 >90 天再压一档、>180 天（归档）压到三成；
+    # 课程/证书是目录信息不衰减（quality.stale_factor 保证）。
+    from .quality import stale_factor
+    return round(score * stale_factor(item, now), 4)
 
 
 def rank_items(items: list[LearningItem],

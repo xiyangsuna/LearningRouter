@@ -267,6 +267,42 @@ def main(argv: list[str] | None = None) -> int:
     sti = stsub.add_parser("import", help="导入画像+状态 JSON")
     sti.add_argument("source", help="export 导出的 JSON 文件")
 
+    ft = sub.add_parser("fetch-text", help="全文抓取与摘要回填（本地阅读，遵守 robots）")
+    ft.add_argument("--item", default="", help="只抓一条（条目 id 或 URL）")
+    ft.add_argument("--all-missing", action="store_true",
+                    help="抓全部还没有成功全文的文章型条目")
+    ft.add_argument("--summaries", action="store_true",
+                    help="回填无摘要条目（meta/首段，失败记原因）")
+    ft.add_argument("--limit", type=_positive_int, default=50, help="最多抓取条数（默认 50）")
+    ft.add_argument("--show", action="store_true", help="抓完打印全文（单条模式）")
+
+    ru = sub.add_parser("rules", help="规则过滤：隐藏/置顶/打标/整源静音（rules.json）")
+    rusub = ru.add_subparsers(dest="rules_cmd", required=True)
+    rusub.add_parser("list", help="列出全部规则")
+    rua = rusub.add_parser("add", help="新增一条规则")
+    rua.add_argument("--action", required=True, choices=["hide", "pin", "tag", "mute-source"])
+    rua.add_argument("--keyword", default="", help="标题/摘要关键词")
+    rua.add_argument("--source", default="", help="来源名，如 reddit")
+    rua.add_argument("--channel", default="", help="频道 item_type，如 video")
+    rua.add_argument("--skill", default="", help="技能名，如 Agent")
+    rua.add_argument("--platform", default="", help="平台名，如 V2EX")
+    rua.add_argument("--tag", default="", help="tag 动作要打的标签")
+    rua.add_argument("--name", default="", help="规则名（可选）")
+    rur = rusub.add_parser("remove", help="按 id 删除规则")
+    rur.add_argument("rule_id")
+    rut = rusub.add_parser("test", help="试运行：每条规则命中数与总隐藏数")
+    rut.add_argument("--sample", action="store_true", help="用离线样例试运行")
+    rue = rusub.add_parser("export", help="导出规则 JSON")
+    rue.add_argument("--output", help="写到文件（默认打印）")
+    rui = rusub.add_parser("import", help="导入规则 JSON（覆盖现有）")
+    rui.add_argument("source")
+
+    ql = sub.add_parser("quality", help="数据质量报告：摘要/打标覆盖率、过期归档、课程覆盖")
+    ql.add_argument("--sample", action="store_true", help="用离线样例计算")
+    ql.add_argument("--fix", action="store_true",
+                    help="修复：按新规则重打标落库 + 摘要回填（联网）")
+    ql.add_argument("--json", action="store_true", help="以 JSON 输出")
+
     bs = sub.add_parser("build-site", help="生成 GitHub Pages 公网静态站点（docs/）")
     bs.add_argument("--sample", action="store_true", help="离线样例，不联网")
     bs.add_argument("--from-db", action="store_true",
@@ -541,11 +577,13 @@ def main(argv: list[str] | None = None) -> int:
                     top_n = int((config.get("brief") or {}).get("top_n", 10))
                 except (TypeError, ValueError):
                     top_n = 10
+            from .rules import load_rules
             brief = render_brief(items, weights, top_n=max(0, top_n),
                                  personal_weights=store.personal_tag_weights(),
                                  profile=resolve_profile(config, store),
                                  state_map=store.state_map(),
-                                 health=store.source_health())
+                                 health=store.source_health(),
+                                 rules=load_rules(config=config))
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(brief, encoding="utf-8"); print(f"已写入 {args.output}")
@@ -863,8 +901,10 @@ def main(argv: list[str] | None = None) -> int:
                     return 0
                 profile = resolve_profile(config, store)
                 state_map = store.state_map()
+            from .rules import load_rules
             bundle = recommend_bundle(items, state_map=state_map, profile=profile,
-                                      top_n=args.top_n)
+                                      top_n=args.top_n,
+                                      rules=None if args.sample else load_rules(config=config))
             if args.json:
                 print(json.dumps(bundle, ensure_ascii=False, indent=2))
                 return 0
@@ -925,11 +965,13 @@ def main(argv: list[str] | None = None) -> int:
                     return 0
                 profile = resolve_profile(config, store)
                 state_map = store.state_map()
+            from .rules import load_rules
             route = build_route(
                 items, state_map=state_map, profile=profile,
                 radar=enriched_radar(items, my_skills=profile.get("my_skills")),
                 variant=variant, hours_per_week=hours,
-                gap_threshold=settings["gap_threshold"])
+                gap_threshold=settings["gap_threshold"],
+                rules=None if args.sample else load_rules(config=config))
             if args.json:
                 text = json.dumps(route, ensure_ascii=False, indent=2)
             else:
@@ -939,6 +981,190 @@ def main(argv: list[str] | None = None) -> int:
                 out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")
             else:
                 print(text)
+            return 0
+        if args.cmd == "fetch-text":
+            from .fulltext import PoliteFetcher, backfill_summaries, fetch_full_text
+            ft_cfg = config.get("fulltext") or {}
+            fetcher = PoliteFetcher(
+                min_interval=float(ft_cfg.get("min_interval_seconds", 1.0)),
+                timeout=int(ft_cfg.get("timeout_seconds", 12)))
+            if args.summaries:
+                missing = store.items_missing_summary(limit=args.limit)
+                if not missing:
+                    print("没有无摘要条目，摘要已齐。")
+                    return 0
+                print(f"回填 {len(missing)} 条无摘要条目（遵守 robots、逐域限速）…")
+                stats = backfill_summaries(missing, fetcher=fetcher, cap=args.limit)
+                for item in missing:
+                    store.update_summary(item.id, item.summary,
+                                         (item.extra or {}).get("summary_fetch"))
+                print(f"摘要回填完成：尝试 {stats['attempted']}，填上 {stats['filled']}，"
+                      f"robots 拒绝 {stats['robots']}，HTTP 错误 {stats['http_error']}，"
+                      f"无可用摘要 {stats['no_summary_found']}，其他失败 {stats['failed']}。"
+                      "失败原因已记录，运行 quality 看覆盖率。")
+                return 0
+            if args.item:
+                found = store.find_item_ref(args.item)
+                if not found:
+                    print(f"没找到条目：{args.item}。用 list/search 看条目 id。", file=sys.stderr)
+                    return 2
+                targets = [LearningItem.from_dict(found)]
+            elif args.all_missing:
+                targets = store.items_missing_text(limit=args.limit)
+            else:
+                print("请指定 --item <id或URL>、--all-missing 或 --summaries。", file=sys.stderr)
+                return 2
+            if not targets:
+                print("没有待抓全文的条目（文章型条目都已有成功全文）。")
+                return 0
+            ok = failed = 0
+            for item in targets:
+                result = fetch_full_text(item, fetcher=fetcher)
+                store.save_full_text(item.id, result)
+                if result["status"] == "ok":
+                    ok += 1
+                    print(f"✓ {item.title}（{result['chars']} 字，{result['paragraphs']} 段）")
+                    if args.show and len(targets) == 1:
+                        print("\n" + result["text"][:6000])
+                else:
+                    failed += 1
+                    print(f"✗ {item.title}：{result['status']}（{result.get('reason', '')}）")
+            print(f"全文抓取完成：成功 {ok}，失败 {failed}。全文只存本地，search 可搜正文，"
+                  "仪表盘点「阅读全文」离线看。")
+            return 0
+        if args.cmd == "rules":
+            from .rules import (describe_rule, load_rules, normalize_rules,
+                                rules_file_for, save_rules, test_rules)
+            rules_path = rules_file_for(config)
+            rules = load_rules(config=config)
+            if args.rules_cmd == "list":
+                if not rules:
+                    print(f"暂无规则（{rules_path} 不存在或为空）。"
+                          "用 rules add --action hide --keyword <词> 新增。")
+                    return 0
+                for rule in rules:
+                    state = "启用" if rule["enabled"] else "停用"
+                    print(f"[{rule['id']}] {rule['name'] or describe_rule(rule)}"
+                          f"（{describe_rule(rule)}，{state}）")
+                return 0
+            if args.rules_cmd == "add":
+                new_rule = {"id": f"rule-{len(rules) + 1}", "name": args.name,
+                            "enabled": True,
+                            "match": {"keyword": args.keyword, "source": args.source,
+                                      "channel": args.channel, "skill": args.skill,
+                                      "platform": args.platform},
+                            "action": args.action, "tag": args.tag}
+                try:
+                    rules = normalize_rules(rules + [new_rule])
+                except ValueError as exc:
+                    print(f"规则不合法：{exc}", file=sys.stderr)
+                    return 2
+                save_rules(rules, rules_path)
+                added = rules[-1]
+                print(f"已添加规则 [{added['id']}] {describe_rule(added)}，保存到 {rules_path}。")
+                print("运行 rules test 看命中数；信息流/简报/推荐/路线立即生效。")
+                return 0
+            if args.rules_cmd == "remove":
+                kept = [r for r in rules if r["id"] != args.rule_id]
+                if len(kept) == len(rules):
+                    print(f"没找到规则 {args.rule_id}。用 rules list 看 id。", file=sys.stderr)
+                    return 2
+                save_rules(kept, rules_path)
+                print(f"已删除规则 {args.rule_id}，剩余 {len(kept)} 条。")
+                return 0
+            if args.rules_cmd == "test":
+                items = load_sample_items() if args.sample else store.all_learning_items(limit=2000)
+                result = test_rules(items, rules)
+                for row in result["rules"]:
+                    print(f"[{row['id']}] {row['action']}：命中 {row['hits']} 条"
+                          + ("" if row["enabled"] else "（停用）"))
+                print(f"合计：隐藏 {result['hidden_count']} 条，置顶 {result['pinned_count']} 条，"
+                      f"打标 {result['tagged_count']} 条，静音源 {result['muted_sources'] or '无'}。")
+                return 0
+            if args.rules_cmd == "export":
+                text = json.dumps({"version": 1, "rules": rules},
+                                  ensure_ascii=False, indent=2)
+                if args.output:
+                    out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_text(text, encoding="utf-8")
+                    print(f"已导出 {len(rules)} 条规则到 {args.output}")
+                else:
+                    print(text)
+                return 0
+            if args.rules_cmd == "import":
+                src = Path(args.source)
+                if not src.exists():
+                    print(f"导入失败：文件不存在：{src}", file=sys.stderr)
+                    return 2
+                try:
+                    payload = json.loads(src.read_text(encoding="utf-8"))
+                    imported = normalize_rules(
+                        payload.get("rules") if isinstance(payload, dict) else payload)
+                except (OSError, ValueError) as exc:
+                    print(f"导入失败：{exc}", file=sys.stderr)
+                    return 2
+                save_rules(imported, rules_path)
+                print(f"已导入 {len(imported)} 条规则到 {rules_path}（覆盖原有规则）。")
+                return 0
+        if args.cmd == "quality":
+            from .collectors.courses import (assign_course_primary_skill,
+                                             course_skill_coverage)
+            from .collectors.rss_aggregator import tag_item
+            from .pipeline.quality import quality_metrics
+            if args.sample:
+                items = load_sample_items()
+            else:
+                items = store.all_learning_items(limit=5000)
+                if not items:
+                    print("库里还没有条目：先运行 collect --sample 或 collect 采集。")
+                    return 0
+            before = quality_metrics(items)
+            if args.fix and not args.sample:
+                for item in items:
+                    tag_item(item)
+                    if item.item_type == "course":
+                        assign_course_primary_skill(item)
+                    store.upsert_item(item)
+                from .fulltext import PoliteFetcher, backfill_summaries
+                missing = store.items_missing_summary(limit=200)
+                if missing:
+                    print(f"摘要回填 {len(missing)} 条（联网，遵守 robots）…")
+                    stats = backfill_summaries(missing, fetcher=PoliteFetcher(), cap=200)
+                    for item in missing:
+                        store.update_summary(item.id, item.summary,
+                                             (item.extra or {}).get("summary_fetch"))
+                    print(f"回填：填上 {stats['filled']}，robots {stats['robots']}，"
+                          f"HTTP 错误 {stats['http_error']}，无摘要 {stats['no_summary_found']}。")
+                items = store.all_learning_items(limit=5000)
+            metrics = quality_metrics(items)
+            metrics["course_skill_coverage"] = course_skill_coverage(items)
+            if args.json:
+                print(json.dumps({"before": before, "after": metrics},
+                                 ensure_ascii=False, indent=2))
+                return 0
+            def _line(label, key, pct_key=None):
+                b, a = before.get(key), metrics.get(key)
+                if pct_key:
+                    return (f"- {label}：{a} 条（{metrics[pct_key]:.1%}）"
+                            + (f"，修复前 {b}（{before[pct_key]:.1%}）" if args.fix else ""))
+                return f"- {label}：{a}" + (f"（修复前 {b}）" if args.fix else "")
+            print("数据质量报告" + ("（修复后）" if args.fix else "") + "：")
+            print(f"- 条目总数：{metrics['total']}")
+            print(_line("有摘要", "with_summary", "summary_coverage"))
+            print(_line("摘要有交代（有摘要或已记录抓取失败）", "summary_accounted",
+                        "summary_accounted_coverage"))
+            print(_line("有技能标签", "with_skills", "tagging_coverage"))
+            print(f"- 未打标按类型：{metrics['untagged_by_type'] or '无'}")
+            print(_line("超过 90 天（已降权）", "stale_over_90d"))
+            print(_line("超过 180 天（已归档，课程/证书豁免）", "archived_over_180d"))
+            thin = {s: c["alive"] for s, c in metrics["course_skill_coverage"].items()
+                    if c["alive"] < 3}
+            print(f"- 课程存活主课程 <3 的技能：{thin or '无'}")
+            print("- 每技能存活主课程：" + "、".join(
+                f"{s} {c['alive']}/{c['total']}"
+                for s, c in metrics["course_skill_coverage"].items()))
+            if not args.fix:
+                print("运行 quality --fix 可重打标落库并回填摘要。")
             return 0
         if args.cmd == "build-site":
             from .site import DEFAULT_OUT, build_site

@@ -71,6 +71,10 @@ DEFAULT_CONFIG: dict = {
     # 完整推荐路线：variant full 完整版 / fast 快速版；hours_per_week 每周可投入小时；
     # gap_threshold 雷达占比达到该值且未熟练的技能自动进路线目标。
     "route": {"variant": "full", "hours_per_week": 5, "gap_threshold": 0.15},
+    # 规则过滤：rules.json 路径（相对项目根）；也可用内联 "rules": [...] 直接写规则。
+    "rules_file": "rules.json",
+    # 全文抓取：逐域最小间隔秒数（礼貌抓取，遵守 robots.txt）。
+    "fulltext": {"min_interval_seconds": 1.0, "timeout_seconds": 12},
 }
 
 

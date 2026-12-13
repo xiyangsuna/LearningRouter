@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-13
+
+### 新增（数据质量修复 + 全文阅读 + 规则引擎 + 技能图谱）
+
+- 数据质量修复（`pipeline/quality.py` + `fulltext.py` 回填）：无摘要条目抓页面 meta description（description/og/twitter）或正文首段回填，遵守 robots.txt（逐域缓存）与逐域限速（默认 1s），结果缓存；失败如实记录状态与原因（robots/http_error/no_summary_found/unsafe_url），不编造摘要。打标扩充：关键词表大幅扩充（模型名、推理/微调、隐私、容器、语音/机器人等）+ 来源先验（Anthropic/OpenAI/Google/HF 等 AI 实验室博客→AI，Product Hunt→Tool，V2EX→Discussion，酷工作→Career）+ 类型先验（video→Video 等），先验来源写入 `tag_priors` 可审计；分类词表新增 Tool/Career/Discussion（与 Project/Paper/Course/Video 同级分类，不进技能雷达/掌握度）。打标黄金集 45 条标注夹具守卫（实测 44/45 = 97.8%），可作未来 LLM 打标的评估基线。过期治理：>90 天条目评分 ×0.55、>180 天 ×0.3 并归档（退出默认信息流/简报/推荐/路线/学习路径，「含归档」开关与搜索仍可达），课程/证书目录条目豁免；无日期条目不归档。站点构建时对全部条目重打标并回填摘要（上限 160/轮），每小时自动刷新持续维持覆盖率。
+- 质量实测（同一口径 `quality_metrics`）：v1.5 数据（704 条）摘要 608（86.4%）、摘要有交代 86.4%、打标 586（83.2%）、>90 天 37 条、>180 天 17 条；v1.6 联网重建（764 条，新一轮采集总量不同，看覆盖率）摘要 759（99.3%）、摘要有交代 764/764（100%，5 条为已记录抓取失败：4 条无可用摘要、1 条 robots 拒绝）、打标 758（99.2%，余 6 条为生活/泛读帖如实未标）、>90 天 37 条已降权、>180 天 17 条已归档。精度抽查：同 URL 新打标 109 条中随机抽 30 条人工核对，28 条明确正确、2 条边界（Broadcom 视频带 Java、后量子 SSH 只标 AI 未标 Security）；先验/类型归类占新打标 19/109（Career/Tool/Video 等诚实分类，非技能冒充）。
+- 课程主技能严格化：Security/Backend/Data 成为主技能必须有标题证据（或显式种子主技能），仅摘要/元数据证据不再够格。修复可疑例：「Get ready to work with Microsoft Copilot」主技能 Security→AI，「Amazon Bedrock Getting Started」Backend→LLM；Security 存活主课程示例已全为真安全课。薄弱技能定向补课（URL 均实测 200）：Python +2（官方教程、CS50P）、Frontend +2（MDN、freeCodeCamp JS）、Mobile +1（Flutter 官方）、Math +2（MIT OCW 线代、Khan 线代）、FDE +1（Palantir Foundry 入门，标注为 FDE 工作平台）。覆盖变化：Python 3→7、Frontend 3→5、Mobile 3→4、Math 3→5、FDE 1→2；Backend 5→3、Agent 20→18（严格化后的诚实回落）。FDE 仍薄：MS Learn 全量目录（3532 模块 + 847 路径）检索 forward deployed/FDE/customer success 等关键词零命中，平台上确无 FDE 课。
+- 全文抓取与离线阅读（ROADMAP P2#1）：标准库 readability 式提取器（剥离 nav/广告/脚本，按容器文本密度选正文区，保留标题/段落/列表/代码/引用，链接密度过滤），存本地 SQLite `item_texts`（全文+块结构+状态+抓取时间），本地搜索覆盖正文。CLI `fetch-text --item <id|URL> [--show] | --all-missing | --summaries`，API `GET /api/items/{id}/text[?fetch=1]`；仪表盘「阅读全文」面板（字号切换、阅读进度条、已存全文徽标）。公网静态站只显示摘录+要点+原文链接并明示版权边界，全文不进 data.json。实测 5 篇真实文章（LangChain/InfoQ/Anthropic/少数派/HF）全部提取成功（2696–17764 字），正文搜索命中验证通过；提取器修复了空元素/噪声容器跳过配对 bug（真实页面回归测试守卫）。
+- 规则引擎（ROADMAP P2#3）：按关键词（英文词边界/中文子串）/来源/频道/技能/平台匹配，动作 hide/pin/tag/mute-source，优先级 静音>隐藏>置顶>打标；打标只增不减（保留已有技能）。规则存 `rules.json`（config `rules_file` 可改），CLI `rules list|add|remove|test|export|import`，API `GET/POST /api/rules`，仪表盘与公网页均有规则编辑器（公网页存 localStorage，导出 JSON 与本地互通，JS 规则核心与 Python parity 测试守卫）。隐藏条目同步退出信息流/简报/推荐/路线（已学完的仍计进度），各表面显示「已按规则隐藏 N 条 · 已归档 M 条」计数与「显示规则隐藏/含归档」开关；置顶条目在信息流与简报中置前并带徽标。实测：真实数据上 hide「Copilot」命中 26 条 + 静音 producthunt 15 条 → 共隐藏 41 条、置顶 RAG 33 条，简报头部计数与推荐排除均验证。
+- 技能图谱可视化：17 技能依赖图分层 SVG（层=最长前置链），节点大小=岗位市场占比、颜色=掌握度档位（未接触/入门/进阶/熟练）、箭头=前置关系；点击节点看详情（市场占比/国内占比、掌握度来源与证据、差距标记、前置/后续技能、路线步骤、相关条目）。公网页从 `data.json` 的 `skill_graph` 布局渲染并按本机学习状态重算掌握度，仪表盘走 `/api/graph`；键盘可达（节点可聚焦 + 技能按钮列表兜底），移动端横向滚动。截图：`docs/screenshots/v16-graph-desktop.png`、`v16-graph-mobile.png`、`v16-dashboard-graph.png`、`v16-dashboard-reader.png`、`v16-dashboard-rules.png`、`v16-public-reader.png`、`v16-feed-desktop.png`。
+- 表面与数据：`data.json` 新增 `quality`（质量指标+课程覆盖）、`skill_graph`、`rules_defaults`，卡片新增 `archived`/`age_days`/`summary_status`/`excerpt`，`route_schema` v4；简报头部注明隐藏/归档计数；API `/api/items` 响应新增 `meta{hidden_count,archived_count,pinned_ids}` 与 `archived=1/show_hidden=1` 参数，新增 `/api/quality`、`/api/graph`、`/api/rules`、`/api/items/{id}/text`；CLI 新增 `quality [--fix] [--json]`（--fix 重打标落库+摘要回填并报 before/after）、`fetch-text`、`rules`；阅读器支持 `?read=<id>` 深链。配置新增 `rules_file` 与 `fulltext{min_interval_seconds,timeout_seconds}`。
+- 测试新增 `tests/test_v16.py`（21 项：打标黄金集、课程主技能严格性、过期/归档边界、全文提取夹具+跳过配对回归、摘要回填/robots/限速、全文存储与正文搜索、规则优先级/置顶序/传播到简报推荐路线、技能图谱分层、站点字段、API、CLI、JS 规则 parity 与双端脚本语法）。总测试 144 → 165。
+
 ## [1.5.0] - 2026-12-13
 
 ### 新增（信号深化 + 学习闭环，Phase C）

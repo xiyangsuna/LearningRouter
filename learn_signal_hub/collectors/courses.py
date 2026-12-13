@@ -64,7 +64,7 @@ COURSE_SEEDS: list[dict] = [
      "free": True, "skills": ["Prompt", "LLM"]},
     {"platform": "AWS Skill Builder", "title": "Amazon Bedrock Getting Started",
      "url": "https://skillbuilder.aws/learn/6K4M2A3F9E/amazon-bedrock-getting-started",
-     "free": True, "skills": ["LLM", "Backend"]},
+     "free": True, "skills": ["LLM"], "primary": "LLM"},
     {"platform": "AWS Skill Builder", "title": "Generative AI Essentials on AWS",
      "url": "https://aws.amazon.com/training/learn-about/generative-ai/",
      "free": True, "skills": ["LLM", "AI", "Eval"]},
@@ -142,6 +142,33 @@ COURSE_SEEDS: list[dict] = [
     {"platform": "DeepLearning.AI", "title": "AI Python for Beginners",
      "url": "https://www.deeplearning.ai/courses/ai-python-for-beginners",
      "free": True, "skills": ["Python", "AI"], "primary": "Python"},
+    # v1.6 薄弱技能补齐（URL 均经 2026-12-13 联网实测 HTTP 200）
+    {"platform": "Python.org", "title": "The Python Tutorial（官方教程）",
+     "url": "https://docs.python.org/3/tutorial/",
+     "free": True, "skills": ["Python"], "primary": "Python"},
+    {"platform": "Harvard CS50", "title": "CS50's Introduction to Programming with Python",
+     "url": "https://cs50.harvard.edu/python/",
+     "free": True, "skills": ["Python"], "primary": "Python"},
+    {"platform": "MDN", "title": "Learn Web Development（MDN 前端学习路径）",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+     "free": True, "skills": ["Frontend"], "primary": "Frontend"},
+    {"platform": "freeCodeCamp", "title": "JavaScript Algorithms and Data Structures",
+     "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
+     "free": True, "skills": ["Frontend", "Math"], "primary": "Frontend"},
+    {"platform": "Flutter", "title": "Learn Flutter（官方入门路径）",
+     "url": "https://docs.flutter.dev/get-started/learn-flutter",
+     "free": True, "skills": ["Mobile", "Frontend"], "primary": "Mobile"},
+    {"platform": "MIT OCW", "title": "Linear Algebra（Gilbert Strang, MIT 18.06）",
+     "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+     "free": True, "skills": ["Math"], "primary": "Math"},
+    {"platform": "Khan Academy", "title": "Linear Algebra（可汗学院）",
+     "url": "https://www.khanacademy.org/math/linear-algebra",
+     "free": True, "skills": ["Math"], "primary": "Math"},
+    # FDE：MS Learn 全目录实测无 forward-deployed 课程；Palantir Foundry
+    # 官方入门文档是 FDE 岗位的实际工作平台，作 FDE 主课程入口（明确标注）。
+    {"platform": "Palantir", "title": "Palantir Foundry Getting Started（FDE 工作平台入门）",
+     "url": "https://www.palantir.com/docs/foundry/getting-started/overview/",
+     "free": True, "skills": ["FDE", "Data"], "primary": "FDE"},
 ]
 
 SAMPLE_MSLEARN = {"modules": [{
@@ -176,8 +203,8 @@ ROUTE_COURSE_SKILLS = ("AI", "LLM", "Agent", "MCP", "RAG", "Prompt", "Eval",
                        "Security", "FDE", "Mobile", "Math")
 # 主技能证据词：标题命中权重最高；纯英文按词边界，避免 JavaScript 误判 Java。
 COURSE_SKILL_EVIDENCE: dict[str, tuple[str, ...]] = {
-    "AI": ("artificial intelligence", "generative ai", "machine learning", "ai", "人工智能", "机器学习"),
-    "LLM": ("large language model", "language model", "llm", "llms", "chatgpt", "gpt", "大模型"),
+    "AI": ("artificial intelligence", "generative ai", "machine learning", "ai", "copilot", "人工智能", "机器学习"),
+    "LLM": ("large language model", "language model", "llm", "llms", "chatgpt", "gpt", "bedrock", "大模型"),
     "Agent": ("agent", "agents", "agentic", "langgraph", "智能体"),
     "MCP": ("model context protocol", "mcp"),
     "RAG": ("rag", "retrieval", "vector database", "vector databases", "embeddings", "chat with your data", "检索增强"),
@@ -243,11 +270,23 @@ def course_primary_skill(title: str, summary: str = "", meta_text: str = "",
             evidence[skill] = ev
     if not scores:
         return "", [], "none", {}
+    # v1.6 严格化：Security/Backend/Data 这类容易被摘要蹭词命中的技能，
+    # 必须有标题证据（或显式种子主技能）才有资格当主技能；只有摘要/元数据
+    # 证据时降为候选（保留分数供参考，但不当主技能）。回归案例：
+    # 「Get ready to work with Microsoft Copilot」曾因摘要含 security 被标
+    # Security 主技能；「Amazon Bedrock Getting Started」曾因种子摘要蹭词
+    # 被标 Backend。
+    TITLE_REQUIRED_SKILLS = {"Security", "Backend", "Data"}
+    eligible = {s: sc for s, sc in scores.items()
+                if s not in TITLE_REQUIRED_SKILLS
+                or title_pos.get(s, 999) < 999 or explicit == s}
+    if not eligible:
+        return "", [], "none", scores
     generic = {"AI": 2, "LLM": 1}
-    primary = sorted(scores, key=lambda s: (-scores[s], title_pos.get(s, 999),
-                                            generic.get(s, 0),
-                                            ROUTE_COURSE_SKILLS.index(s)))[0]
-    confidence = "high" if scores[primary] >= 6 else ("medium" if scores[primary] >= 3 else "low")
+    primary = sorted(eligible, key=lambda s: (-eligible[s], title_pos.get(s, 999),
+                                               generic.get(s, 0),
+                                               ROUTE_COURSE_SKILLS.index(s)))[0]
+    confidence = "high" if eligible[primary] >= 6 else ("medium" if eligible[primary] >= 3 else "low")
     return primary, evidence.get(primary, []), confidence, scores
 
 
@@ -499,6 +538,8 @@ GOOGLE_TARGETED_KEYWORDS = {
     "Mobile": ("android development", "mobile development"),
     "Math": ("mathematics", "statistics"),
     "Data": ("data analytics", "data engineering"),
+    "Python": ("python programming", "python"),
+    "FDE": ("forward deployed", "solutions engineering"),
 }
 
 

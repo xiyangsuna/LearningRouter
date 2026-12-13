@@ -35,6 +35,7 @@ SELF_RATING_ALIASES = {"none": "不会", "basic": "了解", "proficient": "熟�
                        "不会": "不会", "了解": "了解", "熟练": "熟练"}
 LEARNABLE_TYPES = ("news", "paper", "project", "course", "tool", "video")
 NOISE_SKILLS = {"Course", "Video", "Project", "Paper", "English", "Math",
+                "Tool", "Career", "Discussion",
                 "Communication", "Teamwork", "Leadership", "Presentation",
                 "Documentation", "Chinese", "Writing"}
 
@@ -664,11 +665,39 @@ def _score_candidate(view: dict, built: dict, path_pos: dict[str, int],
             "reasons": reason_texts, "gap_skill": gap_skill}
 
 
+def exclusion_ids(items, rules=None, include_archived: bool = False,
+                  now: datetime | None = None) -> tuple[set[str], dict]:
+    """v1.6 排除集：规则隐藏 + 归档（>180 天非目录条目）。
+
+    返回 (排除 id 集, {hidden_count, archived_count, pinned_ids})。
+    掌握度证据仍用全部条目（build_profile 不受影响），只排除候选。
+    """
+    from .quality import is_archived
+    hidden_ids: set[str] = set()
+    pinned_ids: list[str] = []
+    if rules:
+        from ..rules import apply_rules
+        result = apply_rules(items, rules)
+        hidden_ids = set(result["hidden_ids"])
+        pinned_ids = result["pinned_ids"]
+    archived_ids: set[str] = set()
+    if not include_archived:
+        for item in items or []:
+            if is_archived(item, now):
+                archived_ids.add(str(item.get("id") if isinstance(item, dict)
+                                     else getattr(item, "id", "")))
+    info = {"hidden_count": len(hidden_ids), "archived_count": len(archived_ids),
+            "pinned_ids": pinned_ids}
+    return hidden_ids | archived_ids, info
+
+
 def recommend_items(items, state_map: dict | None = None, profile: dict | None = None,
                     radar=None, path=None, certs=None, top_n: int = 6,
-                    now: datetime | None = None, built: dict | None = None) -> list[dict]:
+                    now: datetime | None = None, built: dict | None = None,
+                    exclude_ids: set[str] | None = None) -> list[dict]:
     """个性化推荐 Top N：排除已读/学完/不感兴趣与死链，贪心多样性重排。"""
     built = built or build_profile(items, state_map, profile, radar, now)
+    exclude_ids = exclude_ids or set()
     views = built["views"]
     cert_entries = _cert_entries(views, certs)
     path_ids = _path_ids(views, path)
@@ -682,6 +711,8 @@ def recommend_items(items, state_map: dict | None = None, profile: dict | None =
     candidates = []
     for view in views:
         state = view["state"]
+        if view["id"] in exclude_ids:
+            continue
         if view["item_type"] not in LEARNABLE_TYPES:
             continue
         if state["read"] or state["completed"] or state["skipped"]:
@@ -723,17 +754,19 @@ def recommend_items(items, state_map: dict | None = None, profile: dict | None =
 
 
 def continue_learning(items, state_map: dict | None = None, profile: dict | None = None,
-                      path=None, top_n: int = 5, built: dict | None = None) -> list[dict]:
+                      path=None, top_n: int = 5, built: dict | None = None,
+                      exclude_ids: set[str] | None = None) -> list[dict]:
     """继续学习：路径下一步 + 收藏未读，按路径顺序优先。"""
     built = built or build_profile(items, state_map, profile)
+    exclude_ids = exclude_ids or set()
     views = built["views"]
     by_id = {v["id"]: v for v in views}
     out: list[dict] = []
     seen: set[str] = set()
     for step, pid in enumerate(_path_ids(views, path), 1):
         view = by_id.get(pid)
-        if not view or view["state"]["completed"] or view["state"]["skipped"] \
-                or view["state"]["read"]:
+        if not view or pid in exclude_ids or view["state"]["completed"] \
+                or view["state"]["skipped"] or view["state"]["read"]:
             continue
         out.append({"id": view["id"], "title": view["title"], "url": view["url"],
                     "platform": view["platform"], "item_type": view["item_type"],
@@ -744,7 +777,7 @@ def continue_learning(items, state_map: dict | None = None, profile: dict | None
             return out
     favs = [v for v in views if v["state"]["favorite"] and not v["state"]["read"]
             and not v["state"]["completed"] and not v["state"]["skipped"]
-            and v["id"] not in seen]
+            and v["id"] not in seen and v["id"] not in exclude_ids]
     favs.sort(key=lambda v: (v["state"].get("favorite_at") or "", v.get("score", 0.0)),
               reverse=True)
     for view in favs:
@@ -856,9 +889,16 @@ def cert_progress(items, state_map: dict | None = None, profile: dict | None = N
 
 def recommend_bundle(items, state_map: dict | None = None, profile: dict | None = None,
                      radar=None, path=None, certs=None, top_n: int = 6,
-                     now: datetime | None = None) -> dict:
-    """一次算齐推荐/继续学习/复习/证书进度/画像摘要（API 与简报共用）。"""
+                     now: datetime | None = None, rules=None,
+                     include_archived: bool = False) -> dict:
+    """一次算齐推荐/继续学习/复习/证书进度/画像摘要（API 与简报共用）。
+
+    v1.6：rules 命中的隐藏条目与归档条目从推荐/继续学习候选排除
+    （掌握度证据与复习队列保留用户自己的学习记录）；排除计数随包返回。
+    """
     built = build_profile(items, state_map, profile, radar, now)
+    exclude, excl_info = exclusion_ids(items, rules=rules,
+                                       include_archived=include_archived, now=now)
     queue = review_queue(items, built=built, now=now)
     try:
         from .cert_recommend import recommend_certs
@@ -868,8 +908,13 @@ def recommend_bundle(items, state_map: dict | None = None, profile: dict | None 
         cert_recommendations = []
     return {
         "recommendations": recommend_items(items, built=built, path=path,
-                                           certs=certs, top_n=top_n),
-        "continue_learning": continue_learning(items, built=built, path=path),
+                                           certs=certs, top_n=top_n,
+                                           exclude_ids=exclude),
+        "continue_learning": continue_learning(items, built=built, path=path,
+                                               exclude_ids=exclude),
+        "hidden_count": excl_info["hidden_count"],
+        "archived_count": excl_info["archived_count"],
+        "pinned_ids": excl_info["pinned_ids"],
         "review_queue": queue,
         "review_reminders": review_reminders(items, built=built, now=now),
         "cert_progress": cert_progress(items, built=built, certs=certs),

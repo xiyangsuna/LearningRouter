@@ -63,8 +63,10 @@ def learning_path(items: list[LearningItem], topic: str = "",
         return bool(state.get("completed") or state.get("skipped")
                     or extra.get("completed") or extra.get("skipped"))
 
+    from .quality import is_archived
     pool = [i for i in items if i.item_type in LEARNABLE_TYPES
             and (i.extra or {}).get("liveness_status") != "dead"
+            and not is_archived(i)
             and not _done_or_skipped(i)
             and (not topic or topic in i.tags
                  or topic.lower() in f"{i.title} {i.summary}".lower())]
