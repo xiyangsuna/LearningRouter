@@ -221,7 +221,7 @@ def test_review_reminders():
     reminders = review_reminders([stale_fav, old_done, fresh_fav], states, now=NOW)
     kinds = {r["id"]: r["kind"] for r in reminders}
     assert kinds[stale_fav.id] == "favorite_stale"
-    assert kinds[old_done.id] == "completed_review"
+    assert kinds[old_done.id] == "srs_due"  # v1.5：学完进入 SRS 阶梯，到期进今日复习
     assert fresh_fav.id not in kinds
 
 
@@ -298,7 +298,7 @@ def test_brief_has_personalized_sections():
                          profile={"my_skills": ["Python"]}, state_map=states)
     assert "## 今日为你推荐" in brief
     assert "补你的 RAG 差距" in brief
-    assert "## 复习提醒" in brief and "收藏 9 天了还没看" in brief
+    assert "## 今日复习" in brief and "天了还没看" in brief
 
 
 def test_site_data_profile_defaults_and_recommend_config():

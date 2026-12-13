@@ -251,6 +251,41 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
   .course-row,.model-row{grid-template-columns:1fr}
   .rowbadges{justify-content:flex-start}
 }
+
+/* v1.5 dashboard */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-s);overflow:hidden;flex:none}
+.seg button{min-height:40px;padding:7px 13px;border:0;background:var(--surface);color:var(--muted);font-size:13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--primary-ink);color:#fff}
+[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--primary);color:#04211D}
+.review-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 6px;border-bottom:1px solid var(--line)}
+.review-row:last-child{border-bottom:0}
+.review-row h3{margin:0;font-size:14px;line-height:1.45}
+.review-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.review-actions .actbtn{min-height:40px}
+.weekly-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.weekly-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 13px;background:var(--surface-2)}
+.weekly-card b{font-family:var(--mono);font-size:19px;color:var(--primary-ink)}
+.weekly-card span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.weekly-card ul{margin:6px 0 0;padding-left:17px;font-size:12px;color:var(--muted)}
+.event-badge{color:var(--ch-paper);border-color:var(--ch-paper)}
+.event-sources{margin-top:9px}
+.event-sources summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--primary-ink);font-weight:600;font-size:13px}
+.event-sources ul{margin:4px 0 0;padding-left:19px;font-size:12px;color:var(--muted)}
+.cert-rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.cert-rec-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;background:var(--surface-2)}
+.cert-rec-card h3{margin:0;font-size:14px}
+.cert-rec-card p{margin:5px 0 0;font-size:12px;color:var(--muted)}
+.mastery-main{display:block;min-width:0}
+.mastery-main .mbar{display:block}
+.prov{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+.rate-select{min-height:38px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-size:12px;font-family:inherit;max-width:104px}
+.spark{display:flex;gap:2px;align-items:flex-end;height:24px;margin-top:8px}
+.spark i{display:block;width:7px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line)}
+.spark i.ok{background:var(--good);border-color:var(--good)}
+.spark i.bad{background:var(--accent);border-color:var(--accent)}
+.health-alert{color:var(--accent);font-weight:600}
+@media (max-width:767px){.review-row{grid-template-columns:1fr}.review-actions{justify-content:flex-start}.rate-select{grid-column:2;max-width:160px}}
+
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
@@ -267,7 +302,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
 .cont-card a{font-weight:600;color:var(--ink);font-size:13px;line-height:1.45;display:block}
 .cont-card p{margin:4px 0 0;font-size:12px;color:var(--muted)}
 .profile-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px}
-.mastery-row{display:grid;grid-template-columns:96px minmax(0,1fr) 104px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.mastery-row{display:grid;grid-template-columns:96px minmax(0,1fr) 104px 104px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
 .mbar{height:10px;background:var(--surface-2);border-radius:3px;overflow:hidden}
 .mbar i{display:block;height:100%;background:var(--primary)}
 .mastery-row.gap .mbar i{background:var(--accent)}
@@ -416,7 +451,7 @@ function renderThemeBtn(){const dark=document.documentElement.dataset.theme==="d
 $("themeBtn").addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;try{localStorage.setItem("lr_theme",next)}catch(e){}renderThemeBtn();toast(next==="dark"?"已切换深色模式":"已切换浅色模式")});
 renderThemeBtn();
 
-let mode=(["route","path"].includes(new URLSearchParams(location.search).get("view"))?"path":(new URLSearchParams(location.search).get("view")==="brief"?"brief":"feed")), activeType="", STATS=null, ITEMS=[], ROUTE=null;
+let mode=(["route","path"].includes(new URLSearchParams(location.search).get("view"))?"path":(new URLSearchParams(location.search).get("view")==="brief"?"brief":"feed")), activeType="", STATS=null, ITEMS=[], EVENTS=[], ROUTE=null, RADAR_REGION="all";
 let ROUTE_PREFS={variant:"full",hours:5};
 try{const rp=JSON.parse(localStorage.getItem("lr_route_prefs")||"{}");if(rp.variant==="fast"||rp.variant==="full")ROUTE_PREFS.variant=rp.variant;if(+rp.hours>0)ROUTE_PREFS.hours=Math.min(80,+rp.hours)}catch(e){}
 function saveRoutePrefs(){try{localStorage.setItem("lr_route_prefs",JSON.stringify(ROUTE_PREFS))}catch(e){}}
@@ -451,9 +486,18 @@ function metaBadges(i){
   if(i.item_type==="course"&&m.free)h+='<span class="badge free">免费</span>';
   if(i.item_type==="course"&&m.liveness_status==="alive")h+='<span class="badge live">链接存活</span>';
   if(i.item_type==="course"&&m.liveness_status==="dead")h+='<span class="badge dead-b">链接失效</span>';
+  if(i.item_type==="course"&&m.primary_skill)h+='<span class="badge">主技能 '+esc(m.primary_skill)+'</span>';
   if(i.item_type==="cert"&&m.status==="retired")h+='<span class="badge retired">已退役</span>';
+  if(i.item_type==="job"&&m.region)h+='<span class="badge">'+(m.region==="domestic"?"国内岗位":"海外岗位")+'</span>';
   if(i.item_type==="job"&&m.company)h+='<span class="badge">'+esc(m.company)+'</span>';
   return h;
+}
+function eventSourcesHtml(i){
+  const ev=(EVENTS||[]).find(e=>(e.id||e.event_id)===i.event_id);
+  const sources=ev?(ev.items||[]):ITEMS.filter(x=>x.event_id===i.event_id);
+  if(!sources||sources.length<2)return "";
+  return '<details class="event-sources"><summary>同一事件 · '+sources.length+' 个来源（展开看全部）</summary><ul>'+
+    sources.map(x=>'<li><a href="'+safeUrl(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+'</a> <span>'+esc(x.platform||x.source)+' · '+esc(TYPE_LABELS[x.item_type]||x.item_type)+'</span></li>').join("")+"</ul></details>";
 }
 function rowHtml(i){
   const dead=i.extra&&i.extra.liveness_status==="dead";
@@ -464,7 +508,7 @@ function rowHtml(i){
     '<p class="why">'+esc(i.summary||"暂无摘要，打开原文看看。")+"</p>"+
     '<div class="meta"><span class="tick" style="--c:'+(CH_COLORS[i.item_type]||"var(--faint)")+'"></span><span class="type">'+esc(TYPE_LABELS[i.item_type]||i.item_type||"")+'</span><span class="plat">'+esc(i.platform||i.source)+"</span>"+
     (i.published_at?'<time>'+esc(fmtTime(i.published_at))+"</time>":"")+
-    (i.item_type==="job"&&(i.job_skills||[]).length?'<span>技能 '+esc(i.job_skills.join("、"))+"</span>":"")+tags+metaBadges(i)+(i.completed?'<span class="badge done-b">已学完</span>':"")+"</div>"+
+    (i.item_type==="job"&&(i.job_skills||[]).length?'<span>技能 '+esc(i.job_skills.join("、"))+"</span>":"")+tags+metaBadges(i)+((i.event_count||0)>=2?'<span class="badge event-badge">同一事件 · '+i.event_count+' 个来源</span>':"")+(i.completed?'<span class="badge done-b">已学完</span>':"")+"</div>"+eventSourcesHtml(i)+
     '<div class="notebox" id="note-'+esc(i.id)+'" hidden><label class="sr-only" for="nt-'+esc(i.id)+'">笔记内容</label><textarea id="nt-'+esc(i.id)+'" placeholder="写一条笔记，保存到本地库"></textarea><div class="nb-actions"><button class="btn primary" data-note-save="'+esc(i.id)+'">保存笔记</button><button class="btn" data-note-cancel="'+esc(i.id)+'">取消</button></div></div></div>'+
     '<div class="row-actions">'+
     '<button class="actbtn" data-act="favorite" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.favorite+'">'+ICON.star(!!i.favorite)+(i.favorite?"已收藏":"收藏")+'</button>'+
@@ -481,26 +525,31 @@ async function loadFeed(){
   if($("favOnly").checked)p.set("favorite","1");
   const d=await api("/api/items?"+p);
   ITEMS=d.items||[];
-  $("count").textContent="共 "+ITEMS.length+" 条";
+  try{const ev=await api("/api/events");EVENTS=ev.events||[]}catch(e){EVENTS=[]}
+  const clusters=EVENTS.filter(e=>(e.count||0)>=2).length;
+  $("count").textContent="共 "+ITEMS.length+" 条"+(clusters?" · 已合并 "+clusters+" 组同一事件":"");
   $("empty").hidden=ITEMS.length>0;
   $("emptyText").textContent=STATS&&STATS.total?"没有符合条件的信号。换个关键词或清掉过滤。":"库里还没有信号。先采集离线样例，或者联网采集一次。";
-  $("feed").innerHTML=ITEMS.map(rowHtml).join("");
+  const renderedEvents=new Set();const feedItems=[];
+  ITEMS.forEach(i=>{if(i.event_id&&(i.event_count||0)>=2){if(renderedEvents.has(i.event_id))return;renderedEvents.add(i.event_id)}feedItems.push(i)});
+  $("feed").innerHTML=feedItems.map(rowHtml).join("");
 }
 function trendHtml(trend){if(!Array.isArray(trend)||!trend.length)return '<span class="trend" aria-hidden="true"></span>';const max=Math.max(1,...trend);return '<span class="trend" aria-hidden="true">'+trend.slice(-14).map(v=>'<i style="height:'+Math.max(2,Math.round(22*(+v||0)/max))+'px"></i>').join("")+"</span>"}
 function deltaHtml(d){if(d===null||d===undefined||d==="")return '<span class="delta flat">—</span>';d=+d;if(!isFinite(d))return '<span class="delta flat">—</span>';if(d>0)return '<span class="delta up">▲'+d+'</span>';if(d<0)return '<span class="delta down">▼'+Math.abs(d)+'</span>';return '<span class="delta flat">—0</span>'}
 async function loadRadar(){
-  const d=await api("/api/radar");
+  const d=await api("/api/radar?region="+encodeURIComponent(RADAR_REGION));
   const gapSkills=new Set((d.skill_gap||[]).map(g=>g.skill));
   const rows=(d.radar||[]).map(r=>({...r,gap:r.gap||gapSkills.has(r.skill)}));
   const gaps=d.skill_gap||rows.filter(r=>r.gap);
-  $("radarSlot").innerHTML='<section class="panel radar" aria-label="岗位技能雷达"><div class="panel-head"><h2>岗位技能雷达</h2><span class="hint">市场在要什么技能，学习就优先补什么</span><span class="spacer"></span><span class="hint mono">'+(d.jobs||0)+' 条岗位</span></div>'+
+  const regionLabel={all:"全部",domestic:"国内",overseas:"海外"}[RADAR_REGION]||"全部";
+  $("radarSlot").innerHTML='<section class="panel radar" aria-label="岗位技能雷达"><div class="panel-head"><h2>岗位技能雷达</h2><span class="hint">市场在要什么技能，学习就优先补什么</span><span class="spacer"></span><span class="seg" role="group" aria-label="雷达区域"><button type="button" data-region="all" aria-pressed="'+(RADAR_REGION==="all")+'">全部</button><button type="button" data-region="domestic" aria-pressed="'+(RADAR_REGION==="domestic")+'">国内</button><button type="button" data-region="overseas" aria-pressed="'+(RADAR_REGION==="overseas")+'">海外</button></span><span class="hint mono">'+regionLabel+' '+(d.jobs||0)+' 条岗位</span></div>'+
     (gaps.length?'<div class="gap-box"><b>我的技能差距</b>：'+gaps.slice(0,5).map(g=>'<span class="gap-skill">'+esc(g.skill)+'</span>（'+Math.round((g.share||0)*100)+'%）').join("、")+'。学习路径已优先排这些技能。</div>':"")+
-    (rows.length?'<div class="radar-cols" aria-hidden="true"><span>技能</span><span>需求强度</span><span>14 天趋势</span><span>提及·占比·Δ7天</span></div>'+rows.map(r=>'<div class="radar-row'+(r.gap?" gap":"")+'"><span class="skill">'+esc(r.skill)+(r.gap?'<span class="gtag">差距</span>':"")+'</span><span class="rbar" role="img" aria-label="'+esc(r.skill)+' 需求占比 '+Math.round((r.share||0)*100)+'%"><i style="width:'+Math.max(2,Math.round((r.share||0)*100))+'%"></i></span>'+trendHtml(r.trend)+'<span class="rnum">'+r.mentions+' · '+Math.round((r.share||0)*100)+'% · '+deltaHtml(r.delta7)+'</span></div>').join(""):'<p class="panel-sub">暂无岗位信号：先点「联网采集」采集岗位源。</p>')+
+    (rows.length?'<div class="radar-cols" aria-hidden="true"><span>技能</span><span>需求强度</span><span>14 天趋势</span><span>提及·占比·Δ7天</span></div>'+rows.map(r=>'<div class="radar-row'+(r.gap?" gap":"")+'"><span class="skill">'+esc(r.skill)+(r.gap?'<span class="gtag">差距</span>':"")+'</span><span class="rbar" role="img" aria-label="'+esc(r.skill)+' 需求占比 '+Math.round((r.share||0)*100)+'%"><i style="width:'+Math.max(2,Math.round((r.share||0)*100))+'%"></i></span>'+trendHtml(r.trend)+'<span class="rnum">'+r.mentions+' · '+Math.round((r.share||0)*100)+'% · '+deltaHtml(r.delta7)+(RADAR_REGION==="all"&&r.domestic_mentions?' · 国内 '+r.domestic_mentions:"")+'</span></div>').join(""):'<p class="panel-sub">暂无'+regionLabel+'岗位信号：先点「联网采集」采集岗位源。</p>')+
     ((d.radar_non_skill||[]).length?'<div class="nonskill"><b>非技能要求</b>（不进技能排名）：'+d.radar_non_skill.map(r=>esc(r.skill)+" "+r.mentions+" 次").join("、")+"</div>":"")+
-    '<p class="panel-sub" style="margin-top:10px">趋势为近 14 天每日提及（来自本地岗位信号历史，无历史的日子不补造）；Δ7 为与 7 天前同技能提及之差。</p></section>';
+    '<p class="panel-sub" style="margin-top:10px">国内信号来自 V2EX 酷工作公开帖，海外来自 HN/RemoteOK/Arbeitnow。趋势为近 14 天每日提及（来自本地岗位信号历史，无历史的日子不补造）；Δ7 为与 7 天前同技能提及之差。</p></section>';
 }
 
-function heatText(h){h=h||{};const pct=Math.round((h.share||0)*100);const d=h.delta7;if(typeof d==="number"&&d)return "市场 "+pct+"% "+(d>0?"↑":"↓")+Math.abs(Math.trunc(d));return "市场 "+pct+"%"}
+function heatText(h){h=h||{};const pct=Math.round((h.share||0)*100);const d=h.delta7;let base="市场 "+pct+"%";if(h.domestic_mentions)base+="（国内 "+Math.round((h.domestic_share||0)*100)+"%）";if(typeof d==="number"&&d)return base+" "+(d>0?"↑":"↓")+Math.abs(Math.trunc(d));return base}
 async function loadRoutePanel(){
   const slot=$("panelSlot");
   const d=await api("/api/route?variant="+encodeURIComponent(ROUTE_PREFS.variant)+"&hours="+encodeURIComponent(ROUTE_PREFS.hours));
@@ -528,7 +577,7 @@ async function loadRoutePanel(){
       h+='<div class="rstep'+(step.completed?" done":"")+(step.is_current?" current":"")+'"><span class="dot" aria-hidden="true">'+(step.completed?"✓":step.is_current?"▶":"")+'</span>'+
         '<h4><span class="sno">第 '+step.step+' 步</span><a href="'+safeUrl(step.url)+'" target="_blank" rel="noopener noreferrer">'+esc(step.title)+'</a>'+
         (step.is_current?'<span class="cur-chip">当前步</span>':"")+(step.is_new?'<span class="new-chip">新增</span>':"")+'</h4>'+
-        '<div class="meta"><span class="badge">'+esc(step.skill)+'</span><span>'+esc(step.difficulty)+'</span><span class="mono">约 '+step.est_hours+' 小时</span><span class="heat-chip">'+esc(heatText(step.market_heat))+'</span>'+
+        '<div class="meta"><span class="badge">'+esc(step.skill)+'</span>'+(step.primary_skill&&step.primary_skill!==step.skill?'<span class="badge">主技能 '+esc(step.primary_skill)+'</span>':"")+'<span>'+esc(step.difficulty)+'</span><span class="mono">约 '+step.est_hours+' 小时</span><span class="heat-chip">'+esc(heatText(step.market_heat))+'</span>'+
         '<span>'+esc(step.platform||step.source)+'</span>'+(step.week?'<span class="mono">第 '+step.week+' 周</span>':"")+(step.external?'<span class="badge">备考外链</span>':"")+'</div>'+
         '<div class="reasons">'+step.reasons.map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div>'+
         (step.external?'<div class="actions"><span class="lab">备考外链，学完后在信号流里标记对应课程</span></div>':
@@ -545,7 +594,7 @@ async function loadRoutePanel(){
   const activeSkills=route.skill_summaries.filter(s=>s.status!=="satisfied");
   if(activeSkills.length){
     h+='<h3 style="font-size:15px;margin:20px 0 4px">目标技能与市场热度</h3>'+activeSkills.map(s=>
-      '<div class="mastery-row'+(s.share>=0.15?" gap":"")+'"><span>'+esc(s.skill)+(s.is_new?' <span class="new-chip">新增</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+' · '+esc(heatText(s))+"</span></div>").join("");
+      '<div class="mastery-row'+(s.share>=0.15?" gap":"")+'"><span>'+esc(s.skill)+(s.is_new?' <span class="new-chip">新增</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+' · '+esc(heatText(s))+' · 主课程存活 '+(s.primary_courses_alive||0)+"/"+(s.primary_courses_total||0)+"</span></div>").join("");
   }
   if(route.satisfied_skills.length)h+='<p class="panel-sub" style="margin-top:10px">已熟练（不再排步）：'+esc(route.satisfied_skills.join("、"))+"</p>";
   if(route.notes.length)h+='<ul class="route-notes">'+route.notes.map(n=>"<li>"+esc(n)+"</li>").join("")+"</ul>";
@@ -558,7 +607,11 @@ async function loadPanel(){
   const slot=$("panelSlot");
   if(mode==="brief"){const b=await api("/api/brief");slot.innerHTML='<section class="panel"><div class="panel-head"><h2>每日简报</h2></div><details open><summary>简报全文（Markdown）</summary><pre>'+esc(b.markdown)+"</pre></details></section>";return}
   if(mode==="path"){await loadRoutePanel();return}
-  if(mode==="sources"){const d=await api("/api/sources");slot.innerHTML='<section class="panel"><div class="panel-head"><h2>来源健康</h2><span class="hint">每源库中条数与最近成功/失败</span></div><div class="health-grid">'+(d.sources.length?d.sources.map(s=>'<div class="health-item"><b>'+esc(s.source)+'</b> <span class="mono">'+s.items+' 条</span>'+(s.last_error?'<div class="err">最近失败：'+esc(s.last_error)+'</div>':"")+'<div class="hmeta">'+(s.last_ok_at?"最近成功 "+esc(fmtTime(s.last_ok_at)):"尚无成功记录")+"</div></div>").join(""):'<p class="panel-sub">暂无来源记录，先采集一次。</p>')+"</div></section>";return}
+  if(mode==="sources"){const d=await api("/api/sources");slot.innerHTML='<section class="panel"><div class="panel-head"><h2>来源健康</h2><span class="hint">每源库中条数、14 天成功柱与 7 天成功率</span></div><div class="health-grid">'+(d.sources.length?d.sources.map(s=>{
+    const hist=s.history||[];
+    const spark=hist.length?'<div class="spark" role="img" aria-label="'+esc(s.source)+' 近 14 天采集成功情况">'+hist.slice(-14).map(x=>'<i class="'+(x.success===true?"ok":x.success===false?"bad":"")+'" style="height:'+(x.success===true?22:x.success===false?8:4)+'px" title="'+esc(x.day||"")+' '+(x.success===true?"成功 "+(x.items||0)+" 条":x.success===false?"失败":"无记录")+(x.latency_ms?" · "+x.latency_ms+"ms":"")+'"></i>').join("")+"</div>":"";
+    const rate=(s.success_rate_7d===null||s.success_rate_7d===undefined)?"":" · 7天成功率 "+Math.round(s.success_rate_7d*100)+"%";
+    return '<div class="health-item"><b>'+esc(s.source)+'</b> <span class="mono">'+s.items+' 条</span>'+(s.last_error?'<div class="err">最近失败：'+esc(s.last_error)+'</div>':"")+(s.failure_streak_days?'<div class="health-alert">已连续失败 '+s.failure_streak_days+' 天</div>':"")+spark+'<div class="hmeta">'+(s.last_ok_at?"最近成功 "+esc(fmtTime(s.last_ok_at)):"尚无成功记录")+rate+(s.last_latency_ms?" · "+s.last_latency_ms+"ms":"")+"</div></div>"}).join(""):'<p class="panel-sub">暂无来源记录，先采集一次。</p>')+"</div></section>";return}
   slot.innerHTML="";
 }
 
@@ -581,14 +634,33 @@ async function loadRecommend(){
   const contHtml=REC.continue_learning.length?REC.continue_learning.map(c=>
     '<div class="cont-card"><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a><p>'+esc(c.reason)+' · '+esc(c.difficulty)+'</p><div class="profile-actions"><button class="actbtn" data-act="completed" data-id="'+esc(c.id)+'">'+ICON.check+'学完了</button></div></div>').join("")
     :'<p class="panel-sub">还没有进行中的学习：学完或收藏几条后这里会出现下一步。</p>';
-  const reviewHtml=REC.review_reminders.length?'<div class="gap-box" style="margin-top:12px"><b>复习提醒</b>：'+REC.review_reminders.slice(0,3).map(r=>'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>（'+esc(r.reason)+'）').join("；")+"</div>":"";
+  const queue=REC.review_queue||[];
+  const stale=(REC.review_reminders||[]).filter(r=>r.kind==="favorite_stale");
+  const reviewHtml=(queue.length?queue.map(r=>'<div class="review-row"><div><h3><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">'+esc(r.title)+'</a></h3><div class="meta"><span class="badge">'+esc(r.interval_days)+' 天间隔</span><span>'+esc(r.reason)+'</span>'+(r.lapses?'<span>忘了 '+r.lapses+' 次</span>':"")+'</div></div><div class="review-actions"><button class="actbtn" data-review="remembered" data-id="'+esc(r.id)+'">记得</button><button class="actbtn" data-review="forgot" data-id="'+esc(r.id)+'">忘了</button></div></div>').join(""):'<p class="panel-sub">今天没有到期复习。学完一条后，它会在明天进入复习队列。</p>')+
+    (stale.length?'<div class="gap-box" style="margin-top:12px"><b>收藏待看</b>：'+stale.slice(0,3).map(r=>'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>（'+esc(r.reason)+'）').join("；")+"</div>":"");
+  let weeklyHtml="";
+  try{
+    const w=(await api("/api/weekly")).weekly||{};
+    const fmtList=(rows,fn)=>rows&&rows.length?'<ul>'+rows.slice(0,4).map(fn).join("")+"</ul>":'<span>暂无</span>';
+    const rp=w.route_progress||{};const plan=w.next_week_plan||{};
+    weeklyHtml='<section class="panel" aria-label="本周学习周报"><div class="panel-head"><h2>本周学习周报</h2><span class="hint">最近 7 天完成、路线增量、雷达涨跌与下周计划</span></div><p class="panel-sub" style="margin:0">'+esc(w.summary||"")+'</p><div class="weekly-grid">'+
+      '<div class="weekly-card"><b>'+(w.completed_count||0)+'</b><span>本周完成条目 · 约 '+(w.completed_hours||0)+' 小时</span>'+fmtList(w.completed,x=>'<li>'+esc(x.title)+'</li>')+'</div>'+
+      '<div class="weekly-card"><b>'+(w.route_delta_steps||0)+'</b><span>路线本周推进步数 · 总进度 '+Math.round((rp.progress_pct||0)*100)+'%（'+(rp.completed_steps||0)+"/"+(rp.total_steps||0)+'）</span><span>预计完成：'+esc(w.projected_finish||"—")+'</span></div>'+
+      '<div class="weekly-card"><b>'+(w.review_due_count||0)+'</b><span>今日到期复习</span>'+fmtList(w.review_due,x=>'<li>'+esc(x.title)+'（'+esc(x.reason)+'）</li>')+'</div>'+
+      '<div class="weekly-card"><b>雷达涨跌</b><span>上升技能</span>'+fmtList(w.radar_movers_up,x=>'<li>'+esc(x.skill)+' +'+x.delta7+'</li>')+'<span>下降技能</span>'+fmtList(w.radar_movers_down,x=>'<li>'+esc(x.skill)+' '+x.delta7+'</li>')+(w.new_gap_skills&&w.new_gap_skills.length?'<span>新差距：'+esc(w.new_gap_skills.map(x=>x.skill).join("、"))+'</span>':"")+'</div>'+
+      '<div class="weekly-card"><b>下周计划</b><span>预计 '+esc(plan.hours||5)+' 小时</span>'+fmtList(plan.titles,x=>'<li>'+esc(x)+'</li>')+'</div></div></section>';
+  }catch(e){weeklyHtml=""}
+  const certRecs=REC.cert_recommendations||[];
+  const certRecHtml=certRecs.length?'<section class="panel" aria-label="推荐考取"><div class="panel-head"><h2>推荐考取</h2><span class="hint">按岗位匹配、差距覆盖、备考可行性与市场热度排序</span></div><div class="cert-rec-grid">'+certRecs.map(r=>'<div class="cert-rec-card"><h3>'+esc(r.code)+' · '+esc(r.title)+'</h3><p>推荐分 '+Math.round((r.score||0)*100)+' · 备考存活 '+((r.prep||{}).alive||0)+"/"+((r.prep||{}).total||0)+' · 约 '+((r.prep||{}).est_hours||0)+' 小时</p><div class="reasons">'+(r.reasons||[]).map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div><div class="profile-actions"><button class="btn" data-target-cert="'+esc(r.code)+'">设为目标</button></div></div>').join("")+"</div></section>":"";
+  window.__profile=prof.profile;
   const masteryHtml=prof.skills.length?prof.skills.map(s=>
-    '<div class="mastery-row'+(s.gap?" gap":"")+'"><span>'+esc(s.skill)+(s.gap?' <span style="color:var(--accent);font-weight:700;font-size:11px">差距</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+'</span></div>').join("")
+    '<div class="mastery-row'+(s.gap?" gap":"")+'"><span>'+esc(s.skill)+(s.gap?' <span style="color:var(--accent);font-weight:700;font-size:11px">差距</span>':"")+'</span><span class="mastery-main"><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="prov">'+esc(s.provenance||("行为证据"+s.band))+'</span></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+'</span><select class="rate-select" data-rate-skill="'+esc(s.skill)+'" aria-label="'+esc(s.skill)+' 自评"><option value="">自评：未设</option>'+["不会","了解","熟练"].map(x=>'<option value="'+x+'"'+(s.self_rating===x?" selected":"")+'>自评：'+x+'</option>').join("")+'</select></div>').join("")
     :'<p class="panel-sub">还没有掌握度数据：学完或读几条后这里会长出技能条。</p>';
   const progHtml=(REC.cert_progress||[]).map(p=>'<div class="cert-prog"><b>'+esc(p.label)+'</b>'+(p.next?" · 下一步："+esc(p.next.title):" · 备考课程已全部学完")+"</div>").join("");
-  slot.innerHTML=
+  slot.innerHTML=weeklyHtml+
     '<section class="panel rec-panel" aria-label="为你推荐"><div class="panel-head"><h2>为你推荐</h2><span class="hint">'+(REC.cold_start?"冷启动：先按市场热度与岗位需求排序":"根据你的学习情况排序")+'</span><span class="spacer"></span><span class="hint mono">学完 '+prof.counts.completed+' · 已读 '+prof.counts.read+' · 收藏 '+prof.counts.favorites+'</span></div>'+recHtml+'</section>'+
-    '<section class="panel" aria-label="继续学习"><div class="panel-head"><h2>继续学习</h2><span class="hint">路径下一步与收藏未读</span></div><div class="cont-strip">'+contHtml+'</div>'+reviewHtml+'</section>'+
+    '<section class="panel" aria-label="继续学习"><div class="panel-head"><h2>继续学习</h2><span class="hint">路径下一步与收藏未读</span></div><div class="cont-strip">'+contHtml+'</div></section>'+
+    '<section class="panel" aria-label="今日复习"><div class="panel-head"><h2>今日复习 '+(REC.review_queue||[]).length+' 条</h2><span class="hint">学完后按 1/3/7/14/30 天间隔复习；忘了会回到 1 天</span></div>'+reviewHtml+'</section>'+certRecHtml+
     '<section class="panel" aria-label="学习画像"><div class="panel-head"><h2>学习画像</h2><span class="hint">掌握度由学完/已读推断，收藏只算兴趣</span></div>'+
     '<div class="profile-grid"><div>'+masteryHtml+'</div><div><form class="profile-form" id="profileForm">'+
     '<label for="pfRole">目标岗位</label><input id="pfRole" value="'+esc(prof.profile.role||"")+'" placeholder="如 Agent 开发工程师">'+
@@ -601,9 +673,12 @@ async function loadRecommend(){
   $("profileForm").addEventListener("submit",async e=>{
     e.preventDefault();
     try{
+      const ratings={...((window.__profile||{}).self_ratings||{})};
+      document.querySelectorAll("[data-rate-skill]").forEach(sel=>{if(sel.value)ratings[sel.dataset.rateSkill]=sel.value;else delete ratings[sel.dataset.rateSkill]});
       await post("/api/profile",{role:$("pfRole").value.trim(),
         my_skills:$("pfSkills").value.split(",").map(x=>x.trim()).filter(Boolean),
-        target_certs:$("pfCerts").value.split(",").map(x=>x.trim()).filter(Boolean)});
+        target_certs:$("pfCerts").value.split(",").map(x=>x.trim()).filter(Boolean),
+        self_ratings:ratings});
       toast("画像已保存，推荐已更新");await loadAll();
     }catch(err){showError("保存画像失败："+err.message)}
   });
@@ -645,6 +720,12 @@ $("collectLive").addEventListener("click",()=>doCollect(false));
 $("collectSample").addEventListener("click",()=>doCollect(true));
 $("emptyBtn").addEventListener("click",()=>doCollect(true));
 document.addEventListener("click",async e=>{
+  const regionBtn=e.target.closest("[data-region]");
+  if(regionBtn){RADAR_REGION=regionBtn.dataset.region;await loadRadar();toast("雷达已切换到"+({all:"全部",domestic:"国内",overseas:"海外"}[RADAR_REGION]||"全部")+"岗位");return}
+  const reviewBtn=e.target.closest("[data-review]");
+  if(reviewBtn){try{const r=await post("/api/review",{id:reviewBtn.dataset.id,result:reviewBtn.dataset.review});toast(reviewBtn.dataset.review==="remembered"?"已记录记得，下次复习 "+r.review.interval_days+" 天后":"已记录忘了，明天再复习");await loadAll()}catch(err){showError("记录复习失败："+err.message)}return}
+  const targetBtn=e.target.closest("[data-target-cert]");
+  if(targetBtn){try{const prof=window.__profile||{};const list=new Set(prof.target_certs||[]);list.add(targetBtn.dataset.targetCert);await post("/api/profile",{role:prof.role||"",my_skills:prof.my_skills||[],target_certs:[...list],self_ratings:prof.self_ratings||{}});toast("已设为目标证书 "+targetBtn.dataset.targetCert);await loadAll()}catch(err){showError("设置目标证书失败："+err.message)}return}
   const rv=e.target.closest("[data-route-variant]");
   if(rv){ROUTE_PREFS.variant=rv.dataset.routeVariant;saveRoutePrefs();await loadPanel();toast(ROUTE_PREFS.variant==="fast"?"已切换快速版路线":"已切换完整版路线");return}
   const vb=e.target.closest("[data-view]");
@@ -666,13 +747,19 @@ document.addEventListener("click",async e=>{
   try{
     if(act==="favorite"){const on=!(cur&&cur.favorite);await post("/api/state",{id,state:"favorite",value:on});toast(on?"已收藏":"已取消收藏")}
     else if(act==="read"){const on=!(cur&&cur.read);await post("/api/state",{id,state:"read",value:on});toast(on?"已标为已读":"已恢复未读")}
-    else if(act==="completed"){const on=!(cur&&cur.completed);await post("/api/state",{id,state:"completed",value:on});toast(on?"已学完，掌握度已更新":"已取消学完")}
+    else if(act==="completed"){const on=!(cur&&cur.completed);await post("/api/state",{id,state:"completed",value:on});toast(on?"已学完，明天进入复习队列":"已取消学完")}
     else if(act==="skipped"){const on=!(cur&&cur.skipped);await post("/api/state",{id,state:"skipped",value:on});toast(on?"已忽略，这类内容会降权":"已恢复显示")}
     else if(act==="like"){const on=!(item&&item.feedback===1);await post("/api/items/"+encodeURIComponent(id)+"/feedback",{value:on?1:0});toast(on?"已标记喜欢，排序会更懂你":"已取消喜欢")}
     else if(act==="dislike"){const on=!(item&&item.feedback===-1);await post("/api/items/"+encodeURIComponent(id)+"/feedback",{value:on?-1:0});toast(on?"已标记不喜欢，这类会往后排":"已取消不喜欢")}
     else if(act==="note"){$("note-"+id).hidden=false;$("nt-"+id).focus();return}
     await loadAll();
   }catch(err){showError("操作失败："+err.message)}
+});
+document.addEventListener("change",async e=>{
+  const rate=e.target.closest("[data-rate-skill]");if(!rate)return;
+  try{const prof=window.__profile||{};const ratings={...(prof.self_ratings||{})};const skill=rate.dataset.rateSkill;if(rate.value)ratings[skill]=rate.value;else delete ratings[skill];
+  await post("/api/profile",{role:prof.role||"",my_skills:prof.my_skills||[],target_certs:prof.target_certs||[],self_ratings:ratings});
+  toast(rate.value?skill+" 已自评为"+rate.value:skill+" 自评已清除");await loadAll()}catch(err){showError("保存自评失败："+err.message)}
 });
 ["q","sourceSel","tagSel","favOnly"].forEach(id=>{$(id).addEventListener("input",()=>{if(mode==="feed"||mode==="radar")loadFeed().catch(e=>showError(e.message))});$(id).addEventListener("change",()=>{if(mode==="feed"||mode==="radar")loadFeed().catch(e=>showError(e.message))})});
 document.addEventListener("change",e=>{const hs=e.target.closest("[data-route-hours]");if(hs){ROUTE_PREFS.hours=+hs.value||5;saveRoutePrefs();loadPanel().catch(err=>showError(err.message));toast("已按每周 "+ROUTE_PREFS.hours+" 小时重排周计划")}});

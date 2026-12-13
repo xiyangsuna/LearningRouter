@@ -29,6 +29,10 @@ BAND_LABELS = ("未接触", "入门", "进阶", "熟练")
 DESIRED_DIFFICULTY = (0, 1, 2, 2)
 NEXT_STEP_TABLE = {-2: 0.12, -1: 0.45, 0: 1.0, 1: 0.28, 2: 0.05}
 DIFFICULTY_ORDER = {"入门": 0, "进阶": 1, "高级": 2}
+REVIEW_INTERVAL_DAYS = (1, 3, 7, 14, 30)
+SELF_RATING_BANDS = {"不会": (0.0, 0.14), "了解": (0.15, 0.69), "熟练": (0.70, 0.98)}
+SELF_RATING_ALIASES = {"none": "不会", "basic": "了解", "proficient": "熟练",
+                       "不会": "不会", "了解": "了解", "熟练": "熟练"}
 LEARNABLE_TYPES = ("news", "paper", "project", "course", "tool", "video")
 NOISE_SKILLS = {"Course", "Video", "Project", "Paper", "English", "Math",
                 "Communication", "Teamwork", "Leadership", "Presentation",
@@ -88,6 +92,22 @@ def _difficulty_of(view: dict) -> int:
     return 1
 
 
+def _normalize_review(raw) -> dict:
+    raw = raw if isinstance(raw, dict) else {}
+    try:
+        idx = int(raw.get("interval_idx", raw.get("review_interval_idx", 0)) or 0)
+    except (TypeError, ValueError):
+        idx = 0
+    return {
+        "interval_idx": max(0, min(len(REVIEW_INTERVAL_DAYS) - 1, idx)),
+        "due_at": str(raw.get("due_at") or raw.get("review_due_at") or ""),
+        "last_at": str(raw.get("last_at") or raw.get("review_last_at") or ""),
+        "count": max(0, int(safe_float(raw.get("count", raw.get("review_count", 0))))),
+        "lapses": max(0, int(safe_float(raw.get("lapses", raw.get("review_lapses", 0))))),
+        "last_result": str(raw.get("last_result") or raw.get("review_last_result") or ""),
+    }
+
+
 def _state_of(view: dict, state_map: dict | None) -> dict:
     state: dict = {}
     extra = view.get("extra") or {}
@@ -108,10 +128,28 @@ def _state_of(view: dict, state_map: dict | None) -> dict:
         value = view.get(key) or extra.get(key) or state.get(key)
         if value:
             state[key] = value
+    review_raw = {}
+    for source in (state.get("review"), view.get("review"), extra.get("review")):
+        if isinstance(source, dict):
+            review_raw.update(source)
+    for key in ("review_interval_idx", "review_due_at", "review_last_at",
+                "review_count", "review_lapses", "review_last_result"):
+        if key in view:
+            review_raw[key] = view[key]
+        elif key in extra:
+            review_raw[key] = extra[key]
+        elif key in state:
+            review_raw[key] = state[key]
     if state_map:
         override = state_map.get(view["id"]) or state_map.get(view.get("url", "")) or {}
         if isinstance(override, dict):
             state.update(override)
+            if isinstance(override.get("review"), dict):
+                review_raw.update(override["review"])
+            for key in ("review_interval_idx", "review_due_at", "review_last_at",
+                        "review_count", "review_lapses", "review_last_result"):
+                if key in override:
+                    review_raw[key] = override[key]
     return {
         "favorite": bool(state.get("favorite")),
         "read": bool(state.get("read")),
@@ -123,7 +161,65 @@ def _state_of(view: dict, state_map: dict | None) -> dict:
         "completed_at": state.get("completed_at", ""),
         "skipped_at": state.get("skipped_at", ""),
         "updated_at": state.get("updated_at") or state.get("state_updated_at", ""),
+        "review": _normalize_review(review_raw),
     }
+
+
+def normalize_self_rating(value) -> str:
+    return SELF_RATING_ALIASES.get(str(value or "").strip().lower(),
+                                   SELF_RATING_ALIASES.get(str(value or "").strip(), ""))
+
+
+def calibrate_mastery(evidence_mastery: float, self_rating: str = "") -> tuple[float, str]:
+    """自评校准：自评给掌握度封顶/托底，并返回可展示的来源说明。"""
+    rating = normalize_self_rating(self_rating)
+    evidence = _clamp(evidence_mastery, 0, 0.98)
+    evidence_band = BAND_LABELS[band_of(evidence)]
+    if not rating:
+        return _round4(evidence), f"行为证据{evidence_band}"
+    low, high = SELF_RATING_BANDS[rating]
+    calibrated = _clamp(evidence, low, high)
+    conflict = "（待验证）" if (rating == "熟练" and evidence < BAND_THRESHOLDS[0]) or \
+        (rating == "不会" and evidence >= BAND_THRESHOLDS[2]) else ""
+    return _round4(calibrated), f"自评{rating} · 行为证据{evidence_band}{conflict}"
+
+
+def review_schedule(state: dict, now: datetime | None = None) -> dict | None:
+    """由完成状态推导 SRS 排期；旧状态无 due_at 时按学完+1天补排。"""
+    if not state.get("completed"):
+        return None
+    review = _normalize_review(state.get("review"))
+    due = _parse_dt(review["due_at"])
+    if due is None:
+        completed = _parse_dt(state.get("completed_at") or state.get("updated_at"))
+        if completed is None:
+            return None
+        from datetime import timedelta
+        due = completed + timedelta(days=REVIEW_INTERVAL_DAYS[review["interval_idx"]])
+        review = {**review, "due_at": due.isoformat()}
+    now = now or datetime.now(timezone.utc)
+    return {**review, "due": due <= now,
+            "interval_days": REVIEW_INTERVAL_DAYS[review["interval_idx"]],
+            "overdue_days": max(0, (now - due).days)}
+
+
+def next_review_state(state: dict, remembered: bool, at: datetime | None = None) -> dict:
+    """SRS 状态转移（与站点 JS 同一阶梯）：记得进档，忘了回 1 天。"""
+    at = at or datetime.now(timezone.utc)
+    review = _normalize_review((state or {}).get("review"))
+    if remembered:
+        idx = min(review["interval_idx"] + 1, len(REVIEW_INTERVAL_DAYS) - 1)
+        lapses = review["lapses"]
+        result = "remembered"
+    else:
+        idx = 0
+        lapses = review["lapses"] + 1
+        result = "forgot"
+    from datetime import timedelta
+    return {"interval_idx": idx, "interval_days": REVIEW_INTERVAL_DAYS[idx],
+            "due_at": (at + timedelta(days=REVIEW_INTERVAL_DAYS[idx])).isoformat(),
+            "last_at": at.isoformat(), "count": review["count"] + 1,
+            "lapses": lapses, "last_result": result}
 
 
 def item_view(item, state_map: dict | None = None) -> dict:
@@ -152,7 +248,9 @@ def item_view(item, state_map: dict | None = None) -> dict:
         }
         for key in ("favorite", "read", "completed", "skipped", "feedback",
                     "favorite_at", "read_at", "completed_at", "skipped_at",
-                    "state_updated_at"):
+                    "state_updated_at", "review_interval_idx", "review_due_at",
+                    "review_last_at", "review_count", "review_lapses",
+                    "review_last_result", "review"):
             if key in data:
                 view[key] = data[key]
     else:
@@ -205,9 +303,17 @@ def _normalize_profile(profile: dict | None) -> dict:
         if isinstance(value, str):
             return [v.strip() for v in value.split(",") if v.strip()]
         return [str(v).strip() for v in (value or []) if str(v).strip()]
+    ratings = {}
+    raw_ratings = profile.get("self_ratings") or {}
+    if isinstance(raw_ratings, dict):
+        for skill, rating in raw_ratings.items():
+            value = normalize_self_rating(rating)
+            if value and str(skill).strip():
+                ratings[str(skill).strip()] = value
     return {"role": str(profile.get("role") or "").strip(),
             "my_skills": _list(profile.get("my_skills")),
             "target_certs": _list(profile.get("target_certs")),
+            "self_ratings": ratings,
             "onboarded": bool(profile.get("onboarded"))}
 
 
@@ -261,7 +367,17 @@ def build_profile(items, state_map: dict | None = None, profile: dict | None = N
             has_state = True
             counts["completed"] += 1
             base = COMPLETED_EVIDENCE.get(view["item_type"], COMPLETED_EVIDENCE["default"])
-            factor = _decay(state["completed_at"] or state["updated_at"], now)
+            review = state.get("review") or {}
+            if review.get("last_result") == "remembered":
+                # 记得 = 证据刷新：衰减从最近一次复习算起。
+                factor = _decay(review.get("last_at") or state["completed_at"]
+                                or state["updated_at"], now)
+            elif review.get("last_result") == "forgot":
+                # 忘了 = 证据打折：学过但没记住，掌握度证据乘 0.55。
+                factor = _decay(review.get("last_at") or state["completed_at"]
+                                or state["updated_at"], now) * 0.55
+            else:
+                factor = _decay(state["completed_at"] or state["updated_at"], now)
             for skill in skills:
                 evidence.setdefault(skill, []).append(_clamp(base * mult * factor, 0, 0.95))
                 completed_by_skill.setdefault(skill, []).append(view)
@@ -293,12 +409,27 @@ def build_profile(items, state_map: dict | None = None, profile: dict | None = N
             for key in keys:
                 interest[key] = interest.get(key, 0.0) + 1.2 * state["feedback"]
 
-    mastery: dict[str, float] = {}
+    evidence_mastery: dict[str, float] = {}
     for skill, values in evidence.items():
         remain = 1.0
         for value in values:
             remain *= (1.0 - _clamp(value, 0, 0.95))
-        mastery[skill] = _round4(min(0.98, 1.0 - remain))
+        evidence_mastery[skill] = _round4(min(0.98, 1.0 - remain))
+    mastery: dict[str, float] = {}
+    calibration: dict[str, dict] = {}
+    calibrated_skills = set(evidence_mastery) | set(prof["self_ratings"]) \
+        | {r["skill"] for r in radar_rows}
+    for skill in calibrated_skills:
+        ev = evidence_mastery.get(skill, 0.0)
+        rating = prof["self_ratings"].get(skill, "")
+        value, provenance = calibrate_mastery(ev, rating)
+        mastery[skill] = value
+        calibration[skill] = {
+            "skill": skill, "self_rating": rating,
+            "evidence_mastery": ev, "evidence_band": BAND_LABELS[band_of(ev)],
+            "mastery": value, "band": BAND_LABELS[band_of(value)],
+            "provenance": provenance,
+        }
     bands = {skill: band_of(value) for skill, value in mastery.items()}
     gaps = []
     for row in radar_rows:
@@ -307,9 +438,10 @@ def build_profile(items, state_map: dict | None = None, profile: dict | None = N
             gaps.append({**row, "mastery": mastery.get(skill, 0.0),
                          "band": BAND_LABELS[band_of(mastery.get(skill, 0.0))]})
     cold_start = not has_state and not prof["role"] and not prof["my_skills"] \
-        and not prof["target_certs"]
+        and not prof["target_certs"] and not prof["self_ratings"]
     return {
-        "profile": prof, "mastery": mastery, "bands": bands,
+        "profile": prof, "mastery": mastery, "evidence_mastery": evidence_mastery,
+        "calibration": calibration, "bands": bands,
         "interest": {k: _round4(v) for k, v in interest.items()},
         "fav_counts": fav_counts, "completed_by_skill": completed_by_skill,
         "skipped": skipped, "counts": counts, "radar": radar_rows,
@@ -327,9 +459,14 @@ def profile_summary(built: dict, top_n: int = 12) -> dict:
     for skill in ordered[:max(1, int(top_n))]:
         value = mastery.get(skill, 0.0)
         band = band_of(value)
+        calib = (built.get("calibration") or {}).get(skill, {})
         skills.append({"skill": skill, "mastery": value, "band": BAND_LABELS[band],
                        "band_idx": band, "share": built["share"].get(skill, 0.0),
-                       "gap": value < BAND_THRESHOLDS[2] and skill in built["share"]})
+                       "gap": value < BAND_THRESHOLDS[2] and skill in built["share"],
+                       "self_rating": calib.get("self_rating", ""),
+                       "evidence_mastery": calib.get("evidence_mastery", value),
+                       "evidence_band": calib.get("evidence_band", BAND_LABELS[band]),
+                       "provenance": calib.get("provenance", f"行为证据{BAND_LABELS[band]}")})
     return {"profile": built["profile"], "skills": skills,
             "gaps": built["gaps"][:5], "counts": built["counts"],
             "cold_start": built["cold_start"]}
@@ -620,13 +757,50 @@ def continue_learning(items, state_map: dict | None = None, profile: dict | None
     return out
 
 
-def review_reminders(items, state_map: dict | None = None,
-                     favorite_days: int = 7, completed_days: int = 14,
-                     now: datetime | None = None, built: dict | None = None) -> list[dict]:
-    """复习提醒：收藏超 7 天未读、学完超 14 天该回顾。"""
+def review_queue(items, state_map: dict | None = None,
+                 now: datetime | None = None, built: dict | None = None,
+                 due_only: bool = True, limit: int = 50) -> list[dict]:
+    """SRS 复习队列：学完条目按 1/3/7/14/30 天阶梯到期。"""
     now = now or datetime.now(timezone.utc)
     built = built or build_profile(items, state_map, now=now)
     out = []
+    for view in built["views"]:
+        schedule = review_schedule(view["state"], now)
+        if not schedule:
+            continue
+        if due_only and not schedule["due"]:
+            continue
+        completed = _parse_dt(view["state"].get("completed_at"))
+        age_days = (now - completed).days if completed else schedule["overdue_days"]
+        out.append({
+            "id": view["id"], "title": view["title"], "url": view["url"],
+            "platform": view["platform"], "item_type": view["item_type"],
+            "skills": view["skills"], "kind": "srs_due",
+            "due_at": schedule["due_at"], "due": schedule["due"],
+            "interval_idx": schedule["interval_idx"],
+            "interval_days": schedule["interval_days"],
+            "review_count": schedule["count"], "lapses": schedule["lapses"],
+            "last_result": schedule["last_result"],
+            "overdue_days": schedule["overdue_days"], "age_days": age_days,
+            "reason": (f"今日复习：学完 {age_days} 天后到期"
+                       if schedule["due"] else f"下次复习 {schedule['due_at'][:10]}"),
+            "state": view["state"],
+        })
+    out.sort(key=lambda r: (r["due_at"], r["title"], r["id"]))
+    return out[:max(0, int(limit))]
+
+
+def review_reminders(items, state_map: dict | None = None,
+                     favorite_days: int = 7, completed_days: int = 14,
+                     now: datetime | None = None, built: dict | None = None) -> list[dict]:
+    """复习提醒：SRS 到期优先；收藏超期与旧完成记录保留兼容提醒。"""
+    now = now or datetime.now(timezone.utc)
+    built = built or build_profile(items, state_map, now=now)
+    out = []
+    due_ids = set()
+    for entry in review_queue(items, built=built, now=now):
+        due_ids.add(entry["id"])
+        out.append({**entry, "kind": "srs_due"})
     for view in built["views"]:
         state = view["state"]
         if state["favorite"] and not state["read"] and not state["completed"] \
@@ -636,13 +810,14 @@ def review_reminders(items, state_map: dict | None = None,
                 out.append({"id": view["id"], "title": view["title"], "url": view["url"],
                             "kind": "favorite_stale", "age_days": (now - at).days,
                             "reason": f"收藏 {(now - at).days} 天了还没看"})
-        if state["completed"]:
+        if state["completed"] and view["id"] not in due_ids:
             at = _parse_dt(state["completed_at"] or state["updated_at"])
             if at and (now - at).days > int(completed_days):
                 out.append({"id": view["id"], "title": view["title"], "url": view["url"],
                             "kind": "completed_review", "age_days": (now - at).days,
                             "reason": f"学完 {(now - at).days} 天了，值得回顾一次"})
-    out.sort(key=lambda r: -r["age_days"])
+    out.sort(key=lambda r: (0 if r.get("kind") == "srs_due" else 1,
+                            r.get("due_at", ""), -r.get("age_days", 0)))
     return out
 
 
@@ -684,12 +859,21 @@ def recommend_bundle(items, state_map: dict | None = None, profile: dict | None 
                      now: datetime | None = None) -> dict:
     """一次算齐推荐/继续学习/复习/证书进度/画像摘要（API 与简报共用）。"""
     built = build_profile(items, state_map, profile, radar, now)
+    queue = review_queue(items, built=built, now=now)
+    try:
+        from .cert_recommend import recommend_certs
+        cert_recommendations = recommend_certs(items, built=built, certs=certs,
+                                               radar=radar, now=now)
+    except Exception:
+        cert_recommendations = []
     return {
         "recommendations": recommend_items(items, built=built, path=path,
                                            certs=certs, top_n=top_n),
         "continue_learning": continue_learning(items, built=built, path=path),
-        "review_reminders": review_reminders(items, built=built),
+        "review_queue": queue,
+        "review_reminders": review_reminders(items, built=built, now=now),
         "cert_progress": cert_progress(items, built=built, certs=certs),
+        "cert_recommendations": cert_recommendations,
         "profile": profile_summary(built),
         "cold_start": built["cold_start"],
     }

@@ -22,7 +22,7 @@ import math
 from datetime import date, timedelta
 
 from ..models import normalize_url, safe_float
-from ..skills import enriched_radar
+from ..skills import enriched_radar, region_of
 from .recommend import (BAND_LABELS, BAND_THRESHOLDS, DESIRED_DIFFICULTY,
                         LEARNABLE_TYPES, ROLE_SKILLS, WEIGHTS,
                         _cert_entries as _recommend_cert_entries,
@@ -146,21 +146,30 @@ def _radar_map(items, views, radar, profile, now) -> dict[str, dict]:
     if radar:
         rows = [{"skill": str(r.get("skill")), "mentions": int(r.get("mentions") or 0),
                  "share": safe_float(r.get("share")),
-                 "delta7": r.get("delta7"), "trend": list(r.get("trend") or [])}
+                 "delta7": r.get("delta7"), "trend": list(r.get("trend") or []),
+                 "domestic_mentions": int(r.get("domestic_mentions") or 0),
+                 "domestic_share": safe_float(r.get("domestic_share")),
+                 "overseas_mentions": int(r.get("overseas_mentions") or 0),
+                 "overseas_share": safe_float(r.get("overseas_share"))}
                 for r in radar if r.get("skill")]
     elif items and not isinstance(items[0], dict):
         rows = enriched_radar(items, my_skills=(profile or {}).get("my_skills"))
     else:
         jobs = [v for v in views if v["item_type"] == "job"]
         counts: dict[str, int] = {}
+        region_counts: dict[str, dict[str, int]] = {"domestic": {}, "overseas": {}}
+        region_totals = {"domestic": 0, "overseas": 0}
         end = now.date()
         window = [end - timedelta(days=13 - i) for i in range(14)]
         index = {d.isoformat(): i for i, d in enumerate(window)}
         series: dict[str, list[int]] = {}
         for view in jobs:
+            region = region_of(view) or "overseas"
+            region_totals[region] = region_totals.get(region, 0) + 1
             skills = set(view["job_skills"] or view["skills"])
             for skill in skills:
                 counts[skill] = counts.get(skill, 0) + 1
+                region_counts[region][skill] = region_counts[region].get(skill, 0) + 1
             day = str(view.get("published_at") or "")[:10]
             pos = index.get(day)
             if pos is not None:
@@ -172,7 +181,15 @@ def _radar_map(items, views, radar, profile, now) -> dict[str, dict]:
             rows.append({"skill": skill, "mentions": n,
                          "share": round(n / total, 3) if total else 0.0,
                          "delta7": (sum(trend[7:]) - sum(trend[:7])) if trend else None,
-                         "trend": trend})
+                         "trend": trend,
+                         "domestic_mentions": region_counts["domestic"].get(skill, 0),
+                         "domestic_share": round(region_counts["domestic"].get(skill, 0)
+                                                 / region_totals["domestic"], 3)
+                         if region_totals["domestic"] else 0.0,
+                         "overseas_mentions": region_counts["overseas"].get(skill, 0),
+                         "overseas_share": round(region_counts["overseas"].get(skill, 0)
+                                                 / region_totals["overseas"], 3)
+                         if region_totals["overseas"] else 0.0})
     return {r["skill"]: r for r in rows}
 
 
@@ -298,19 +315,30 @@ def _liveness(view: dict) -> str:
     return status
 
 
+def _course_primary(view: dict) -> str:
+    from ..collectors.courses import primary_skill_of
+    return primary_skill_of(view)
+
+
 def _market_heat(skill: str, radar_map: dict[str, dict]) -> dict:
     row = radar_map.get(skill, {})
     return {"share": safe_float(row.get("share")),
             "mentions": int(row.get("mentions") or 0),
-            "delta7": row.get("delta7")}
+            "delta7": row.get("delta7"),
+            "domestic_share": safe_float(row.get("domestic_share")),
+            "domestic_mentions": int(row.get("domestic_mentions") or 0),
+            "overseas_share": safe_float(row.get("overseas_share")),
+            "overseas_mentions": int(row.get("overseas_mentions") or 0)}
 
 
 def _heat_text(heat: dict) -> str:
     pct = round(heat["share"] * 100)
     delta = heat.get("delta7")
-    if isinstance(delta, (int, float)) and delta:
-        return f"市场 {pct}% {'↑' if delta > 0 else '↓'}{abs(int(delta))}"
-    return f"市场 {pct}%"
+    text = f"市场 {pct}% {'↑' if delta > 0 else '↓'}{abs(int(delta))}" \
+        if isinstance(delta, (int, float)) and delta else f"市场 {pct}%"
+    if heat.get("domestic_mentions"):
+        text += f"（国内 {round(heat['domestic_share'] * 100)}%）"
+    return text
 
 
 def _make_step(view: dict, skill: str, kind: str, stage: str, built: dict,
@@ -353,6 +381,7 @@ def _make_step(view: dict, skill: str, kind: str, stage: str, built: dict,
         "source": view["source"], "platform": view["platform"],
         "item_type": view["item_type"],
         "skill": skill, "skills": list(view["skills"] or []),
+        "primary_skill": _course_primary(view) if view["item_type"] == "course" else "",
         "difficulty": view["difficulty"], "difficulty_idx": view["difficulty_idx"],
         "kind": kind, "stage": stage,
         "est_hours": _est_hours(view),
@@ -423,7 +452,13 @@ def _selection_score(view: dict, skill: str, raw: float) -> float:
 
 
 def _primary_skill(view: dict, active: set[str]) -> str | None:
-    """条目的主技能：活跃技能中贴合度最高者（避免多技能条目被前序技能抢走）。"""
+    """条目的主技能：课程用证据化固定主技能，非课程用活跃技能贴合度。
+
+    v1.4 的问题是课程主技能随活跃集变化：Kubernetes 教程在 DevOps 不活跃时
+    被算成 Backend。v1.5 课程主技能独立于活跃集判定，路线课程步必须主技能命中。
+    """
+    if view["item_type"] == "course":
+        return _course_primary(view) or None
     candidates = [s for s in (view["skills"] or []) if s in active]
     if not candidates:
         return None
@@ -442,10 +477,17 @@ def _select_skill_steps(skill: str, views: list[dict], built: dict,
     mastery = built["mastery"].get(skill, 0.0)
     band = band_of(mastery)
     desired = DESIRED_DIFFICULTY[band]
-    pool = [v for v in views if skill in (v["skills"] or [])
+    def _pool_ok(v):
+        if skill not in (v["skills"] or []):
+            return False
+        if v["item_type"] == "course":
+            primary = (primary_map or {}).get(v["id"]) or _course_primary(v)
+            return primary == skill
+        return not primary_map or primary_map.get(v["id"]) in (None, skill)
+
+    pool = [v for v in views if _pool_ok(v)
             and v["item_type"] in LEARNABLE_TYPES
-            and not v["state"]["skipped"] and _liveness(v) != "dead"
-            and (not primary_map or primary_map.get(v["id"]) in (None, skill))]
+            and not v["state"]["skipped"] and _liveness(v) != "dead"]
     scored = {v["id"]: _score_candidate(v, built, {}, cert_entries_rec) for v in pool}
 
     def raw(v):
@@ -753,7 +795,7 @@ def build_route(items, state_map: dict | None = None, profile: dict | None = Non
                 substitutes = [v for v in views
                                if v["item_type"] == "course" and _liveness(v) == "alive"
                                and not v["state"]["skipped"] and v["id"] not in selected_ids
-                               and set(v["skills"] or []) & set(cert["skills"])]
+                               and _course_primary(v) in set(cert["skills"])]
                 if not substitutes:
                     cert_checkpoints.append({
                         "cert_code": code, "prep_index": idx, "item_id": matched["id"],
@@ -874,6 +916,8 @@ def build_route(items, state_map: dict | None = None, profile: dict | None = Non
     completed_steps = sum(1 for s in all_steps if s["completed"])
     total_hours = round(sum(s["est_hours"] for s in all_steps), 2)
 
+    from ..collectors.courses import course_skill_coverage
+    coverage = course_skill_coverage(views)
     skill_summaries = []
     for skill in sorted(desired, key=lambda s: (topo_index.get(s, 999), s)):
         value = mastery.get(skill, 0.0)
@@ -885,6 +929,12 @@ def build_route(items, state_map: dict | None = None, profile: dict | None = Non
             "skill": skill, "mastery": value, "band": BAND_LABELS[band],
             "band_idx": band, "share": heat["share"], "mentions": heat["mentions"],
             "delta7": heat["delta7"], "status": status,
+            "domestic_share": heat["domestic_share"],
+            "domestic_mentions": heat["domestic_mentions"],
+            "overseas_share": heat["overseas_share"],
+            "overseas_mentions": heat["overseas_mentions"],
+            "primary_courses_alive": coverage.get(skill, {}).get("alive", 0),
+            "primary_courses_total": coverage.get(skill, {}).get("total", 0),
             "stage": "foundation" if skill in foundation_skills else "core",
             "is_new": skill in new_skills, "step_ids": step_ids,
             "prerequisites": list(SKILL_DEPS.get(skill, [])),
@@ -914,6 +964,7 @@ def build_route(items, state_map: dict | None = None, profile: dict | None = Non
         "stages": stages,
         "steps": all_steps,
         "skill_summaries": skill_summaries,
+        "course_coverage": coverage,
         "cert_summaries": cert_stage_summaries,
         "progress": {
             "total_steps": total_steps, "completed_steps": completed_steps,

@@ -23,6 +23,15 @@ from .rss_aggregator import tag_item
 HN_API = "https://hn.algolia.com/api/v1"
 REMOTEOK_API = "https://remoteok.com/api"
 ARBEITNOW_API = "https://www.arbeitnow.com/api/job-board-api"
+V2EX_JOBS_API = "https://www.v2ex.com/api/topics/show.json?node_name=jobs"
+# 第二个国内公开源评估（2026-12-13 实测）：掘金招聘/搜索公开路由不可用
+# （search API 返回“请求路由不存在”、/rss 断连、RSSHub 镜像 403），
+# OSChina 只有新闻 RSS、无岗位 RSS。故 v1.5 国内岗位源只接入 V2EX 酷工作。
+DOMESTIC_SOURCE_NOTES = {
+    "v2ex-jobs": "V2EX 酷工作公开 API，已接入",
+    "juejin": "掘金招聘专栏/RSS 公开路由实测不可用，未接入",
+    "oschina": "OSChina 只有新闻 RSS、无公开岗位 RSS，未接入",
+}
 
 _RELEVANT = ("engineer", "developer", "software", "ai", "ml", "data", "python",
              "java", "frontend", "backend", "full stack", "fullstack", "devops",
@@ -55,6 +64,18 @@ SAMPLE_HN_STORY = {"id": 50716606, "title": "Ask HN: Who is hiring? (December 20
                        "id": 50720001, "author": "exampleco",
                        "created_at": "2026-12-01T17:00:00.000Z",
                        "text": "ExampleCo | Senior Agent Engineer | Remote | We build LangGraph agents with RAG and tool calling. Python, evaluation with Langfuse, Kubernetes. Apply via our site."}]}
+SAMPLE_V2EX_JOBS = [
+    {"id": 1264103, "title": "远程 Go 后端开发工程师",
+     "url": "https://www.v2ex.com/t/1264103",
+     "content": "薪资：20K。岗位职责：负责后端 API 设计、微服务与数据服务开发，要求熟悉 Go、PostgreSQL、Redis、Docker。远程办公，投递简历。",
+     "created": 1797079213, "member": {"username": "exampleco"},
+     "node": {"name": "jobs", "title": "酷工作"}, "replies": 3},
+    {"id": 1264105, "title": "AI 对初级岗位的冲击，美国已经走在前了",
+     "url": "https://www.v2ex.com/t/1264105",
+     "content": "讨论 AI 对初级岗位的影响，不是招聘帖。",
+     "created": 1797079213, "member": {"username": "discuss"},
+     "node": {"name": "jobs", "title": "酷工作"}, "replies": 20},
+]
 
 
 def _strip_html(text: str) -> str:
@@ -70,9 +91,19 @@ def _relevant(title: str, text: str, tags: list | None = None) -> bool:
     return bool(extract_job_skills(blob)) or any(k in blob for k in _RELEVANT)
 
 
+def _redact_contacts(text: str) -> str:
+    text = re.sub(r"(?<!\d)1[3-9]\d{9}(?!\d)", "[联系方式已隐藏]", text or "")
+    text = re.sub(r"(微信|vx|VX|wechat)\s*[:：]?\s*[A-Za-z0-9_\-]{5,}",
+                  r"\1：[联系方式已隐藏]", text, flags=re.I)
+    return text
+
+
 def _job_item(title: str, url: str, platform: str, summary: str,
               company: str = "", location: str = "", remote=None,
-              published_at: str = "", salary: str = "", author: str = "") -> LearningItem:
+              published_at: str = "", salary: str = "", author: str = "",
+              region: str = "overseas", node: str = "",
+              source_platform: str = "") -> LearningItem:
+    summary = _redact_contacts(summary or "")
     skills = extract_job_skills(f"{title} {summary}")
     item = LearningItem(
         title=title, url=url, source="jobs", source_type="job", platform=platform,
@@ -81,9 +112,77 @@ def _job_item(title: str, url: str, platform: str, summary: str,
         job_skills=skills,
         extra={"company": company, "location": location, "remote": remote,
                "salary": salary, "attribution": platform,
+               "region": region, "node": node,
+               "source_platform": source_platform or platform,
                "non_skill_requirements": extract_non_skill_requirements(
                    f"{title} {summary}")})
     return tag_item(item)
+
+
+_V2EX_RECRUITING = ("招", "招聘", "在招", "岗位职责", "薪资", "投递", "简历", "全职",
+                    "兼职", "远程办公", "开发工程师", "工程师", "架构师", "算法工程师",
+                    "hiring", "apply")
+_V2EX_DISCUSSION = ("对初级岗位的冲击", "讨论", "怎么看", "求助", "吐槽", "请教")
+_SALARY_RE = re.compile(r"(?:薪资|工资|月薪)?\s*[:：]?\s*(\d+(?:\.\d+)?\s*[kK](?:\s*[-~–—]\s*\d+(?:\.\d+)?\s*[kK])?|\d+\s*[-~–—]\s*\d+\s*[kK])")
+_CITIES = ("北京", "上海", "深圳", "广州", "杭州", "成都", "南京", "武汉", "西安", "苏州",
+           "远程", "Remote", "remote")
+
+
+def _v2ex_location(title: str, content: str) -> str:
+    for bracket in re.findall(r"[\[【]([^\]】]{1,30})[\]】]", title or ""):
+        for city in _CITIES:
+            if city.lower() in bracket.lower():
+                return city
+    blob = f"{title} {content}"
+    for city in _CITIES:
+        if city.lower() in blob.lower():
+            return city
+    return ""
+
+
+def parse_v2ex_jobs(data: list, limit: int = 30) -> list[LearningItem]:
+    """解析 V2EX 酷工作节点：只保留有招聘证据的帖子，过滤纯讨论帖。"""
+    items = []
+    for row in data or []:
+        if not isinstance(row, dict) or not row.get("title"):
+            continue
+        title = _strip_html(str(row.get("title") or ""))
+        content = _strip_html(str(row.get("content") or row.get("content_rendered") or ""))
+        blob = f"{title} {content}"
+        strong = ("岗位职责", "薪资", "投递", "简历", "在招", "全职", "兼职",
+                  "远程办公", "工作地点", "任职要求")
+        if "不是招聘" in blob or "非招聘" in blob:
+            continue
+        if any(k in title for k in _V2EX_DISCUSSION) and not any(k in blob for k in strong):
+            continue
+        if any(k in blob for k in _V2EX_DISCUSSION) and not any(k in blob for k in strong):
+            continue
+        if not any(k in blob.lower() for k in _V2EX_RECRUITING):
+            continue
+        if not _relevant(title, content):
+            continue
+        salary_match = _SALARY_RE.search(blob)
+        created = row.get("created") or row.get("last_modified")
+        published = (datetime.fromtimestamp(created, tz=timezone.utc).isoformat()
+                     if isinstance(created, (int, float)) else "")
+        member = row.get("member") or {}
+        item = _job_item(
+            title=title, url=str(row.get("url") or f"https://www.v2ex.com/t/{row.get('id')}"),
+            platform="V2EX 酷工作", summary=content,
+            company="", location=_v2ex_location(title, content),
+            remote=("远程" in blob), published_at=published,
+            salary=(salary_match.group(1).replace(" ", "") if salary_match else ""),
+            author=str(member.get("username") or "") if isinstance(member, dict) else "",
+            region="domestic", node="jobs", source_platform="v2ex-jobs")
+        item.heat += float(row.get("replies") or 0)
+        items.append(item)
+        if len(items) >= max(1, int(limit)):
+            break
+    return [i for i in items if i.url]
+
+
+def fetch_v2ex_jobs(limit: int = 30, timeout: int = 15) -> list[LearningItem]:
+    return parse_v2ex_jobs(_fetch_json(V2EX_JOBS_API, timeout), limit)
 
 
 def parse_remoteok(data: list, limit: int = 30) -> list[LearningItem]:
@@ -172,6 +271,7 @@ def fetch_jobs(limit_per_source: int = 30, timeout: int = 15) -> list[LearningIt
     items: list[LearningItem] = []
     errors = []
     for name, fetch in (
+            ("v2ex_jobs", lambda: fetch_v2ex_jobs(limit_per_source, timeout)),
             ("hn_hiring", lambda: fetch_hn_hiring(limit_per_source, timeout)),
             ("remoteok", lambda: parse_remoteok(_fetch_json(REMOTEOK_API, timeout), limit_per_source)),
             ("arbeitnow", lambda: parse_arbeitnow(_fetch_json(ARBEITNOW_API, timeout), limit_per_source))):
@@ -185,13 +285,14 @@ def fetch_jobs(limit_per_source: int = 30, timeout: int = 15) -> list[LearningIt
 
 
 def sample_items() -> list[LearningItem]:
-    return (parse_hn_hiring(SAMPLE_HN_STORY) + parse_remoteok(SAMPLE_REMOTEOK)
-            + parse_arbeitnow(SAMPLE_ARBEITNOW))
+    return (parse_v2ex_jobs(SAMPLE_V2EX_JOBS) + parse_hn_hiring(SAMPLE_HN_STORY)
+            + parse_remoteok(SAMPLE_REMOTEOK) + parse_arbeitnow(SAMPLE_ARBEITNOW))
 
 
-__all__ = ["fetch_jobs", "fetch_hn_hiring", "parse_remoteok", "parse_arbeitnow",
-           "parse_hn_hiring", "sample_items", "job_skill_counts", "job_radar",
-           "extract_job_skills", "Counter"]
+__all__ = ["fetch_jobs", "fetch_hn_hiring", "fetch_v2ex_jobs", "parse_remoteok",
+           "parse_arbeitnow", "parse_hn_hiring", "parse_v2ex_jobs", "sample_items",
+           "job_skill_counts", "job_radar", "extract_job_skills", "Counter",
+           "DOMESTIC_SOURCE_NOTES"]
 
 
 def main(argv: list[str] | None = None) -> int:

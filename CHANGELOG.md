@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+
+### 新增（信号深化 + 学习闭环，Phase C）
+- 国内岗位信号：新增 V2EX 酷工作公开 API 采集（`v2ex.com/api/topics/show.json?node_name=jobs`），只保留有招聘证据的帖子（讨论帖/「不是招聘」过滤、联系方式脱敏），抽取技能/薪资/地点并标记 `region=domestic`；掘金招聘 RSS/搜索与 OSChina 岗位 RSS 经实测不可公开获取，结论记录在 `DOMESTIC_SOURCE_NOTES`。岗位雷达支持全部/国内/海外切换（站点分段开关、CLI `radar --region`、API `?region=`），`job_signals` 按地区存储（旧信号迁移为海外），路线市场热度默认用合并值并标注国内占比。
+- 课程主技能验证与缺口补齐：课程按标题×3+元数据×2+摘要×1 的证据规则定主技能（平局看标题证据位置，具体技能胜过 AI/LLM 伞形技能，JavaScript 不误判 Java），写入 `primary_skill`/证据/置信度；路线课程步必须主技能匹配（Kubernetes 教程归 DevOps，不再冒充 Backend 步）。定向发现：MS Learn 全量模块按主技能筛选、DeepLearning.AI sitemap 按主技能挑课、Google Skills 按技能关键词定向查；新增 Security/MCP/Eval/Math/Frontend/Mobile/Backend/Data/RAG/Python 缺口种子课。`course_skill_coverage` 报告每技能存活主课程数。
+- SRS 复习闭环：学完自动进入 1/3/7/14/30 天间隔重复；简报「今日复习 N 条」、站点/仪表盘复习面板（记得→下一档、忘了→回 1 天并记遗忘）、CLI `review [--due|--all] / review mark`、API `/api/review`；复习结果进入掌握度推断（记得刷新证据、忘了衰减 ×0.55）；公网页 localStorage 同阶梯，状态导出/导入含复习与自评。
+- 跨平台同一事件聚合：标题 SimHash + 实体键（模型/repo/版本）聚类同一事件（HF 模型 + GitHub Release + 新闻合并为一张卡），不同实体/不同版本绝不合并（误合并防线有测试）；站点信息流显示「同一事件 · N 个来源」可展开，简报按事件计数，`data.json` 输出 `events` 与去重指标。
+- 证书推荐与周报：证书按岗位匹配 0.30 + 差距覆盖 0.30 + 备考可行性 0.20（存活备考课数/预计学时）+ 市场热度 0.12 + 级别契合 0.08 排序，退役证书排除并给替代加分；站点「推荐考取」Top 3、CLI `certs --recommend`、API `/api/certs/recommend`。周报（CLI `weekly`、简报小节、站点面板、API `/api/weekly`）：本周学完、路线推进、雷达涨跌、新差距、复习到期、下周计划，空周如实说明。
+- 技能自评校准：每技能可自评不会/了解/熟练（站点下拉、CLI `profile rate`、API 画像），自评给掌握度封顶/托底并显示来源（如「自评熟练 · 行为证据进阶」「自评熟练 · 行为证据未接触（待验证）」）；推荐与路线使用校准后档位。
+- 来源健康历史：每日持久化每源条数/成功/延迟，站点健康面板 14 天成功柱 + 7 天成功率，doctor 显示成功率/连续失败/延迟，简报对连续失败 ≥2 天的源告警（如「Reddit 已连续失败 N 天」）。
+- 测试新增 `tests/test_phase_c.py`（20 项：V2EX 解析/过滤/脱敏、去重偏好、雷达地区拆分与迁移、主技能回归、定向发现、路线主技能步、SRS 阶梯与掌握度效应、事件合并与误合并防线、证书推荐、周报、自评校准、健康历史、站点字段、API、CLI、JS parity）。总测试 124 → 144。
+
+
 ## [1.4.0] - 2026-12-12
 
 ### 新增（完整推荐路线）

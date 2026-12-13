@@ -20,19 +20,24 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .collectors import PUBLIC_SOURCE_NAMES, collect_all
+from .collectors import PUBLIC_SOURCE_NAMES, collect_all, collect_all_detailed
+from .collectors.courses import course_skill_coverage, primary_skill_of
 from .collectors.rss_aggregator import dedup_items
 from .models import ITEM_TYPE_LABELS, SKILL_TAXONOMY, LearningItem, is_safe_http_url
 from .config import config_profile as _config_profile
 from .config import my_skills as _config_my_skills
+from .pipeline.cert_recommend import recommend_certs
+from .pipeline.events import cluster_events, event_metrics
 from .pipeline.recommend import (BAND_LABELS, BAND_THRESHOLDS, PENALTIES,
-                                 ROLE_SKILLS, WEIGHTS)
-from .skills import enriched_radar, radar_non_skill, skill_gap
+                                 REVIEW_INTERVAL_DAYS, ROLE_SKILLS,
+                                 SELF_RATING_BANDS, WEIGHTS, build_profile)
+from .skills import enriched_radar, radar_non_skill, radar_regions, region_of, skill_gap
 from .pipeline.daily_brief import load_sample_items, render_brief
 from .pipeline.learning import learning_path, project_ideas
-from .pipeline.route import route_defaults as _route_defaults
+from .pipeline.route import build_route, route_defaults as _route_defaults
 from .pipeline.scoring import rank_items
 from .pipeline.summarize import classify_difficulty, rule_summary
+from .pipeline.weekly import build_weekly
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "docs"
@@ -64,7 +69,11 @@ _META_KEYS = ("language", "repo", "version", "server_name", "transport", "status
               "liveness_status", "liveness_checked_at", "liveness_http_status",
               "model_kind", "context_length", "price_prompt_per_1m",
               "price_completion_per_1m", "local_runnable", "sizes", "pulls",
-              "modality", "credential_type", "discovery")
+              "modality", "credential_type", "discovery",
+              # v1.5：地区 / 课程主技能证据
+              "region", "source_platform", "primary_skill",
+              "primary_skill_evidence", "skill_confidence", "targeted_skill",
+              "seed_primary", "seed_skills")
 
 
 def item_to_public(item: LearningItem, score: float) -> dict:
@@ -73,6 +82,15 @@ def item_to_public(item: LearningItem, score: float) -> dict:
     meta 只透传白名单内的公开结构化字段（证书状态、岗位公司、模型下载量等）。
     """
     summary = rule_summary(item)
+    meta = {k: item.extra[k] for k in _META_KEYS if k in item.extra}
+    skills = list(item.skills or [])
+    if item.item_type == "course":
+        primary = primary_skill_of(item)
+        if primary:
+            meta.setdefault("primary_skill", primary)
+            skills = [primary, *[s for s in skills if s != primary]]
+    if item.item_type == "job":
+        meta.setdefault("region", region_of(item))
     return {
         "id": item.id,
         "title": item.title,
@@ -84,9 +102,9 @@ def item_to_public(item: LearningItem, score: float) -> dict:
         "item_type_label": ITEM_TYPE_LABELS.get(item.item_type, item.item_type),
         "author": item.author,
         "tags": item.tags,
-        "skills": item.skills,
+        "skills": skills,
         "job_skills": item.job_skills,
-        "meta": {k: item.extra[k] for k in _META_KEYS if k in item.extra},
+        "meta": meta,
         "difficulty": classify_difficulty(item),
         "score": score,
         "heat": item.heat,
@@ -106,19 +124,65 @@ def build_site_data(items: list[LearningItem],
                     top_n: int = 10,
                     errors: dict[str, str] | None = None,
                     my_skills: list[str] | None = None,
-                    profile: dict | None = None) -> dict:
+                    profile: dict | None = None,
+                    collection_stats: dict | None = None,
+                    health_history: dict | None = None,
+                    store=None) -> dict:
     """把条目组装成公网站点数据（条目、简报、路径、频道、雷达、证书、来源健康）。"""
     items = dedup_items(public_items(items))
     top_n = max(0, int(top_n))
     ranked = rank_items(items, interests)
     cards = [item_to_public(item, score) for item, score in ranked]
+    events, item_event = cluster_events(items)
+    event_by_id = {e["id"]: e for e in events}
+    for card in cards:
+        event_id = item_event.get(card["id"], "")
+        card["event_id"] = event_id
+        card["event_count"] = event_by_id.get(event_id, {}).get("count", 1)
+    if health_history is None and store is not None:
+        try:
+            health_history = store.source_health_history(days=14)
+        except Exception:
+            health_history = {}
+    health_history = health_history or {}
+    if collection_stats:
+        from datetime import date, timedelta
+        today = date.today()
+        window = [(today - timedelta(days=13 - i)).isoformat() for i in range(14)]
+        for source, stat in collection_stats.items():
+            hist = health_history.setdefault(source, [
+                {"day": d, "attempts": 0, "successes": 0, "items": 0,
+                 "latency_ms": 0, "success": None, "error": ""} for d in window])
+            entry = next((h for h in hist if h["day"] == today.isoformat()), None)
+            if entry is None:
+                entry = {"day": today.isoformat()}
+                hist.append(entry)
+            entry.update({"attempts": 1, "successes": int(bool(stat.get("ok"))),
+                          "items": int(stat.get("count") or 0),
+                          "latency_ms": float(stat.get("latency_ms") or 0),
+                          "success": bool(stat.get("ok")),
+                          "error": str(stat.get("error") or "")[:200]})
     by_type = Counter(c["item_type"] for c in cards)
     channels = [{"item_type": t, "label": ITEM_TYPE_LABELS.get(t, t), "count": by_type.get(t, 0)}
                 for t in ITEM_TYPE_LABELS]
     # 来源健康：每源条数 + 最近发布时间 + 本轮失败标记（降级样例也如实标注）
     health = []
-    for source in sorted({c["source"] for c in cards} | set(errors or {})):
+    for source in sorted({c["source"] for c in cards} | set(errors or {})
+                         | set(health_history) | set(collection_stats or {})):
         src_cards = [c for c in cards if c["source"] == source]
+        hist = health_history.get(source, [])
+        recent = [h for h in hist[-7:] if h.get("attempts")]
+        attempts = sum(int(h.get("attempts") or 0) for h in recent)
+        successes = sum(int(h.get("successes") or 0) for h in recent)
+        streak = 0
+        for h in reversed(hist):
+            if not h.get("attempts"):
+                continue
+            if not h.get("successes"):
+                streak += 1
+            else:
+                break
+        stat = (collection_stats or {}).get(source, {})
         health.append({
             "source": source, "items": len(src_cards),
             "platforms": sorted({c["platform"] for c in src_cards}),
@@ -126,6 +190,11 @@ def build_site_data(items: list[LearningItem],
             "latest_published_at": max((c["published_at"] for c in src_cards), default=""),
             "degraded": source in (errors or {}),
             "error": (errors or {}).get(source, "")[:200],
+            "history": hist,
+            "success_rate_7d": round(successes / attempts, 3) if attempts else None,
+            "attempts_7d": attempts,
+            "failure_streak_days": streak,
+            "last_latency_ms": float(stat.get("latency_ms") or (hist[-1].get("latency_ms") if hist else 0) or 0),
         })
     cert_by_id = {i.id: i for i in items}
     certs = []
@@ -153,6 +222,18 @@ def build_site_data(items: list[LearningItem],
         section = [c for c in cards if c["item_type"] == item_type][:3]
         if section:
             brief_sections[item_type] = section
+    default_profile = {"role": (profile or {}).get("role", ""),
+                       "my_skills": list((profile or {}).get("my_skills") or my_skills or []),
+                       "target_certs": list((profile or {}).get("target_certs") or []),
+                       "self_ratings": dict((profile or {}).get("self_ratings") or {})}
+    radar_all = enriched_radar(items, my_skills=my_skills)
+    try:
+        built = build_profile(items, profile=default_profile, radar=radar_all)
+        cert_recommendations = recommend_certs(items, built=built, certs=certs, radar=radar_all)
+        route = build_route(items, profile=default_profile, radar=radar_all, certs=certs)
+        weekly = build_weekly(items, built=built, radar=radar_all, route=route, health=health)
+    except Exception:
+        cert_recommendations, weekly = [], {}
     return {
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "data_source": data_source,
@@ -164,15 +245,24 @@ def build_site_data(items: list[LearningItem],
             "platforms": dict(Counter(c["platform"] for c in cards)),
         },
         "channels": channels,
-        "job_radar": enriched_radar(items, my_skills=my_skills),
+        "job_radar": radar_all,
+        "radar_regions": radar_regions(items, my_skills=my_skills),
         "skill_gap": skill_gap(items, my_skills),
         "radar_non_skill": radar_non_skill(items),
+        "events": events,
+        "event_metrics": event_metrics(items, events),
+        "cert_recommendations": cert_recommendations,
+        "weekly": weekly,
+        "health_history": health_history,
+        "review_defaults": {"interval_days": list(REVIEW_INTERVAL_DAYS)},
+        "course_skill_coverage": course_skill_coverage(items),
         "my_skills": list(my_skills or []),
         # 个性化推荐：公网页用同一套权重在浏览器本地计算（状态只存 localStorage）
         "profile_defaults": {
             "role": (profile or {}).get("role", ""),
             "my_skills": list((profile or {}).get("my_skills") or my_skills or []),
             "target_certs": list((profile or {}).get("target_certs") or []),
+            "self_ratings": dict((profile or {}).get("self_ratings") or {}),
             "roles": list(ROLE_SKILLS),
             "role_skills": ROLE_SKILLS,
             "skills": list(SKILL_TAXONOMY),
@@ -184,14 +274,17 @@ def build_site_data(items: list[LearningItem],
             "band_thresholds": list(BAND_THRESHOLDS), "band_labels": list(BAND_LABELS),
             "mastery_half_life_days": 90,
             "review_favorite_days": 7, "review_completed_days": 14,
+            "review_interval_days": list(REVIEW_INTERVAL_DAYS),
+            "self_rating_bands": {k: list(v) for k, v in SELF_RATING_BANDS.items()},
         },
         # 完整推荐路线：公网页用 route_defaults（岗位技能/依赖图/学时默认值）
         # 在浏览器本地按你的学习状态计算分阶段路线；path 字段保留简版兼容。
         "route_defaults": _route_defaults(),
         "route_schema": {
-            "version": 2,
-            "note": "v1.4 路线数据：route_defaults 提供岗位技能映射、技能依赖图、"
-                    "阶段与预计学时默认值；path 保留 v1.x 简版路径字段兼容旧消费方",
+            "version": 3,
+            "note": "v1.5 路线数据：route_defaults 提供岗位技能映射、技能依赖图、"
+                    "阶段与预计学时默认值；课程步要求主技能命中，热度带国内/海外拆分；"
+                    "path 保留 v1.x 简版路径字段兼容旧消费方",
             "stages": ["foundation", "core", "project", "cert", "interview"],
         },
         "certs": certs,
@@ -233,44 +326,54 @@ def write_site(data: dict, out_dir: Path | str = DEFAULT_OUT) -> dict:
     return {"data": str(data_path), "index": str(index_path), "nojekyll": str(nojekyll)}
 
 
+def collect_for_site_detailed(config: dict | None = None, sample: bool = False,
+                              store=None):
+    """采集公网数据并返回每源统计：(条目, 来源说明, 错误, 统计)。"""
+    if store is not None:
+        items = public_items(store.all_learning_items())
+        if items:
+            return items, "本地数据库（公开条目）", {}, {}
+    if sample:
+        return public_items(load_sample_items()), "离线样例", {}, {}
+    items, errors, stats = collect_all_detailed(config, sources=PUBLIC_SOURCES, sample=False)
+    items = public_items(items)
+    if items:
+        # 存活检查（顺序+限量）：定向/种子课程优先，保证路线主课程被查到。
+        items.sort(key=lambda i: (0 if i.item_type == "course" and (
+            i.extra.get("targeted_skill") or i.extra.get("curated")) else 1))
+        try:
+            from .liveness import annotate_liveness
+            annotate_liveness(items, cap=220, delay=0.12, item_types=("course", "cert"))
+        except Exception:
+            pass
+    if not items:
+        return public_items(load_sample_items()), "离线样例（联网采集无数据，自动兜底）", errors, stats
+    if errors:
+        failed = "、".join(sorted(errors))
+        return items, f"真实采集（{failed} 失败，已降级样例）", errors, stats
+    return items, "真实采集", {}, stats
+
+
 def collect_for_site(config: dict | None = None, sample: bool = False,
                      store=None) -> tuple[list[LearningItem], str, dict[str, str]]:
     """采集公网数据：真实采集优先，单源失败自动降级样例；无数据时离线兜底。
 
     返回 (条目, 数据来源说明, {源: 错误})。store 传入且有数据时优先用数据库。
     """
-    if store is not None:
-        items = public_items(store.all_learning_items())
-        if items:
-            return items, "本地数据库（公开条目）", {}
-    if sample:
-        return public_items(load_sample_items()), "离线样例", {}
-    items, errors = collect_all(config, sources=PUBLIC_SOURCES, sample=False)
-    items = public_items(items)
-    if items:
-        # 存活检查（顺序+限量）：课程死链自动标记、证书链接状态进站点。
-        # 检查本身失败不影响站点生成（状态保持 unknown）。
-        try:
-            from .liveness import annotate_liveness
-            annotate_liveness(items, cap=140, delay=0.12, item_types=("course", "cert"))
-        except Exception:
-            pass
-    if not items:
-        return public_items(load_sample_items()), "离线样例（联网采集无数据，自动兜底）", errors
-    if errors:
-        failed = "、".join(sorted(errors))
-        return items, f"真实采集（{failed} 失败，已降级样例）", errors
-    return items, "真实采集", {}
+    items, data_source, errors, _ = collect_for_site_detailed(config, sample=sample, store=store)
+    return items, data_source, errors
 
 
 def build_site(config: dict | None = None, sample: bool = False, store=None,
                interests: list[str] | dict[str, float] | None = None,
                out_dir: Path | str = DEFAULT_OUT) -> dict:
     """一键生成公网站点，返回 {条目数, 数据来源, 文件路径}。"""
-    items, data_source, errors = collect_for_site(config, sample=sample, store=store)
+    items, data_source, errors, stats = collect_for_site_detailed(
+        config, sample=sample, store=store)
     data = build_site_data(items, interests=interests, data_source=data_source,
                            errors=errors, my_skills=_config_my_skills(config or {}),
-                           profile=_config_profile(config or {}))
+                           profile=_config_profile(config or {}),
+                           collection_stats=stats, store=store)
     files = write_site(data, out_dir)
     return {"total": data["stats"]["total"], "data_source": data_source,
             "generated_at": data["generated_at"], "files": files, "data": data}

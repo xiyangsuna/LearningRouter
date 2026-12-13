@@ -43,11 +43,17 @@ def render_brief(items: list[LearningItem],
                  personal_weights: dict[str, float] | None = None,
                  my_skills: list[str] | None = None,
                  profile: dict | None = None,
-                 state_map: dict | None = None) -> str:
+                 state_map: dict | None = None,
+                 health: list[dict] | None = None) -> str:
     today = today or date.today().isoformat()
     ranked = rank_items(items, interests, personal_weights=personal_weights)[:top_n]
+    from .events import cluster_events, event_metrics
+    events, item_event = cluster_events(items, state_map=state_map)
+    metrics = event_metrics(items, events)
+    event_by_id = {e["id"]: e for e in events}
     lines = [f"# 每日学习简报 · {today}", "",
-             f"共聚合 {len(items)} 条学习信号，按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。", ""]
+             f"共聚合 {len(items)} 条学习信号，合并为 {metrics['events']} 个事件"
+             f"（{metrics['clusters']} 组同一事件多来源），按热度、新鲜度、你的兴趣和个人反馈排序，精选 {len(ranked)} 条。", ""]
     # 个性化推荐：根据学习情况（掌握度/兴趣/路径/证书目标）算今日 Top 5 + 复习提醒
     from .recommend import recommend_bundle
     effective_profile = dict(profile or {})
@@ -68,10 +74,24 @@ def render_brief(items: list[LearningItem],
         lines += ["", "### 继续学习", ""]
         for entry in bundle["continue_learning"][:3]:
             lines.append(f"- **[{entry['title']}]({entry['url']})**（{entry['reason']}）")
-    if bundle["review_reminders"]:
-        lines += ["", "## 复习提醒", ""]
-        for entry in bundle["review_reminders"][:5]:
+    queue = bundle.get("review_queue") or []
+    lines += ["", f"## 今日复习 {len(queue)} 条", ""]
+    if queue:
+        for entry in queue[:5]:
+            lines.append(f"- **[{entry['title']}]({entry['url']})**（{entry['reason']}，"
+                         f"间隔 {entry['interval_days']} 天）")
+    else:
+        lines.append("- 今天没有到期的复习；学完一条后会自动进入 1/3/7/14/30 天复习阶梯。")
+    stale = [r for r in bundle["review_reminders"] if r.get("kind") == "favorite_stale"]
+    if stale:
+        lines += ["", "### 收藏待看", ""]
+        for entry in stale[:3]:
             lines.append(f"- **[{entry['title']}]({entry['url']})**（{entry['reason']}）")
+    if bundle.get("cert_recommendations"):
+        lines += ["", "### 推荐考取", ""]
+        for cert in bundle["cert_recommendations"][:3]:
+            lines.append(f"- **{cert['code']} {cert['title']}**（推荐分 {cert['score']}）："
+                         + "；".join(cert["reasons"][:2]))
     if bundle["cert_progress"]:
         lines += ["", "### 证书备考进度", ""]
         for prog in bundle["cert_progress"][:3]:
@@ -107,11 +127,33 @@ def render_brief(items: list[LearningItem],
                          f"约 {step['est_hours']:g} 小时）— {step['reason']}")
         lines.append("")
         lines.append("完整路线：运行 `python3 -m learn_signal_hub.cli route` 查看全部阶段与周计划。")
+    try:
+        from .weekly import build_weekly, render_weekly_markdown
+        weekly = build_weekly(items, state_map=state_map, profile=effective_profile,
+                              radar=enriched_radar(items, my_skills=effective_profile.get("my_skills")),
+                              route=route, health=health)
+        lines += ["", render_weekly_markdown(weekly)]
+    except Exception:
+        pass
+    alerts = []
+    for row in health or []:
+        streak = int(row.get("failure_streak_days") or 0)
+        rate = row.get("success_rate_7d")
+        if streak >= 2:
+            alerts.append(f"{row.get('source')} 已连续失败 {streak} 天")
+        elif isinstance(rate, (int, float)) and rate < 0.5 and int(row.get("attempts_7d") or 0) >= 2:
+            alerts.append(f"{row.get('source')} 近 7 天成功率 {rate:.0%}")
+    if alerts:
+        lines += ["", "## 来源健康提醒", ""]
+        for alert in alerts:
+            lines.append(f"- {alert}，相关频道可能降级为样例或旧数据。")
     lines += ["", "## 今日学习信号", ""]
     for rank, (item, score) in enumerate(ranked, 1):
         tags = "、".join(item.tags) if item.tags else "未分类"
+        event = event_by_id.get(item_event.get(item.id, ""), {})
+        event_note = f" · 同一事件 {event['count']} 个来源" if event.get("count", 1) >= 2 else ""
         lines.append(f"{rank}. **[{item.title}]({item.url})**（{item.platform or item.source} · "
-                     f"{ITEM_TYPE_LABELS.get(item.item_type, item.item_type)} · {tags} · 分数 {score}）")
+                     f"{ITEM_TYPE_LABELS.get(item.item_type, item.item_type)} · {tags} · 分数 {score}{event_note}）")
         if item.summary:
             lines.append(f"   - {item.summary}")
     # 分频道小节：按类型取各自 Top 3（岗位走雷达、课程证书单独成节）
@@ -137,6 +179,16 @@ def render_brief(items: list[LearningItem],
                 trend_note = f"，近 7 天 {'▲' if delta > 0 else '▼' if delta < 0 else '—'}{abs(delta)}"
             gap_note = "（我的差距）" if row.get("gap") else ""
             lines.append(f"- **{row['skill']}**：{row['mentions']} 次提及（{row['share']:.0%}）{trend_note}{gap_note}")
+        domestic = enriched_radar(items, my_skills=my_skills, region="domestic")
+        overseas = enriched_radar(items, my_skills=my_skills, region="overseas")
+        if domestic:
+            lines.append("- 国内岗位（V2EX 酷工作）Top：" +
+                         "、".join(f"{r['skill']} {r['mentions']} 次（{r['share']:.0%}）"
+                                   for r in domestic[:5]))
+        if overseas:
+            lines.append("- 海外岗位 Top：" +
+                         "、".join(f"{r['skill']} {r['mentions']} 次（{r['share']:.0%}）"
+                                   for r in overseas[:5]))
         non_skill = radar_non_skill(items)
         if non_skill:
             lines.append("- 非技能要求（不进排名）：" +

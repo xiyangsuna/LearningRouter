@@ -22,6 +22,8 @@ NOW_MS = int(NOW.timestamp() * 1000)
 def item(id, title, typ, skills, diff="入门", liveness="alive", dur=None,
          summary="", score=50):
     meta = {"liveness_status": liveness}
+    if typ == "course" and skills:
+        meta["primary_skill"] = skills[0]
     if dur:
         meta["duration_minutes"] = dur
     return {"id": id, "title": title, "url": f"https://example.com/{id}",
@@ -350,9 +352,13 @@ def test_site_route_fields():
     data = build_site_data(items, profile=PROFILE)
     assert data["route_defaults"]["skill_deps"]["RAG"]
     assert "AI产品经理" in data["route_defaults"]["role_skills"]
-    assert data["route_schema"]["version"] == 2
+    assert data["route_schema"]["version"] == 3
     assert "path" in data  # 简版字段保留兼容
     assert "学习路线进度" in data["brief_markdown"]
+    assert "radar_regions" in data and "domestic" in data["radar_regions"]
+    assert "events" in data and "cert_recommendations" in data
+    assert "weekly" in data and "health_history" in data
+    assert "review_defaults" in data and "course_skill_coverage" in data
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-from .collectors import SOURCE_NAMES, collect_all
+from .collectors import SOURCE_NAMES, collect_all, collect_all_detailed
 from .collectors.favorites import add_favorite, import_favorites
 from .config import (interest_weights, load_config, resolve_profile,
                      my_skills as config_my_skills)
@@ -83,9 +83,15 @@ def _doctor(args, config) -> int:
             store.close()
             checks.append(("数据库", True, f"{db}，共 {count} 条"))
             for row in health:
+                rate = row.get("success_rate_7d")
                 checks.append((f"来源 {row['source']}", row["healthy"],
                                f"库中 {row['items']} 条"
                                + (f"，最近成功 {row['last_ok_at']}" if row["last_ok_at"] else "")
+                               + (f"，近7天成功率 {rate:.0%}" if isinstance(rate, (int, float)) else "")
+                               + (f"，连续失败 {row['failure_streak_days']} 天"
+                                  if row.get("failure_streak_days") else "")
+                               + (f"，最近延迟 {row['last_latency_ms']:.0f}ms"
+                                  if row.get("last_latency_ms") else "")
                                + (f"，最近失败：{row['last_error'][:80]}" if row["last_error"] else "")))
         except Exception as exc:  # 数据库损坏也要人话报告，不抛 traceback
             checks.append(("数据库", False, f"{db} 打不开：{exc}。可先备份后删除该文件，collect 会重建"))
@@ -179,6 +185,9 @@ def main(argv: list[str] | None = None) -> int:
     rd.add_argument("--days", type=_positive_int, default=30, help="统计天数（默认 30）")
     rd.add_argument("--trend", action="store_true", help="显示 14 天趋势与 7 天涨跌")
     rd.add_argument("--gap", action="store_true", help="只看我的技能差距（config.my_skills 之外）")
+    rd.add_argument("--region", choices=["all", "domestic", "overseas"], default="all",
+                    help="地区：all 全部（默认）/ domestic 国内（V2EX 酷工作）/ overseas 海外")
+    rd.add_argument("--json", action="store_true", help="以 JSON 输出")
 
     cl = sub.add_parser("check-links", help="检查课程/证书链接存活并写回数据库（顺序、限量）")
     cl.add_argument("--type", choices=["course", "cert", "all"], default="course",
@@ -220,6 +229,28 @@ def main(argv: list[str] | None = None) -> int:
     pfi.add_argument("--role", default="", help="目标岗位，如 Agent 开发工程师")
     pfi.add_argument("--skills", default="", help="已掌握技能，逗号分隔，如 Python,Java,Prompt")
     pfi.add_argument("--target-certs", default="", help="目标证书代码，逗号分隔，如 AI-103,AIF-C01")
+    pfr = pfsub.add_parser("rate", help="技能自评：不会/了解/熟练（与行为证据融合校准）")
+    pfr.add_argument("skill", help="技能名，如 Agent")
+    pfr.add_argument("rating", nargs="?", choices=["不会", "了解", "熟练"],
+                     help="自评档位；省略并加 --clear 可清除")
+    pfr.add_argument("--clear", action="store_true", help="清除该技能自评")
+
+    rv = sub.add_parser("review", help="SRS 复习：查看到期队列或记录记得/忘了")
+    rv.add_argument("tokens", nargs="*", help="mark <条目id或URL> remembered|forgot")
+    rv.add_argument("--due", action="store_true", help="只看到期复习（默认）")
+    rv.add_argument("--all", action="store_true", help="看全部已排期复习")
+    rv.add_argument("--json", action="store_true", help="以 JSON 输出")
+
+    ct = sub.add_parser("certs", help="证书推荐：按岗位/差距/备考可行性排序")
+    ct.add_argument("--recommend", action="store_true", help="输出推荐考取 Top 3")
+    ct.add_argument("--sample", action="store_true", help="用离线样例 + 演示画像")
+    ct.add_argument("--json", action="store_true", help="以 JSON 输出")
+    ct.add_argument("--top-n", type=_positive_int, default=3, help="推荐条数（默认 3）")
+
+    wk = sub.add_parser("weekly", help="学习周报：本周学完/路线增量/雷达升降/下周计划")
+    wk.add_argument("--sample", action="store_true", help="用离线样例 + 演示画像")
+    wk.add_argument("--json", action="store_true", help="以 JSON 输出")
+    wk.add_argument("--output", help="写到文件")
 
     st = sub.add_parser("state", help="学习状态：收藏/已读/学完/不感兴趣")
     stsub = st.add_subparsers(dest="state_cmd", required=True)
@@ -340,67 +371,99 @@ def main(argv: list[str] | None = None) -> int:
                 print(text, end="")
             return 0
         if args.cmd == "collect":
-            items, errors = collect_all(config, sources=args.source, sample=args.sample)
+            items, errors, stats = collect_all_detailed(
+                config, sources=args.source, sample=args.sample)
             for source, err in errors.items():
                 print(f"# {source} 采集失败，已降级样例：{err}")
             if args.no_store:
                 print(json.dumps([i.to_dict() for i in items], ensure_ascii=False, indent=2))
             else:
                 result = store.upsert_items(items)
-                # 记录来源健康 + 岗位信号聚合（doctor/雷达用）
-                from collections import Counter as _Counter
-                per_source = _Counter(i.source for i in items)
+                # 记录来源健康历史 + 岗位信号聚合（doctor/雷达用）；样例采集不污染真实历史
                 wanted = args.source or [s for s in SOURCE_NAMES
                                          if ((config.get("sources") or {}).get(s, {}) or {}).get("enabled", True)]
                 for source in wanted:
-                    store.record_source_health(source, source not in errors,
-                                               per_source.get(source, 0),
-                                               errors.get(source, ""))
-                # 岗位信号按发布日期分桶回填历史（趋势的诚实来源），再补今日快照
+                    stat = stats.get(source, {})
+                    if args.sample:
+                        store.record_source_health(source, source not in errors,
+                                                   int(stat.get("count") or 0),
+                                                   errors.get(source, ""))
+                    else:
+                        store.record_source_run(source, bool(stat.get("ok")),
+                                                int(stat.get("count") or 0),
+                                                float(stat.get("latency_ms") or 0),
+                                                errors.get(source, ""))
+                # 岗位信号按发布日期×地区分桶回填历史，再补今日地区快照
                 store.backfill_job_signals()
-                from .skills import job_skill_counts as _jsc
+                from .skills import filter_jobs_by_region, job_skill_counts as _jsc
                 from datetime import date as _date
-                job_items = [i for i in items if i.item_type == "job"]
-                if job_items:
-                    store.record_job_signals(_date.today().isoformat(),
-                                             _jsc(job_items), len(job_items))
+                for region in ("domestic", "overseas"):
+                    region_jobs = filter_jobs_by_region(items, region)
+                    if region_jobs:
+                        store.record_job_signals(_date.today().isoformat(),
+                                                 _jsc(region_jobs), len(region_jobs),
+                                                 region=region)
                 print(f"采集 {len(items)} 条：新增 {result['inserted']}，"
                       f"去重更新 {result['updated']}，库中共 {store.count()} 条。")
             return 0
         if args.cmd == "radar":
-            from .skills import enriched_radar, radar_non_skill, skill_gap
+            from .skills import (REGION_LABELS, enriched_radar, filter_jobs_by_region,
+                                 radar_non_skill, skill_gap)
             mine = config_my_skills(config)
+            region = args.region
             if args.sample:
                 items = load_sample_items()
-                total = sum(1 for i in items if i.item_type == "job")
             else:
                 store.backfill_job_signals()
                 items = store.all_learning_items(limit=2000)
-                total = store.stats()["by_type"].get("job", 0)
+            total = len(filter_jobs_by_region(items, region))
+            if args.json:
+                rows = enriched_radar(items, my_skills=mine, region=region)
+                if not args.sample:
+                    trend = store.job_radar_trend(region=region)
+                    for row in rows:
+                        if row["skill"] in trend["skills"]:
+                            row["trend"] = trend["skills"][row["skill"]]
+                            row["delta7"] = trend["delta7"].get(row["skill"], row.get("delta7"))
+                print(json.dumps({"region": region, "label": REGION_LABELS[region],
+                                  "total": total, "radar": rows,
+                                  "skill_gap": skill_gap(items, mine, region=region),
+                                  "non_skill": radar_non_skill(items, region=region)},
+                                 ensure_ascii=False, indent=2))
+                return 0
             if args.gap:
-                gaps = skill_gap(items, mine)
+                gaps = skill_gap(items, mine, region=region)
                 if not mine:
                     print("尚未配置 my_skills：在 config.json 里写 \"my_skills\": [\"Python\", ...] 后再看差距。")
                     return 0
                 if not gaps:
                     print("暂无差距：雷达 Top 技能都在你的 my_skills 里，或岗位信号不足。")
                     return 0
-                print(f"我的技能差距（已掌握：{'、'.join(mine)}；基于 {total} 条岗位信号）：")
+                print(f"我的技能差距（{REGION_LABELS[region]}；已掌握：{'、'.join(mine)}；基于 {total} 条岗位信号）：")
                 for row in gaps:
                     bar = "█" * max(1, round(row["share"] * 20))
                     delta = row.get("delta7")
                     dnote = f"，近7天 {'▲' if (delta or 0) > 0 else '▼' if (delta or 0) < 0 else '—'}{abs(delta)}" if delta is not None else ""
                     print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）{dnote}")
                 return 0
-            rows = enriched_radar(items, my_skills=mine)
+            rows = enriched_radar(items, my_skills=mine, region=region)
+            if not args.sample:
+                trend = store.job_radar_trend(region=region)
+                for row in rows:
+                    if row["skill"] in trend["skills"]:
+                        row["trend"] = trend["skills"][row["skill"]]
+                        row["delta7"] = trend["delta7"].get(row["skill"], row.get("delta7"))
             if not rows:
                 print("暂无岗位信号：先运行 collect 采集岗位源（jobs），或 radar --sample 看样例。")
                 return 0
-            print(f"岗位技能雷达（近 {args.days} 天，基于 {total} 条岗位信号）：")
+            print(f"岗位技能雷达（{REGION_LABELS[region]}，近 {args.days} 天，基于 {total} 条岗位信号）：")
             for row in rows:
                 bar = "█" * max(1, round(row["share"] * 20))
                 gap_note = "（差距）" if row.get("gap") else ""
-                print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）{gap_note}")
+                region_note = ""
+                if region == "all" and row.get("domestic_mentions"):
+                    region_note = f"（国内 {row['domestic_mentions']} 次 {row['domestic_share']:.0%}）"
+                print(f"  {row['skill']:<10} {bar} {row['mentions']} 次（{row['share']:.0%}）{gap_note}{region_note}")
                 if args.trend and row.get("trend"):
                     blocks = "▁▂▃▄▅▆▇█"
                     peak = max(1, max(row["trend"]))
@@ -408,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
                     delta = row.get("delta7")
                     dnote = f"近7天 {'▲' if (delta or 0) > 0 else '▼' if (delta or 0) < 0 else '—'}{abs(delta)}" if delta is not None else "无历史"
                     print(f"             14天 {spark} {dnote}")
-            non_skill = radar_non_skill(items)
+            non_skill = radar_non_skill(items, region=region)
             if non_skill:
                 print("非技能要求（不进排名）：" +
                       "、".join(f"{r['skill']} {r['mentions']} 次" for r in non_skill))
@@ -481,7 +544,8 @@ def main(argv: list[str] | None = None) -> int:
             brief = render_brief(items, weights, top_n=max(0, top_n),
                                  personal_weights=store.personal_tag_weights(),
                                  profile=resolve_profile(config, store),
-                                 state_map=store.state_map())
+                                 state_map=store.state_map(),
+                                 health=store.source_health())
             if args.output:
                 out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(brief, encoding="utf-8"); print(f"已写入 {args.output}")
@@ -566,6 +630,21 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "profile":
             from .pipeline.recommend import build_profile, profile_summary
+            if args.profile_cmd == "rate":
+                if not args.rating and not args.clear:
+                    print("请给出自评：不会/了解/熟练，或加 --clear 清除。", file=sys.stderr)
+                    return 2
+                try:
+                    saved = store.set_self_rating(args.skill, None if args.clear else args.rating)
+                except ValueError as exc:
+                    print(str(exc), file=sys.stderr)
+                    return 2
+                if args.clear:
+                    print(f"已清除 {args.skill} 的自评。")
+                else:
+                    print(f"已保存自评：{args.skill} = {args.rating}（当前自评：{saved['self_ratings']}）")
+                print("运行 profile show 看校准后的掌握度与来源说明。")
+                return 0
             if args.profile_cmd == "init":
                 role = args.role
                 skills = [s.strip() for s in args.skills.split(",") if s.strip()]
@@ -596,6 +675,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"目标岗位：{prof['role'] or '（未设，profile init 设置）'}")
             print(f"已掌握技能（声明）：{'、'.join(prof['my_skills']) or '（未设）'}")
             print(f"目标证书：{'、'.join(prof['target_certs']) or '（未设）'}")
+            ratings = prof.get("self_ratings") or {}
+            print("技能自评：" + ("、".join(f"{k}={v}" for k, v in ratings.items())
+                                 if ratings else "（未设，profile rate <技能> <不会|了解|熟练>）"))
             counts = summary["counts"]
             print(f"学习状态：收藏 {counts['favorites']}，已读 {counts['read']}，"
                   f"学完 {counts['completed']}，不感兴趣 {counts['skipped']}")
@@ -605,7 +687,112 @@ def main(argv: list[str] | None = None) -> int:
             for row in summary["skills"]:
                 bar = "█" * max(0, round(row["mastery"] * 20))
                 gap = "（差距）" if row["gap"] else ""
-                print(f"  {row['skill']:<10} {bar:<20} {row['mastery']:.0%} {row['band']}{gap}")
+                print(f"  {row['skill']:<10} {bar:<20} {row['mastery']:.0%} {row['band']}{gap}"
+                      f"（{row.get('provenance', '')}）")
+            return 0
+        if args.cmd == "review":
+            if args.tokens and args.tokens[0] == "mark":
+                if len(args.tokens) != 3 or args.tokens[2] not in ("remembered", "forgot"):
+                    print("用法：review mark <条目id或URL> remembered|forgot", file=sys.stderr)
+                    return 2
+                found = store.find_item_ref(args.tokens[1])
+                if not found:
+                    print(f"没找到条目：{args.tokens[1]}。用 list/search 看条目 id。", file=sys.stderr)
+                    return 2
+                try:
+                    updated = store.record_review(found["id"], args.tokens[2] == "remembered")
+                except ValueError as exc:
+                    print(str(exc), file=sys.stderr)
+                    return 2
+                review = updated["state"]["review"]
+                print(f"已记录{'记得' if args.tokens[2] == 'remembered' else '忘了'}：{found['title']}")
+                print(f"下次复习：{review['due_at'][:10]}（间隔档 {review['interval_idx'] + 1}/5，"
+                      f"累计复习 {review['count']} 次，遗忘 {review['lapses']} 次）")
+                return 0
+            queue = store.review_queue(due_only=not args.all)
+            if args.json:
+                print(json.dumps(queue, ensure_ascii=False, indent=2))
+                return 0
+            if not queue:
+                print("今天没有到期的复习。学完一条后会自动进入 1/3/7/14/30 天复习阶梯。")
+                return 0
+            print(f"{'全部已排期复习' if args.all else '今日复习'} {len(queue)} 条：")
+            for entry in queue:
+                print(f"- [{entry['id']}] {entry['title']}（到期 {entry['review_due_at'][:10]}，"
+                      f"间隔 {entry['review_interval_days']} 天，遗忘 {entry['review_lapses']} 次）")
+                print(f"    {entry['url']}")
+            print("记录结果：review mark <id> remembered（记得）/ forgot（忘了）")
+            return 0
+        if args.cmd == "certs":
+            from .collectors.certs import cert_catalog
+            from .pipeline.cert_recommend import recommend_certs
+            from .skills import enriched_radar
+            if args.sample:
+                items = load_sample_items()
+                profile = {"role": "Agent 开发工程师",
+                           "my_skills": ["Python", "Java", "Prompt"],
+                           "target_certs": ["AI-103"],
+                           "self_ratings": {"Agent": "了解", "Security": "不会"}}
+                state_map = {}
+            else:
+                items = store.all_learning_items(limit=2000)
+                if not items:
+                    print("库里还没有条目：先运行 collect --sample 或 collect 采集。")
+                    return 0
+                profile = resolve_profile(config, store)
+                state_map = store.state_map()
+            certs = cert_catalog()
+            # 用库中证书条目的存活状态覆盖目录状态（有则用实测值）
+            by_code = {i.extra.get("code"): i for i in items if i.item_type == "cert"}
+            for cert in certs:
+                src = by_code.get(cert["code"])
+                if src:
+                    cert["prep_courses"] = src.extra.get("prep_courses") or cert.get("prep_courses") or []
+            recs = recommend_certs(items, state_map=state_map, profile=profile,
+                                   radar=enriched_radar(items, my_skills=profile.get("my_skills")),
+                                   certs=certs, top_n=args.top_n)
+            if args.json:
+                print(json.dumps(recs, ensure_ascii=False, indent=2))
+                return 0
+            if not recs:
+                print("暂无可推荐证书：先采集证书目录（collect --source certs）。")
+                return 0
+            print("推荐考取：")
+            for rank, cert in enumerate(recs, 1):
+                print(f"{rank}. {cert['code']} {cert['title']}（推荐分 {cert['score']}）")
+                for reason in cert["reasons"]:
+                    print(f"   - {reason}")
+            return 0
+        if args.cmd == "weekly":
+            from .pipeline.route import build_route
+            from .pipeline.weekly import build_weekly, render_weekly_markdown
+            from .skills import enriched_radar
+            if args.sample:
+                items = load_sample_items()
+                profile = {"role": "Agent 开发工程师",
+                           "my_skills": ["Python", "Java", "Prompt"],
+                           "target_certs": ["AI-103"]}
+                state_map = {}
+                health = []
+            else:
+                items = store.all_learning_items(limit=2000)
+                if not items:
+                    print("库里还没有条目：先运行 collect --sample 或 collect 采集。")
+                    return 0
+                profile = resolve_profile(config, store)
+                state_map = store.state_map()
+                health = store.source_health()
+            radar = enriched_radar(items, my_skills=profile.get("my_skills"))
+            route = build_route(items, state_map=state_map, profile=profile, radar=radar)
+            weekly = build_weekly(items, state_map=state_map, profile=profile,
+                                  radar=radar, route=route, health=health)
+            text = json.dumps(weekly, ensure_ascii=False, indent=2) if args.json \
+                else render_weekly_markdown(weekly)
+            if args.output:
+                out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8"); print(f"已写入 {args.output}")
+            else:
+                print(text)
             return 0
         if args.cmd == "state":
             if args.state_cmd == "mark":
@@ -698,10 +885,19 @@ def main(argv: list[str] | None = None) -> int:
                 print("\n继续学习：")
                 for entry in bundle["continue_learning"]:
                     print(f"  - {entry['title']}（{entry['reason']}）")
-            if bundle["review_reminders"]:
-                print("\n复习提醒：")
-                for entry in bundle["review_reminders"][:5]:
+            queue = bundle.get("review_queue") or []
+            print(f"\n今日复习 {len(queue)} 条：")
+            for entry in queue[:5]:
+                print(f"  - {entry['title']}（{entry['reason']}）")
+            stale = [r for r in bundle["review_reminders"] if r.get("kind") == "favorite_stale"]
+            if stale:
+                print("\n收藏待看：")
+                for entry in stale[:3]:
                     print(f"  - {entry['title']}（{entry['reason']}）")
+            if bundle.get("cert_recommendations"):
+                print("\n推荐考取：")
+                for cert in bundle["cert_recommendations"][:3]:
+                    print(f"  - {cert['code']} {cert['title']}（{cert['reason']}）")
             if bundle["cert_progress"]:
                 print("\n证书备考进度：")
                 for prog in bundle["cert_progress"][:3]:

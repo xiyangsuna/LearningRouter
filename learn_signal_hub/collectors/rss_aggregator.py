@@ -103,7 +103,19 @@ def dedup_items(items: list[LearningItem], title_threshold: float = 0.88) -> lis
                 (k for k in kept if len(k.title.strip()) >= 4
                  and title_similarity(item.title, k.title) >= title_threshold), None)
         if duplicate is not None:
+            # 同一 V2EX 帖子既被热门讨论源、又被酷工作岗位源抓到时，岗位版本胜出：
+            # 否则国内岗位信号会被讨论条目吞掉，雷达地区拆分失效。
+            if item.item_type == "job" and duplicate.item_type != "job":
+                item.tags = sorted(set(item.tags) | set(duplicate.tags))
+                item.heat = max(item.heat, duplicate.heat)
+                if duplicate.extra.get("favorite") or duplicate.source == "favorites":
+                    item.extra["favorite"] = True
+                kept[kept.index(duplicate)] = item
+                if url:
+                    by_url[url] = item
+                continue
             duplicate.tags = sorted(set(duplicate.tags) | set(item.tags))
+            duplicate.heat = max(duplicate.heat, item.heat)
             if item.extra.get("favorite") or item.source == "favorites":
                 duplicate.extra["favorite"] = True
             continue

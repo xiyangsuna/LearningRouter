@@ -10,8 +10,13 @@
   POST /api/items/<id>/notes          {"body": "笔记内容"}
   GET  /api/brief                     每日简报（Markdown + 排名）
   GET  /api/stats /api/tags           统计与标签
-  GET  /api/radar                     岗位技能雷达
-  GET  /api/sources                   来源健康（每源条数/最近成功/失败）
+  GET  /api/radar?region=domestic    岗位技能雷达（all/domestic/overseas）
+  GET  /api/review?due=1              SRS 复习队列
+  POST /api/review                    记录复习 {id, result: remembered|forgot}
+  GET  /api/weekly                    学习周报
+  GET  /api/certs/recommend           证书推荐 Top 3
+  GET  /api/events                    同一事件聚合
+  GET  /api/sources                   来源健康（含 14 天历史/7 天成功率）
   GET  /api/path?topic=AI             学习路径（简版，按难度排序）
   GET  /api/route?variant=full&hours=5 完整推荐路线（分阶段/自适应/周计划）
   GET  /api/recommend                 个性化推荐（推荐/继续学习/复习/证书进度/画像）
@@ -31,7 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from ..collectors import SOURCE_NAMES, collect_all
+from ..collectors import SOURCE_NAMES, collect_all, collect_all_detailed
 from ..config import (interest_weights, load_config, resolve_profile,
                       my_skills as config_my_skills)
 from ..models import LearningItem, is_safe_http_url
@@ -126,8 +131,13 @@ def make_handler(store: LearningStore, config: dict):
             return data
 
         def _ranked_dicts(self, items):
+            from ..collectors.courses import primary_skill_of
+            from ..pipeline.events import cluster_events
+            from ..skills import region_of
             personal = store.personal_tag_weights()
             ranked = rank_items(items, weights, personal_weights=personal)
+            events, item_event = cluster_events(items)
+            event_by_id = {e["id"]: e for e in events}
             out = []
             for item, score in ranked:
                 data = item.to_dict()
@@ -138,6 +148,12 @@ def make_handler(store: LearningStore, config: dict):
                 data["skipped"] = bool(item.extra.get("skipped"))
                 data["state"] = item.extra.get("state", {})
                 data["feedback"] = item.extra.get("feedback", 0)
+                data["event_id"] = item_event.get(item.id, "")
+                data["event_count"] = event_by_id.get(data["event_id"], {}).get("count", 1)
+                if item.item_type == "job":
+                    data["region"] = region_of(item)
+                if item.item_type == "course":
+                    data["primary_skill"] = primary_skill_of(item)
                 out.append(data)
             return out
 
@@ -197,7 +213,8 @@ def make_handler(store: LearningStore, config: dict):
                 return self._send(200, {
                     "markdown": render_brief(items, weights, personal_weights=personal,
                                              profile=resolve_profile(config, store),
-                                             state_map=store.state_map()),
+                                             state_map=store.state_map(),
+                                             health=store.source_health()),
                     "items": self._ranked_dicts(items)[:10]})
             if path == "/api/profile":
                 from ..pipeline.recommend import build_profile, profile_summary
@@ -213,27 +230,72 @@ def make_handler(store: LearningStore, config: dict):
                     items, state_map=store.state_map(),
                     profile=resolve_profile(config, store), top_n=top_n)
                 return self._send(200, bundle)
+            if path == "/api/review":
+                from ..pipeline.recommend import review_queue
+                due_only = query.get("due", "1") not in ("0", "false", "all")
+                items = store.all_learning_items(limit=2000)
+                queue = review_queue(items, state_map=store.state_map(),
+                                     due_only=due_only,
+                                     limit=_parse_limit(query.get("limit") or 50))
+                return self._send(200, {"review_queue": queue, "due_count": len(queue),
+                                        "interval_days": [1, 3, 7, 14, 30]})
+            if path == "/api/weekly":
+                from ..pipeline.route import build_route
+                from ..pipeline.weekly import build_weekly
+                from ..skills import enriched_radar
+                items = store.all_learning_items(limit=2000)
+                profile = resolve_profile(config, store)
+                radar = enriched_radar(items, my_skills=profile.get("my_skills"))
+                route = build_route(items, state_map=store.state_map(), profile=profile,
+                                    radar=radar)
+                return self._send(200, {"weekly": build_weekly(
+                    items, state_map=store.state_map(), profile=profile, radar=radar,
+                    route=route, health=store.source_health())})
+            if path == "/api/certs/recommend":
+                from ..collectors.certs import cert_catalog
+                from ..pipeline.cert_recommend import recommend_certs
+                from ..pipeline.route import build_route
+                from ..skills import enriched_radar
+                items = store.all_learning_items(limit=2000)
+                profile = resolve_profile(config, store)
+                radar = enriched_radar(items, my_skills=profile.get("my_skills"))
+                route = build_route(items, state_map=store.state_map(), profile=profile,
+                                    radar=radar)
+                return self._send(200, {"cert_recommendations": recommend_certs(
+                    items, state_map=store.state_map(), profile=profile, radar=radar,
+                    certs=cert_catalog(), route=route,
+                    top_n=_parse_limit(query.get("top_n") or 3))})
+            if path == "/api/events":
+                from ..pipeline.events import cluster_events, event_metrics
+                items = store.all_learning_items(limit=2000)
+                events, item_event = cluster_events(items, state_map=store.state_map())
+                return self._send(200, {"events": events, "item_event": item_event,
+                                        "metrics": event_metrics(items, events)})
             if path == "/api/state/export":
                 return self._send(200, store.export_state())
             if path == "/api/stats":
                 return self._send(200, store.stats())
             if path == "/api/radar":
-                from ..skills import enriched_radar, radar_non_skill, skill_gap
+                from ..skills import (enriched_radar, filter_jobs_by_region,
+                                      normalize_region, radar_non_skill,
+                                      radar_regions, skill_gap)
+                region = normalize_region(query.get("region") or "all")
                 store.backfill_job_signals()
                 items = store.all_learning_items(limit=2000)
                 mine = config_my_skills(config)
-                trend = store.job_radar_trend()
-                rows = enriched_radar(items, my_skills=mine)
+                trend = store.job_radar_trend(region=region)
+                rows = enriched_radar(items, my_skills=mine, region=region)
                 # 趋势优先用历史表（跨采集积累），条目现算兜底
                 for row in rows:
                     if row["skill"] in trend["skills"]:
                         row["trend"] = trend["skills"][row["skill"]]
                         row["delta7"] = trend["delta7"].get(row["skill"], row.get("delta7"))
-                return self._send(200, {"radar": rows,
-                                        "skill_gap": skill_gap(items, mine),
-                                        "radar_non_skill": radar_non_skill(items),
+                return self._send(200, {"radar": rows, "region": region,
+                                        "radar_regions": radar_regions(items, my_skills=mine),
+                                        "skill_gap": skill_gap(items, mine, region=region),
+                                        "radar_non_skill": radar_non_skill(items, region=region),
                                         "trend_days": trend["days"],
-                                        "jobs": store.stats()["by_type"].get("job", 0)})
+                                        "jobs": len(filter_jobs_by_region(items, region))})
             if path == "/api/sources":
                 return self._send(200, {"sources": store.source_health(),
                                         "channels": store.stats()["by_type"]})
@@ -295,12 +357,34 @@ def make_handler(store: LearningStore, config: dict):
                 role = body.get("role")
                 if role is not None and not isinstance(role, str):
                     raise BadRequest("role 必须是字符串")
+                ratings = body.get("self_ratings")
+                if ratings is not None and not isinstance(ratings, dict):
+                    raise BadRequest("self_ratings 必须是对象")
                 saved = store.set_profile(
                     role=(role.strip()[:80] if isinstance(role, str) else None),
                     my_skills=_str_list(body.get("my_skills"), "my_skills"),
                     target_certs=_str_list(body.get("target_certs"), "target_certs"),
+                    self_ratings=ratings,
                     onboarded=True)
                 return self._send(200, {"profile": saved})
+            if path == "/api/review":
+                ref = body.get("id") or body.get("url") or body.get("ref")
+                if not ref or not isinstance(ref, str):
+                    raise BadRequest("缺少条目 id 或 url")
+                result = str(body.get("result") or "")
+                if result not in ("remembered", "forgot"):
+                    raise BadRequest("result 必须是 remembered 或 forgot")
+                found = store.find_item_ref(ref)
+                if not found:
+                    return self._send(404, {"error": "条目不存在"})
+                try:
+                    updated = store.record_review(found["id"], result == "remembered")
+                except ValueError as exc:
+                    raise BadRequest(str(exc))
+                review = dict(updated["state"]["review"])
+                from ..storage import REVIEW_INTERVAL_DAYS as _RID
+                review["interval_days"] = _RID[max(0, min(len(_RID) - 1, int(review.get("interval_idx") or 0)))]
+                return self._send(200, {"item": updated, "review": review})
             if path == "/api/state":
                 ref = body.get("id") or body.get("url") or body.get("ref")
                 if not ref or not isinstance(ref, str):
@@ -330,10 +414,18 @@ def make_handler(store: LearningStore, config: dict):
                         or not all(isinstance(x, str) and x in SOURCE_NAMES
                                    for x in sources)):
                     raise BadRequest(f"sources 必须是 {SOURCE_NAMES} 的子集")
-                items, errors = collect_all(config, sources=sources,
-                                            sample=bool(body.get("sample")))
+                sample = bool(body.get("sample"))
+                items, errors, stats = collect_all_detailed(
+                    config, sources=sources, sample=sample)
                 result = store.upsert_items(items)
-                return self._send(200, {**result, "errors": errors})
+                if not sample:
+                    for source, stat in stats.items():
+                        store.record_source_run(source, bool(stat.get("ok")),
+                                                int(stat.get("count") or 0),
+                                                float(stat.get("latency_ms") or 0),
+                                                errors.get(source, ""))
+                    store.backfill_job_signals()
+                return self._send(200, {**result, "errors": errors, "stats": stats})
             if path == "/api/add":
                 url = body.get("url")
                 if not url or not isinstance(url, str):

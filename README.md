@@ -21,7 +21,7 @@ LearningRouter 把这些来源统一采集进来，经过**清洗去重 → 分�
 ## 核心功能
 
 - **全平台八类聚合（16 个采集通道）**：资讯（官方博客 RSS 包、HN、V2EX、Reddit、Product Hunt）、论文（arXiv、HF Daily Papers）、项目（GitHub 热门、关键仓库 Releases）、课程（Microsoft Learn 目录 API + DeepLearning.AI sitemap 增量发现 + Google Skills 目录 + 精选种子，97+ 门外部课，带链接存活状态）、证书（26 张主流 AI/云/Java 认证目录，含退役避坑标注）、岗位信号（HN Who is Hiring、Remote OK、Arbeitnow）、工具/模型（HF 趋势模型、MCP 官方注册表、Product Hunt、OpenRouter 模型目录含价格/上下文、Ollama 本地模型库含规模/拉取数）、视频（YouTube 频道 RSS 免 key、Bilibili 元数据）；单源失败自动降级，不影响其他源
-- **岗位技能雷达 + 趋势 + 技能差距**：从岗位信号抽取技能需求计数（Agent/RAG/Java/FDE/评测…；English 等软性要求进独立非技能桶，不污染排名），14 天趋势与近 7 天涨跌（按岗位发布日期回填历史，不编造），配置 `my_skills` 后自动算「我的技能差距」并给学习路径加权，简报、仪表盘、公网页面与 `radar --trend/--gap` 命令均有
+- **岗位技能雷达 + 趋势 + 技能差距 + 国内/海外拆分**：从岗位信号抽取技能需求计数（Agent/RAG/Java/FDE/评测…；English 等软性要求进独立非技能桶，不污染排名），14 天趋势与近 7 天涨跌（按岗位发布日期回填历史，不编造）；国内信号来自 V2EX 酷工作公开帖，海外来自 HN/RemoteOK/Arbeitnow，可按全部/国内/海外切换（`radar --region`），配置 `my_skills` 后自动算「我的技能差距」并给学习路径加权，简报、仪表盘、公网页面均有
 - **去重打标**：URL 规范化（去跟踪参数）、标题相似度去重，技能词典对齐求职方向（AI / Agent / RAG / Prompt / MCP / Eval / Java / FDE / Python / 前端 / 后端 / 数据 / 安全等）+ 难度分级；每条带平台与八类类型（`item_type`/`platform`/`skills`/`job_skills`）
 - **频道化界面（v1.2 重设计）**：左侧频道开关台（八类频道 + 实时计数 + 来源健康点）+ 岗位技能雷达信号条（14 天趋势 + 差距高亮）+ 密集信号流（信号格评分、为什么值得学、收藏/已读）；证书表带链接存活状态与备考课程展开，课程带存活/失效徽章，模型带价格/上下文/本地可跑徽章；深色模式（可切换、跟随系统）、键盘导航（方向键切频道、`/` 聚焦搜索）、移动端自适应。设计记录见 [docs/design-frontend.md](docs/design-frontend.md)
 - **摘要提炼**：规则版默认可用；配置自己的 LLM API key 后自动升级，无 key 自动降级
@@ -80,7 +80,7 @@ python3 -m learn_signal_hub.cli collect
 | 课程 | AWS Skill Builder / Coursera / edX / Kubernetes / Databricks / Oracle / 腾讯云 / 阿里云等 | 人工精选种子（明确标注 curated，链接以平台为准） | ✅ 已实现（种子 25 条，兼作证书备考池） |
 | 课程 | 链接存活检查 | HEAD/Range 顺序检查（限量、带延迟），失效自动标记并退出学习路径 | ✅ 已实现（`check-links` 命令，站点显示存活/失效） |
 | 证书 | AWS/Azure/Google/阿里云/华为/腾讯云/Oracle/Databricks/Snowflake/NVIDIA/软考等 26 张 | 结构化目录（颁发机构/级别/有效期/技能/官方链接/退役状态/备考课程映射） | ✅ 已实现（含 3 张退役避坑：MLS-C01、AI-102、TF 证书；`cert-check` 链接复核报告见 docs/cert-liveness-report.md） |
-| 岗位 | HN Who is Hiring / Remote OK / Arbeitnow | Algolia + 官方公开 API，抽取技能需求 | ✅ 已实现（→ 岗位技能雷达） |
+| 岗位 | V2EX 酷工作（国内）+ HN Who is Hiring / Remote OK / Arbeitnow（海外） | 公开 API，抽取技能需求；V2EX 只收招聘帖并脱敏联系方式 | ✅ 已实现（→ 岗位技能雷达，含国内/海外拆分） |
 | 工具/模型 | Hugging Face 趋势模型 | HF 官方 API（点赞/下载/趋势分） | ✅ 已实现 |
 | 工具/模型 | MCP 官方注册表 | registry.modelcontextprotocol.io API | ✅ 已实现 |
 | 工具/模型 | Product Hunt | 官方公开 Feed | ✅ 已实现 |
@@ -126,6 +126,8 @@ python3 -m learn_signal_hub.cli route --variant fast --hours 8 --explain
 ```
 
 公网页顶部「完整路线」视图与本地仪表盘「完整路线」视图可视化同一条路线（时间线、阶段进度、当前步、完整/快速切换、每周小时选择）；每日简报含「学习路线进度」。路线算法见 [`docs/recommendation.md`](docs/recommendation.md) 路线章节。诚实边界：预计学时是估算（课程有真实时长时用真实时长），技能依赖图是人工策展而非机器学习。
+
+**学习闭环（v1.5）**：学完自动进入 SRS 复习（1/3/7/14/30 天，记得进档/忘了重置，复习结果回流掌握度）；技能自评（不会/了解/熟练）与行为证据融合校准并显示来源；同一事件跨平台合并展示（SimHash+实体键，不同实体/版本不合并）；证书推荐 Top 3（岗位匹配+差距覆盖+备考可行性）；学习周报（本周学完/路线推进/雷达涨跌/下周计划）；课程主技能证据化定标（路线课程步必须主技能匹配）；来源健康 14 天历史与连续失败告警。命令：`review`、`certs --recommend`、`weekly`、`profile rate`、`radar --region domestic`。
 
 ## CLI 使用
 

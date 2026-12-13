@@ -144,25 +144,47 @@ def collect_source(source: str, config: dict | None = None,
     raise ValueError(f"未知信息源：{source}，可选 {SOURCE_NAMES}")
 
 
-def collect_all(config: dict | None = None, sources: list[str] | None = None,
-                sample: bool = False) -> tuple[list[LearningItem], dict[str, str]]:
-    """采集全部（或指定）信息源并去重。返回 (条目, {信息源: 错误信息})。"""
+def collect_all_detailed(config: dict | None = None, sources: list[str] | None = None,
+                         sample: bool = False):
+    """采集并返回每源运行统计（成功/条数/延迟/错误），供健康历史落库。"""
+    import time
     config = config or {}
     wanted = sources or [s for s in SOURCE_NAMES
                          if ((config.get("sources") or {}).get(s, {}) or {}).get("enabled", True)]
     items: list[LearningItem] = []
     errors: dict[str, str] = {}
+    stats: dict[str, dict] = {}
     for source in wanted:
         if source not in SOURCE_NAMES:
             errors[str(source)] = f"未知信息源，可选 {SOURCE_NAMES}"
+            stats[str(source)] = {"ok": False, "count": 0, "latency_ms": 0,
+                                  "error": errors[str(source)]}
             continue
+        started = time.perf_counter()
         try:
-            items += collect_source(source, config, sample=sample)
+            got = collect_source(source, config, sample=sample)
+            latency = (time.perf_counter() - started) * 1000
+            items += got
+            stats[source] = {"ok": True, "count": len(got),
+                             "latency_ms": round(latency, 1), "error": ""}
         except Exception as exc:  # 单源失败降级为样例（联网模式）或记录错误
+            latency = (time.perf_counter() - started) * 1000
             errors[source] = str(exc)
+            stats[source] = {"ok": False, "count": 0,
+                             "latency_ms": round(latency, 1), "error": str(exc)}
             if not sample:
                 try:
-                    items += _sample(source)
+                    fallback = _sample(source)
+                    items += fallback
+                    stats[source]["count"] = len(fallback)
+                    stats[source]["fallback"] = True
                 except Exception:
                     pass
-    return dedup_items(items), errors
+    return dedup_items(items), errors, stats
+
+
+def collect_all(config: dict | None = None, sources: list[str] | None = None,
+                sample: bool = False) -> tuple[list[LearningItem], dict[str, str]]:
+    """采集全部（或指定）信息源并去重。返回 (条目, {信息源: 错误信息})。"""
+    items, errors, _ = collect_all_detailed(config, sources=sources, sample=sample)
+    return items, errors

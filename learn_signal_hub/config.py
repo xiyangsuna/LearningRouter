@@ -65,6 +65,8 @@ DEFAULT_CONFIG: dict = {
     # 本地仪表盘/CLI profile init 会把画像存进数据库并优先于这里。
     "goal_role": "",
     "target_certs": [],
+    # 技能自评：{技能: 不会|了解|熟练}，与行为证据融合校准掌握度。
+    "self_ratings": {},
     "recommend": {"top_n": 6, "review_favorite_days": 7, "review_completed_days": 14},
     # 完整推荐路线：variant full 完整版 / fast 快速版；hours_per_week 每周可投入小时；
     # gap_threshold 雷达占比达到该值且未熟练的技能自动进路线目标。
@@ -132,10 +134,24 @@ def target_certs(config: dict) -> list[str]:
     return _string_list((config or {}).get("target_certs"))
 
 
+def self_ratings(config: dict) -> dict:
+    raw = (config or {}).get("self_ratings") or {}
+    if not isinstance(raw, dict):
+        return {}
+    aliases = {"none": "不会", "basic": "了解", "proficient": "熟练"}
+    out = {}
+    for skill, rating in raw.items():
+        value = aliases.get(str(rating).strip().lower(), str(rating).strip())
+        if value in ("不会", "了解", "熟练") and str(skill).strip():
+            out[str(skill).strip()] = value
+    return out
+
+
 def config_profile(config: dict) -> dict:
     """配置文件里的画像默认值；数据库画像存在时由调用方覆盖。"""
     return {"role": goal_role(config), "my_skills": my_skills(config),
-            "target_certs": target_certs(config), "onboarded": False}
+            "target_certs": target_certs(config), "self_ratings": self_ratings(config),
+            "onboarded": False}
 
 
 def resolve_profile(config: dict, store=None) -> dict:
@@ -147,10 +163,11 @@ def resolve_profile(config: dict, store=None) -> dict:
         except Exception:
             saved = {}
         if saved.get("onboarded") or saved.get("role") or saved.get("my_skills") \
-                or saved.get("target_certs"):
+                or saved.get("target_certs") or saved.get("self_ratings"):
             profile = {"role": saved.get("role", ""),
                        "my_skills": saved.get("my_skills") or [],
                        "target_certs": saved.get("target_certs") or [],
+                       "self_ratings": saved.get("self_ratings") or {},
                        "onboarded": bool(saved.get("onboarded"))}
     return profile
 

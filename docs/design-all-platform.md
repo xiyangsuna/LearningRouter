@@ -168,10 +168,11 @@ job_skills: list[str]# 岗位条目抽取的技能需求（仅 job 类型有意�
 验收：外部课程 ≥60 门且存活状态可查；模型频道含价格与上下文信息；证书复核报告可一键生成。
 交付证据：联网实测外部课程 97 门（DeepLearning.AI sitemap 42、Google Skills 目录 16、Microsoft Learn 27、精选种子 25，去重后 97）；模型目录 24 条（OpenRouter 价格/上下文 + Ollama 规模/拉取数）；`cert-check` 复核 26 张证书官方链接：存活 23、失效 0、未知 3（报告 docs/cert-liveness-report.md）；`check-links` 首轮 60 门课程全部存活，失效课程自动退出学习路径。同期完成：证书↔课程备考映射（26 张全覆盖）、雷达非技能桶修复（English 不再污染排名）、14 天趋势（按发布日期回填）与技能差距、前端全面重设计（docs/design-frontend.md）。
 
-### Phase C：信号深化
+### Phase C：信号深化（✅ 已交付 v1.5.0，2026-12-13）
 
 范围：岗位雷达 14 天趋势与技能热度进学习路径提示；V2EX 酷工作节点岗位源；Reddit 官方 OAuth 评估；LLM 打标与规则打标效果评估集。
 验收：雷达有连续趋势数据；路径页能看到「市场热度」标注；打标准确率有抽查报告。
+交付证据：V2EX 酷工作公开 API 接入（招聘证据过滤+联系方式脱敏，`region=domestic`），雷达全部/国内/海外拆分（站点开关、CLI `--region`、`job_signals` 按地区存储）；掘金招聘与 OSChina 岗位 RSS 实测不可公开获取（`DOMESTIC_SOURCE_NOTES`）。同期交付：课程主技能证据化定标与定向发现（Security/MCP/Eval 缺口补齐，覆盖报告见站点 `course_skill_coverage`）、SRS 复习闭环、同一事件聚合、证书推荐、学习周报、技能自评校准、来源健康历史。144/144 测试通过。未做：Reddit OAuth（维持降级，健康历史暴露失败 streak）、LLM 打标评估集。
 
 ## 10. 明确不做（附合法替代）
 

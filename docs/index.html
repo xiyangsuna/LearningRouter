@@ -231,7 +231,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
 .cont-card a:hover{color:var(--primary-ink);text-decoration:none}
 .cont-card p{margin:4px 0 0;font-size:12px;color:var(--muted)}
 .profile-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px}
-.mastery-row{display:grid;grid-template-columns:96px minmax(0,1fr) 104px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.mastery-row{display:grid;grid-template-columns:96px minmax(0,1fr) 104px 104px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
 .mbar{height:10px;background:var(--surface-2);border-radius:3px;overflow:hidden}
 .mbar i{display:block;height:100%;background:var(--primary)}
 .mastery-row.gap .mbar i{background:var(--accent)}
@@ -327,6 +327,48 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
   .course-row,.model-row{grid-template-columns:1fr}
   .rowbadges{justify-content:flex-start}
 }
+
+/* ===== v1.5 信号深化 + 学习闭环 ===== */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-s);overflow:hidden;flex:none}
+.seg button{min-height:40px;padding:7px 13px;border:0;background:var(--surface);color:var(--muted);font-size:13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--primary-ink);color:#fff}
+[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--primary);color:#04211D}
+.review-panel{border-top:3px solid var(--ch-course)}
+.review-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 6px;border-bottom:1px solid var(--line)}
+.review-row:last-child{border-bottom:0}
+.review-row h3{margin:0;font-size:14px;line-height:1.45}
+.review-row h3 a{color:var(--ink)}
+.review-row h3 a:hover{color:var(--primary-ink);text-decoration:none}
+.review-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.review-actions .actbtn{min-height:40px}
+.weekly-panel{border-top:3px solid var(--ch-paper)}
+.weekly-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.weekly-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 13px;background:var(--surface-2)}
+.weekly-card b{font-family:var(--mono);font-size:19px;color:var(--primary-ink)}
+.weekly-card span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.weekly-card ul{margin:6px 0 0;padding-left:17px;font-size:12px;color:var(--muted)}
+.event-badge{color:var(--ch-paper);border-color:var(--ch-paper)}
+.event-sources{margin-top:9px}
+.event-sources summary{min-height:40px;display:flex;align-items:center}
+.event-sources ul{margin:4px 0 0;padding-left:19px;font-size:12px;color:var(--muted)}
+.event-sources li{margin:5px 0}
+.cert-rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
+.cert-rec-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;background:var(--surface-2)}
+.cert-rec-card h3{margin:0;font-size:14px;line-height:1.45}
+.cert-rec-card .score-num{font-family:var(--mono);color:var(--primary-ink);font-weight:700}
+.cert-rec-card p{margin:5px 0 0;font-size:12px;color:var(--muted)}
+.mastery-main{display:block;min-width:0}
+.mastery-main .mbar{display:block}
+.prov{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+.rate-select{min-height:38px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-size:12px;font-family:inherit;max-width:104px}
+.spark{display:flex;gap:2px;align-items:flex-end;height:24px;margin-top:8px}
+.spark i{display:block;width:7px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line)}
+.spark i.ok{background:var(--good);border-color:var(--good)}
+.spark i.bad{background:var(--accent);border-color:var(--accent)}
+.health-alert{color:var(--accent);font-weight:600}
+.region-note{font-size:11px;color:var(--muted);margin-top:8px}
+@media (max-width:767px){.review-row{grid-template-columns:1fr}.review-actions{justify-content:flex-start}.mastery-row{grid-template-columns:82px minmax(0,1fr) 88px}.rate-select{grid-column:2;max-width:160px}}
+
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
@@ -391,6 +433,11 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
       <div id="routeBody"><p class="panel-sub">正在按你的学习情况生成路线…</p></div>
     </section>
 
+    <section class="panel weekly-panel" id="weeklyPanel" aria-label="本周学习周报">
+      <div class="panel-head"><h2>本周学习周报</h2><span class="hint">最近 7 天完成、路线增量、雷达涨跌与下周计划</span></div>
+      <div id="weeklyBody"><p class="panel-sub">正在生成周报…</p></div>
+    </section>
+
     <section class="panel rec-panel" id="recPanel" aria-label="为你推荐">
       <div class="panel-head"><h2>为你推荐</h2><span class="hint" id="recHint">根据你的学习情况排序</span><span class="spacer"></span><button class="btn" id="editProfile" type="button">学习画像</button></div>
       <div id="recList"><p class="panel-sub">正在根据你的学习情况计算…</p></div>
@@ -399,6 +446,10 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
     <section class="panel" id="continuePanel" aria-label="继续学习">
       <div class="panel-head"><h2>继续学习</h2><span class="hint">路径下一步与收藏未读</span></div>
       <div class="cont-strip" id="continueList"></div>
+    </section>
+
+    <section class="panel review-panel" id="reviewPanel" aria-label="今日复习">
+      <div class="panel-head"><h2 id="reviewTitle">今日复习</h2><span class="hint">学完后按 1/3/7/14/30 天间隔复习；忘了会回到 1 天</span></div>
       <div id="reviewBox"></div>
     </section>
 
@@ -420,12 +471,12 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
     </section>
 
     <section class="panel radar" id="radarPanel" aria-label="岗位技能雷达">
-      <div class="panel-head"><h2>岗位技能雷达</h2><span class="hint">市场在要什么技能，学习就优先补什么</span><span class="spacer"></span><span class="hint mono" id="radarJobs"></span></div>
+      <div class="panel-head"><h2>岗位技能雷达</h2><span class="hint">市场在要什么技能，学习就优先补什么</span><span class="spacer"></span><span class="seg" role="group" aria-label="雷达区域"><button type="button" data-region="all" aria-pressed="true">全部</button><button type="button" data-region="domestic" aria-pressed="false">国内</button><button type="button" data-region="overseas" aria-pressed="false">海外</button></span><span class="hint mono" id="radarJobs"></span></div>
       <div id="gapBox"></div>
       <div class="radar-cols" aria-hidden="true"><span>技能</span><span>需求强度</span><span>14 天趋势</span><span>提及·占比·Δ7天</span></div>
       <div id="radarList"><p class="panel-sub">正在计算岗位信号…</p></div>
       <div class="nonskill" id="nonSkill"></div>
-      <p class="panel-sub" style="margin-top:10px">信号来源：HN Who is Hiring、Remote OK、Arbeitnow 的公开岗位。条长为提及占比，趋势柱为近 14 天每日提及（无历史的日子不补造）。</p>
+      <p class="panel-sub" style="margin-top:10px">信号来源：国内 V2EX 酷工作公开帖 + 海外 HN Who is Hiring、Remote OK、Arbeitnow 公开岗位。条长为提及占比，趋势柱为近 14 天每日提及（无历史的日子不补造）。</p>
     </section>
 
     <div class="feed-tools" id="feedTools" role="group" aria-label="信息流过滤">
@@ -467,6 +518,8 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
 
     <section class="panel" id="certPanel" aria-label="证书目录">
       <div class="panel-head"><h2>证书目录</h2><span class="hint">存活状态与备考课程映射，报考前请核对官方页面</span></div>
+      <h3 style="font-size:14px;margin:2px 0 8px">推荐考取</h3>
+      <div class="cert-rec-grid" id="certRecBox"></div>
       <div class="tblwrap"><table>
         <thead><tr><th>证书</th><th>颁发机构</th><th>级别</th><th>有效期</th><th>技能</th><th>状态</th><th>备考</th></tr></thead>
         <tbody id="certBody"></tbody>
@@ -484,7 +537,7 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
     </section>
 
     <section class="panel" id="healthPanel" aria-label="来源健康">
-      <div class="panel-head"><h2>来源健康</h2><span class="hint">每源本轮条数，降级样例如实标注</span></div>
+      <div class="panel-head"><h2>来源健康</h2><span class="hint">每源本轮条数、14 天成功柱与 7 天成功率；降级样例如实标注</span></div>
       <div class="health-grid" id="healthGrid"></div>
     </section>
 
@@ -506,17 +559,27 @@ const store={
   get(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify([...v]))}catch(e){}}
 };
+function emptyReview(){return{interval_idx:0,due_at:"",last_at:"",count:0,lapses:0,last_result:""}}
+function normalizeLocalReview(st){
+  const r=(st&&st.review)||{};
+  return{interval_idx:Math.max(0,Math.min(4,+r.interval_idx||0)),due_at:r.due_at||"",last_at:r.last_at||"",
+    count:+r.count||0,lapses:+r.lapses||0,last_result:r.last_result||""};
+}
 function loadStateV2(){
-  try{const raw=localStorage.getItem("lr_state_v2");if(raw){const d=JSON.parse(raw);if(d&&d.states)return d}}catch(e){}
+  try{const raw=localStorage.getItem("lr_state_v2");if(raw){const d=JSON.parse(raw);if(d&&d.states){
+    d.profile={role:"",my_skills:[],target_certs:[],onboarded:false,self_ratings:{},...(d.profile||{})};
+    Object.values(d.states).forEach(st=>{st.review=normalizeLocalReview(st)});
+    d.version=2;return d}}}catch(e){}
   const states={};
-  store.get("lr_favorites").forEach(id=>{states[id]={favorite:true,read:false,completed:false,skipped:false,feedback:0,favorite_at:""}});
-  store.get("lr_read").forEach(id=>{states[id]={...(states[id]||{}),read:true}});
-  return{version:1,profile:{role:"",my_skills:[],target_certs:[],onboarded:false},states};
+  store.get("lr_favorites").forEach(id=>{states[id]={favorite:true,read:false,completed:false,skipped:false,feedback:0,favorite_at:"",review:emptyReview()}});
+  store.get("lr_read").forEach(id=>{states[id]={...(states[id]||{review:emptyReview()}),read:true}});
+  return{version:2,profile:{role:"",my_skills:[],target_certs:[],onboarded:false,self_ratings:{}},states};
 }
 let STATE=loadStateV2();
-let PROFILE=STATE.profile||{role:"",my_skills:[],target_certs:[],onboarded:false};
-function saveStateV2(){try{localStorage.setItem("lr_state_v2",JSON.stringify(STATE))}catch(e){}}
-function stateOf(id){return STATE.states[id]||{favorite:false,read:false,completed:false,skipped:false,feedback:0}}
+let PROFILE=STATE.profile||{role:"",my_skills:[],target_certs:[],onboarded:false,self_ratings:{}};
+PROFILE.self_ratings=PROFILE.self_ratings||{};
+function saveStateV2(){STATE.profile=PROFILE;STATE.version=2;try{localStorage.setItem("lr_state_v2",JSON.stringify(STATE))}catch(e){}}
+function stateOf(id){const st=STATE.states[id]||{favorite:false,read:false,completed:false,skipped:false,feedback:0};return{...st,review:normalizeLocalReview(st)}}
 function syncSets(){
   favs=new Set(Object.keys(STATE.states).filter(id=>STATE.states[id].favorite));
   reads=new Set(Object.keys(STATE.states).filter(id=>STATE.states[id].read));
@@ -528,15 +591,29 @@ function setLocalState(id,state,on){
   const now=new Date().toISOString();
   cur[state]=!!on;
   cur[state+"_at"]=on?now:"";
-  if(state==="completed"&&on&&!cur.read){cur.read=true;cur.read_at=now}
+  if(state==="completed"&&on){
+    if(!cur.read){cur.read=true;cur.read_at=now}
+    cur.review=normalizeLocalReview(cur);
+    if(!cur.review.due_at){cur.review.interval_idx=0;cur.review.due_at=new Date(Date.now()+864e5).toISOString()}
+  }
+  if(state==="completed"&&!on){cur.review=normalizeLocalReview(cur);cur.review.due_at="";cur.review.last_result=""}
   if(state==="skipped"&&on){cur.favorite=false;cur.favorite_at=""}
   cur.updated_at=now;
   STATE.states[id]=cur;saveStateV2();syncSets();
 }
+function recordLocalReview(id,remembered){
+  const cur={favorite:false,read:false,completed:false,skipped:false,feedback:0,...stateOf(id)};
+  if(!cur.completed){toast("只有学完的条目才能复习");return null}
+  const next=recNextReviewState(cur,remembered,Date.now());
+  cur.review={interval_idx:next.interval_idx,due_at:next.due_at,last_at:next.last_at,count:next.count,lapses:next.lapses,last_result:next.last_result};
+  cur.updated_at=next.last_at;STATE.states[id]=cur;saveStateV2();syncSets();
+  return next;
+}
 let favs=new Set(), reads=new Set(), dones=new Set(), skips=new Set();
 syncSets();
-let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{},channels:[],job_radar:[],skill_gap:[],radar_non_skill:[],certs:[],courses:[],source_health:[]};
+let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{},channels:[],job_radar:[],skill_gap:[],radar_non_skill:[],certs:[],courses:[],source_health:[],radar_regions:{},events:[],event_metrics:{},cert_recommendations:[],weekly:{},health_history:{},review_defaults:{},course_skill_coverage:{}};
 let activeChannel="";
+let RADAR_REGION="all";
 let ROUTE_PREFS={variant:"full",hours:5};
 try{const rp=JSON.parse(localStorage.getItem("lr_route_prefs")||"{}");if(rp.variant==="fast"||rp.variant==="full")ROUTE_PREFS.variant=rp.variant;if(+rp.hours>0)ROUTE_PREFS.hours=Math.min(80,+rp.hours)}catch(e){}
 let ROUTE_PREV_SKILLS=[];
@@ -563,6 +640,9 @@ const REC_HALF_LIFE={course:90,cert:180,job:21,paper:21};
 const REC_DIFF_HINTS={"入门":["入门","beginner","getting started","教程","tutorial","基础"],"进阶":["实战","advanced","深入","架构","原理","production"],"高级":["论文","paper","arxiv","研究","research","证明"]};
 const REC_DIFF_ORDER={"入门":0,"进阶":1,"高级":2};
 const REC_LEARNABLE=["news","paper","project","course","tool","video"];
+const REC_REVIEW_DAYS=[1,3,7,14,30];
+const REC_SELF_BANDS={"不会":[0,0.14],"了解":[0.15,0.69],"熟练":[0.70,0.98]};
+const REC_SELF_ALIASES={"none":"不会","basic":"了解","proficient":"熟练","不会":"不会","了解":"了解","熟练":"熟练"};
 function recClamp(v,lo,hi){lo=lo===undefined?0:lo;hi=hi===undefined?1:hi;return Math.max(lo,Math.min(hi,+v||0))}
 function recRound4(v){return Math.round((+v||0)*10000)/10000}
 function recParseDt(v){if(!v)return null;const d=new Date(v);return isNaN(d)?null:d}
@@ -573,12 +653,47 @@ function recDifficultyIdx(item){
   for(const name of ["高级","进阶","入门"]){if(REC_DIFF_HINTS[name].some(h=>text.includes(h)))return REC_DIFF_ORDER[name]}
   return 1;
 }
+function recNormalizeReview(s){
+  const r=(s&&s.review)||{};
+  const pick=(a,b)=>r[a]!==undefined&&r[a]!==""?r[a]:(s?s[b]:"");
+  const idxRaw=pick("interval_idx","review_interval_idx");
+  return{interval_idx:Math.max(0,Math.min(REC_REVIEW_DAYS.length-1,+idxRaw||0)),
+    due_at:String(pick("due_at","review_due_at")||""),last_at:String(pick("last_at","review_last_at")||""),
+    count:+pick("count","review_count")||0,lapses:+pick("lapses","review_lapses")||0,
+    last_result:String(pick("last_result","review_last_result")||"")};
+}
 function recState(item,stateMap){
   const s=(stateMap&&stateMap[item.id])||item.state||{};
   return{favorite:!!s.favorite,read:!!s.read,completed:!!s.completed,skipped:!!s.skipped,
     feedback:Math.max(-1,Math.min(1,+s.feedback||0)),
     favorite_at:s.favorite_at||"",read_at:s.read_at||"",completed_at:s.completed_at||"",
-    skipped_at:s.skipped_at||"",updated_at:s.updated_at||s.state_updated_at||""};
+    skipped_at:s.skipped_at||"",updated_at:s.updated_at||s.state_updated_at||"",
+    review:recNormalizeReview(s)};
+}
+function recReviewSchedule(state,nowMs){
+  if(!state||!state.completed)return{due:false,due_at:"",interval_days:0,interval_idx:0,lapses:0,count:0,last_result:"",overdue_days:0};
+  const r=recNormalizeReview(state);let due=recParseDt(r.due_at);
+  if(!due){const base=recParseDt(state.completed_at||state.updated_at);due=base?new Date(base.getTime()+REC_REVIEW_DAYS[r.interval_idx]*864e5):new Date(nowMs)}
+  const dueMs=due.getTime();
+  return{due:dueMs<=nowMs,due_at:due.toISOString(),interval_days:REC_REVIEW_DAYS[r.interval_idx],interval_idx:r.interval_idx,
+    lapses:r.lapses,count:r.count,last_result:r.last_result,overdue_days:Math.max(0,Math.floor((nowMs-dueMs)/864e5))};
+}
+function recNextReviewState(state,remembered,nowMs){
+  const r=recNormalizeReview(state||{});
+  const idx=remembered?Math.min(REC_REVIEW_DAYS.length-1,r.interval_idx+1):0;
+  const now=new Date(nowMs||Date.now());
+  return{interval_idx:idx,due_at:new Date(now.getTime()+REC_REVIEW_DAYS[idx]*864e5).toISOString(),
+    last_at:now.toISOString(),count:r.count+1,lapses:r.lapses+(remembered?0:1),last_result:remembered?"remembered":"forgot",
+    interval_days:REC_REVIEW_DAYS[idx]};
+}
+function recNormalizeSelfRating(v){return REC_SELF_ALIASES[String(v||"").trim().toLowerCase()]||REC_SELF_ALIASES[String(v||"").trim()]||""}
+function recCalibrateMastery(evidence,rating){
+  const ev=recRound4(evidence||0),eb=recBand(ev),label=recNormalizeSelfRating(rating);
+  if(!label)return{mastery:ev,band_idx:eb,evidence_mastery:ev,evidence_band:REC_BAND_LABELS[eb],self_rating:"",provenance:"行为证据"+REC_BAND_LABELS[eb]};
+  const band=REC_SELF_BANDS[label];const m=recRound4(Math.max(band[0],Math.min(band[1],ev)));
+  let prov="自评"+label+" · 行为证据"+REC_BAND_LABELS[eb];
+  if(label==="熟练"&&eb===0)prov+="（待验证）";
+  return{mastery:m,band_idx:recBand(m),evidence_mastery:ev,evidence_band:REC_BAND_LABELS[eb],self_rating:label,provenance:prov};
 }
 function recView(item,stateMap){
   const v={id:String(item.id||""),title:String(item.title||""),url:String(item.url||""),
@@ -599,10 +714,12 @@ function recBuildProfile(items,stateMap,profile,radar,nowMs){
   nowMs=nowMs||Date.now();
   const views=(items||[]).map(i=>recView(i,stateMap));
   profile=profile||{};
+  const selfRatings={};
+  if(profile.self_ratings&&typeof profile.self_ratings==="object")Object.entries(profile.self_ratings).forEach(([k,v])=>{const r=recNormalizeSelfRating(v);if(r)selfRatings[String(k)]=r});
   const prof={role:String(profile.role||"").trim(),
     my_skills:(Array.isArray(profile.my_skills)?profile.my_skills:[]).map(String),
     target_certs:(Array.isArray(profile.target_certs)?profile.target_certs:[]).map(String),
-    onboarded:!!profile.onboarded};
+    onboarded:!!profile.onboarded,self_ratings:selfRatings};
   let radarRows=(radar||[]).filter(r=>r&&r.skill).map(r=>({skill:String(r.skill),mentions:+r.mentions||0,share:+r.share||0}));
   if(!radarRows.length){
     const jobs=views.filter(v=>v.item_type==="job");const counts={};
@@ -623,7 +740,10 @@ function recBuildProfile(items,stateMap,profile,radar,nowMs){
     if(st.completed){
       hasState=true;counts.completed++;
       const base=v.item_type==="course"?0.45:0.38;
-      const f=recDecay(st.completed_at||st.updated_at,nowMs);
+      const rv=st.review||{};
+      let f=recDecay(st.completed_at||st.updated_at,nowMs);
+      if(rv.last_result==="remembered"&&rv.last_at)f=recDecay(rv.last_at,nowMs);
+      else if(rv.last_result==="forgot")f*=0.55;
       skills.forEach(s=>{(evidence[s]=evidence[s]||[]).push(recClamp(base*MULT[v.difficulty_idx]*f,0,0.95));
         (completedBySkill[s]=completedBySkill[s]||[]).push(v)});
       keys.forEach(k=>{interest[k]=(interest[k]||0)+0.5});
@@ -640,21 +760,26 @@ function recBuildProfile(items,stateMap,profile,radar,nowMs){
       keys.forEach(k=>{interest[k]=(interest[k]||0)-1.0});}
     if(st.feedback){hasState=true;keys.forEach(k=>{interest[k]=(interest[k]||0)+1.2*st.feedback})}
   });
-  const mastery={};
-  Object.entries(evidence).forEach(([s,vals])=>{let remain=1;vals.forEach(v=>{remain*=1-recClamp(v,0,0.95)});mastery[s]=recRound4(Math.min(0.98,1-remain))});
+  const evidenceMastery={};
+  Object.entries(evidence).forEach(([s,vals])=>{let remain=1;vals.forEach(v=>{remain*=1-recClamp(v,0,0.95)});evidenceMastery[s]=recRound4(Math.min(0.98,1-remain))});
+  const mastery={},calibration={};
+  const calibSkills=new Set([...Object.keys(evidenceMastery),...Object.keys(prof.self_ratings),...radarRows.map(r=>r.skill)]);
+  calibSkills.forEach(s=>{const c=recCalibrateMastery(evidenceMastery[s]||0,prof.self_ratings[s]);mastery[s]=c.mastery;calibration[s]=c});
   const gaps=radarRows.filter(r=>(mastery[r.skill]||0)<REC_BAND_THRESHOLDS[2])
     .map(r=>({...r,mastery:mastery[r.skill]||0,band:REC_BAND_LABELS[recBand(mastery[r.skill]||0)]}));
-  const coldStart=!hasState&&!prof.role&&!prof.my_skills.length&&!prof.target_certs.length;
+  const coldStart=!hasState&&!prof.role&&!prof.my_skills.length&&!prof.target_certs.length&&!Object.keys(prof.self_ratings).length;
   const roundedInterest={};Object.entries(interest).forEach(([k,v])=>roundedInterest[k]=recRound4(v));
-  return{profile:prof,mastery,interest:roundedInterest,favCounts,completedBySkill,skipped,
+  return{profile:prof,mastery,evidenceMastery,calibration,interest:roundedInterest,favCounts,completedBySkill,skipped,
     counts,radar:radarRows,share,maxShare,gaps,coldStart,views,nowMs};
 }
 function recProfileSummary(built,topN){
   topN=topN||12;
   const skills=[...new Set([...Object.keys(built.mastery),...built.radar.map(r=>r.skill)])]
     .sort((a,b)=>-((built.mastery[a]||0)-(built.mastery[b]||0))||-((built.share[a]||0)-(built.share[b]||0))||(a<b?-1:1))
-    .slice(0,topN).map(s=>{const m=built.mastery[s]||0,b=recBand(m);
+    .slice(0,topN).map(s=>{const m=built.mastery[s]||0,b=recBand(m);const c=(built.calibration||{})[s]||{};
       return{skill:s,mastery:m,band:REC_BAND_LABELS[b],band_idx:b,share:built.share[s]||0,
+        self_rating:c.self_rating||"",evidence_mastery:c.evidence_mastery!==undefined?c.evidence_mastery:m,
+        evidence_band:c.evidence_band||REC_BAND_LABELS[b],provenance:c.provenance||("行为证据"+REC_BAND_LABELS[b]),
         gap:m<REC_BAND_THRESHOLDS[2]&&s in built.share}});
   return{profile:built.profile,skills,gaps:built.gaps.slice(0,5),counts:built.counts,cold_start:built.coldStart};
 }
@@ -670,9 +795,89 @@ function recPopularity(v){
 }
 function recCertEntries(views,certs){
   if(certs&&certs.length)return certs.map(c=>({code:String(c.code||""),title:String(c.title||c.name||""),
-    skills:c.skills||[],prep_courses:c.prep_courses||[]}));
+    skills:c.skills||[],prep_courses:c.prep_courses||[],status:String(c.status||"active"),
+    level:String(c.level||""),replaced_by:String(c.replaced_by||""),replaced_from:String(c.replaced_from||"")}));
   return views.filter(v=>v.item_type==="cert").map(v=>({code:String((v.extra||{}).code||""),
-    title:v.title,skills:(v.extra||{}).cert_skills||v.skills,prep_courses:(v.extra||{}).prep_courses||[]}));
+    title:v.title,skills:(v.extra||{}).cert_skills||v.skills,prep_courses:(v.extra||{}).prep_courses||[],
+    status:String((v.extra||{}).status||"active"),level:String((v.extra||{}).level||""),
+    replaced_by:String((v.extra||{}).replaced_by||""),replaced_from:""}));
+}
+function recCertRecommendations(built,certs,route,topN){
+  const entries=recCertEntries(built.views,certs).filter(c=>c.status!=="retired");
+  if(!entries.length)return[];
+  const byUrl={},byTitle={};built.views.forEach(v=>{byUrl[recNormalizeUrl(v.url)]=v;byTitle[v.title]=v});
+  const roleSkills=REC_ROLE_SKILLS[built.profile.role]||[];
+  const roleSet=new Set(roleSkills);
+  const targets=new Set(built.profile.target_certs.map(t=>t.toLowerCase()));
+  const replacedFrom={};
+  recCertEntries(built.views,certs).forEach(c=>{if(c.status==="retired"&&c.replaced_by&&(targets.has(c.code.toLowerCase())||targets.has(c.title.toLowerCase())))replacedFrom[c.replaced_by.toLowerCase()]=c.code});
+  const routeCertHours={};
+  ((route||{}).stages||[]).forEach(st=>{if(st.key==="cert")(st.steps||[]).forEach(s=>{(s.cert_codes||[]).forEach(c=>routeCertHours[c]=(routeCertHours[c]||0)+(+s.est_hours||0))})});
+  const rows=entries.map(cert=>{
+    const skills=[...new Set((cert.skills||[]).map(String))];
+    const roleFit=skills.length?skills.filter(s=>roleSet.has(s)).length/skills.length:0;
+    const gapSkills=skills.filter(s=>(built.mastery[s]||0)<REC_BAND_THRESHOLDS[2]&&(built.share[s]||0)>0);
+    const gapFit=skills.length?gapSkills.reduce((a,s)=>a+(built.share[s]||0)*(1-(built.mastery[s]||0)),0)/skills.length:0;
+    let alive=0,done=0,hours=0;
+    (cert.prep_courses||[]).forEach(p=>{
+      const m=byUrl[recNormalizeUrl(p.url||"")]||byTitle[String(p.title||"")];
+      const lv=m?((m.extra||{}).liveness_status||((m.extra||{}).liveness||{}).status||""):(p.liveness_status||"");
+      if(lv==="alive")alive++;
+      if(m&&m.state.completed)done++;
+      const mins=+(p.duration_minutes||(m?(m.extra||{}).duration_minutes:0))||0;
+      hours+=mins>0?mins/60:4;
+    });
+    const total=(cert.prep_courses||[]).length;
+    if(routeCertHours[cert.code])hours=routeCertHours[cert.code];
+    hours=Math.round(hours*100)/100;
+    const prepFit=total?(alive/total)*(hours<=16?1:hours<=32?0.75:0.5):0.35;
+    const heatFit=skills.length?Math.min(1,skills.reduce((a,s)=>a+(built.share[s]||0),0)/skills.length*3):0;
+    const avgM=skills.length?skills.reduce((a,s)=>a+(built.mastery[s]||0),0)/skills.length:0;
+    const levelFit=avgM<0.4?0.8:avgM<0.7?1:0.55;
+    let score=0.30*roleFit+0.30*gapFit+0.20*prepFit+0.12*heatFit+0.08*levelFit;
+    const rep=replacedFrom[cert.code.toLowerCase()]||cert.replaced_from||"";
+    if(rep)score+=0.08;
+    const reasons=[];
+    if(rep)reasons.push("已退役 "+rep+" 的替代证书");
+    if(roleFit>=0.5&&roleSkills.length)reasons.push("与目标岗位 "+built.profile.role+" 高度匹配");
+    if(gapSkills.length)reasons.push("覆盖你的差距技能："+gapSkills.slice(0,3).join("、"));
+    if(total)reasons.push("备考课程存活 "+alive+"/"+total+"，预计约 "+hours+" 小时");
+    else reasons.push("暂无备考课程映射，需先核对官方备考路径");
+    const heatSkills=skills.filter(s=>(built.share[s]||0)>=0.15);
+    if(heatSkills.length)reasons.push("覆盖市场高热技能："+heatSkills.slice(0,3).join("、"));
+    if(targets.has(cert.code.toLowerCase()))reasons.push("已在你的目标证书中");
+    return{code:cert.code,title:cert.title,skills,score:recRound4(score),
+      components:{role_fit:recRound4(roleFit),gap_coverage:recRound4(gapFit),prep_feasibility:recRound4(prepFit),market_heat:recRound4(heatFit),level_fit:recRound4(levelFit)},
+      prep_alive:alive,prep_total:total,prep_done:done,prep_hours:hours,gap_skills:gapSkills,replaced_from:rep,reasons:reasons.slice(0,4)};
+  });
+  rows.sort((a,b)=>b.score-a.score||(a.code<b.code?-1:a.code>b.code?1:0));
+  return rows.slice(0,topN||3);
+}
+function recWeekly(items,stateMap,profile,radar,path,certs,route,nowMs){
+  nowMs=nowMs||Date.now();
+  const built=recBuildProfile(items,stateMap,profile,radar,nowMs);
+  const start=nowMs-7*864e5;
+  const completed=built.views.filter(v=>{if(!v.state.completed)return false;const d=recParseDt(v.state.completed_at||v.state.updated_at);return d&&d.getTime()>=start&&d.getTime()<=nowMs});
+  const hours=v=>{const m=+(v.extra||{}).duration_minutes||0;if(m>0)return m/60;return{v:0.5,course:4,video:0.5,paper:1,project:6,news:0.5,tool:2}[v.item_type]||1};
+  const prog=(route||{}).progress||{};
+  const completedIds=new Set(((route||{}).steps||[]).filter(s=>s.completed).map(s=>s.id));
+  const routeDelta=completed.filter(v=>completedIds.has(v.id)).length;
+  const movers=(radar||[]).filter(r=>typeof r.delta7==="number").map(r=>({skill:r.skill,mentions:r.mentions,share:r.share,delta7:r.delta7}));
+  const up=movers.filter(r=>r.delta7>0).sort((a,b)=>b.delta7-a.delta7).slice(0,5);
+  const down=movers.filter(r=>r.delta7<0).sort((a,b)=>a.delta7-b.delta7).slice(0,5);
+  const newGaps=(radar||[]).filter(r=>(r.share||0)>=0.15&&(built.mastery[r.skill]||0)<REC_BAND_THRESHOLDS[2]&&(r.delta7||0)>0).map(r=>({skill:r.skill,share:r.share,delta7:r.delta7,mastery:built.mastery[r.skill]||0}));
+  const queue=recReviewQueue(items,stateMap,built,nowMs);
+  const week1=(((route||{}).weekly_plan||{}).weeks||[])[0]||{};
+  const current=((route||{}).steps||[]).find(s=>s.is_current)||((route||{}).steps||[]).find(s=>!s.completed);
+  const nextTitles=(week1.titles&&week1.titles.length)?week1.titles:(current?[current.title]:[]);
+  const empty=!completed.length&&!routeDelta;
+  return{completed_count:completed.length,completed_hours:Math.round(completed.reduce((a,v)=>a+hours(v),0)*100)/100,
+    completed_items:completed.slice(0,8).map(v=>({id:v.id,title:v.title,url:v.url,completed_at:v.state.completed_at})),
+    route_delta_steps:routeDelta,route_progress_pct:prog.progress_pct||0,route_completed_steps:prog.completed_steps||0,route_total_steps:prog.total_steps||0,
+    movers_up:up,movers_down:down,new_gap_skills:newGaps,review_due_count:queue.length,review_due:queue.slice(0,5),
+    next_week_plan:nextTitles,next_week_hours:week1.hours||(((route||{}).weekly_plan||{}).hours_per_week||5),
+    projected_finish_date:((route||{}).weekly_plan||{}).projected_finish_date||"",
+    empty_week:empty,summary:empty?"本周暂无完成记录：先完成路线当前步，周报会自动长出增量。":"本周完成 "+completed.length+" 条，路线推进 "+routeDelta+" 步。"};
 }
 function recPathIds(views,path){
   if(path&&path.length)return path.map(s=>typeof s==="object"?String(s.id||""):String(s)).filter(Boolean);
@@ -794,22 +999,38 @@ function recContinue(items,stateMap,profile,path,topN,built){
   }
   return out;
 }
-function recReview(items,stateMap,built,nowMs){
+function recReviewQueue(items,stateMap,built,nowMs){
   built=built||recBuildProfile(items,stateMap,null,null,nowMs);
   nowMs=nowMs||built.nowMs||Date.now();
   const out=[];
+  built.views.forEach(v=>{
+    const sched=recReviewSchedule(v.state,nowMs);
+    if(!sched.due)return;
+    const age=sched.overdue_days;
+    out.push({id:v.id,title:v.title,url:v.url,platform:v.platform,item_type:v.item_type,difficulty:v.difficulty,skills:v.skills,
+      kind:"srs_due",due_at:sched.due_at,interval_days:sched.interval_days,interval_idx:sched.interval_idx,
+      review_count:sched.count,lapses:sched.lapses,last_result:sched.last_result,age_days:age,overdue_days:age,
+      reason:age>0?"已到期 "+age+" 天（"+sched.interval_days+" 天间隔）":"今天到期（"+sched.interval_days+" 天间隔）",state:v.state});
+  });
+  return out.sort((a,b)=>b.overdue_days-a.overdue_days||String(a.due_at).localeCompare(String(b.due_at))||(a.title<b.title?-1:1));
+}
+function recReview(items,stateMap,built,nowMs){
+  built=built||recBuildProfile(items,stateMap,null,null,nowMs);
+  nowMs=nowMs||built.nowMs||Date.now();
+  const out=recReviewQueue(items,stateMap,built,nowMs);
+  const dueIds=new Set(out.map(x=>x.id));
   built.views.forEach(v=>{
     const st=v.state;
     if(st.favorite&&!st.read&&!st.completed&&!st.skipped){
       const at=recParseDt(st.favorite_at||st.updated_at);
       if(at){const age=Math.floor((nowMs-at.getTime())/864e5);if(age>7)out.push({id:v.id,title:v.title,url:v.url,kind:"favorite_stale",age_days:age,reason:"收藏 "+age+" 天了还没看"})}
     }
-    if(st.completed){
+    if(st.completed&&!dueIds.has(v.id)){
       const at=recParseDt(st.completed_at||st.updated_at);
       if(at){const age=Math.floor((nowMs-at.getTime())/864e5);if(age>14)out.push({id:v.id,title:v.title,url:v.url,kind:"completed_review",age_days:age,reason:"学完 "+age+" 天了，值得回顾一次"})}
     }
   });
-  return out.sort((a,b)=>b.age_days-a.age_days);
+  return out;
 }
 function recCertProgress(items,stateMap,profile,certs,built){
   built=built||recBuildProfile(items,stateMap,profile);
@@ -831,12 +1052,14 @@ function recCertProgress(items,stateMap,profile,certs,built){
   });
   return out;
 }
-function recBundle(items,stateMap,profile,radar,path,certs,topN,nowMs){
+function recBundle(items,stateMap,profile,radar,path,certs,topN,nowMs,route){
   const built=recBuildProfile(items,stateMap,profile,radar,nowMs);
   return{recommendations:recRecommend(items,stateMap,profile,radar,path,certs,topN,nowMs,built),
     continue_learning:recContinue(items,stateMap,profile,path,5,built),
+    review_queue:recReviewQueue(items,stateMap,built,nowMs),
     review_reminders:recReview(items,stateMap,built,nowMs),
     cert_progress:recCertProgress(items,stateMap,profile,certs,built),
+    cert_recommendations:recCertRecommendations(built,certs,route,3),
     profile:recProfileSummary(built),cold_start:built.coldStart};
 }
 /* RECOMMEND_CORE_END */
@@ -856,8 +1079,71 @@ function routeEstHours(v){const e=v.extra||{};const m=+e.duration_minutes||0;if(
 const ROUTE_ALIASES={"AI":["ai","人工智能","generative ai"],"LLM":["llm","大模型","language model","大语言模型"],"Agent":["agent","智能体"],"MCP":["mcp","model context"],"RAG":["rag","retrieval","检索增强"],"Prompt":["prompt","提示"],"Eval":["eval","评测","evaluation"],"Python":["python"],"Java":["java","spring"],"Frontend":["frontend","前端","react","vue","typescript"],"Backend":["backend","后端","api","fastapi"],"Data":["data","数据","sql","database"],"DevOps":["devops","kubernetes","docker","k8s"],"Security":["security","安全"],"FDE":["fde","forward deployed"],"Mobile":["mobile","android","ios","移动"],"Math":["math","数学"]};
 function routeAliasHit(title,skill){const aliases=ROUTE_ALIASES[skill]||[skill.toLowerCase()];return aliases.some(a=>{if(/^[\x00-\x7F]+$/.test(a)){const esc=a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp("\\b"+esc+"\\b").test(title)}return title.includes(a)})}
 function routeSelScore(v,skill,raw){let s=raw;const title=(v.title||"").toLowerCase();if(routeAliasHit(title,skill))s+=0.08;const skills=v.skills||[];if(skills[0]===skill)s+=0.03;else if(skills.slice(0,2).includes(skill))s+=0.02;s-=0.015*Math.min(4,Math.max(0,skills.length-1));if(v.item_type==="course"){const e=v.extra||{};if(+e.duration_minutes>0)s+=0.05;if((v.title||"").includes("入口")||title.includes("seed"))s-=0.04}return s}
-function routePrimarySkill(v,active){const cands=(v.skills||[]).filter(s=>active.has(s));if(!cands.length)return null;const order={};(v.skills||[]).forEach((s,i)=>order[s]=i);return cands.sort((a,b)=>routeSelScore(v,b,0)-routeSelScore(v,a,0)||((order[a]!==undefined?order[a]:99)-(order[b]!==undefined?order[b]:99))||routeCmp(a,b))[0]}
-function routeHeatText(h){const pct=Math.round((h.share||0)*100);const d=h.delta7;if(typeof d==="number"&&d)return "市场 "+pct+"% "+(d>0?"↑":"↓")+Math.abs(Math.trunc(d));return "市场 "+pct+"%"}
+const ROUTE_COURSE_EVIDENCE={"AI":["ai","generative ai","人工智能","machine learning","机器学习"],"LLM":["llm","large language model","大语言模型","大模型","chatgpt","gpt","language model"],"Agent":["agent","智能体","agentic","autonomous agent","multi-agent","multi agent"],"MCP":["mcp","model context protocol","model context"],"RAG":["rag","retrieval","检索增强","knowledge graph","vector search","embedding"],"Prompt":["prompt","prompt engineering","提示工程","提示词"],"Eval":["eval","evaluation","evaluating","评测","评估","benchmark","quality and safety","quality safety"],"Python":["python"],"Java":["java","spring boot","spring"],"Frontend":["frontend","front-end","前端","html","css","javascript","typescript","react","vue"],"Backend":["backend","back-end","后端","api","serverless","fastapi","azure functions","web app","web api"],"Data":["data","数据","sql","database","bigquery","data engineering","data analytics","pandas","etl"],"DevOps":["devops","kubernetes","k8s","docker","ci/cd","terraform","aks","container"],"Security":["security","安全","compliance","cybersecurity","threat","identity","access control"],"FDE":["fde","forward deployed","forward-deployed","field deployment"],"Mobile":["mobile","android","ios","移动","maui","jetpack compose","flutter"],"Math":["math","mathematics","数学","statistics","linear algebra","probability"]};
+function routeEvidenceHit(text,term){
+  let ascii=true;for(let i=0;i<term.length;i++){if(term.charCodeAt(i)>127){ascii=false;break}}
+  if(ascii){const esc=term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp("\\b"+esc+"\\b").test(text)}
+  return text.includes(term);
+}
+function routeCourseScores(v){
+  const e=v.extra||{};
+  const title=String(v.title||"").toLowerCase();
+  const meta=[e.products,e.subjects,e.roles,e.uid,e.discovery,e.targeted_skill].flatMap(x=>Array.isArray(x)?x:[x]).filter(Boolean).join(" ").toLowerCase();
+  const summary=String(v.summary||"").toLowerCase().replace(/deeplearning\.ai/g,"deeplearning");
+  const seedSkills=e.seed_skills||[];
+  const seedPrimary=e.seed_primary||"";
+  const scores={},positions={};
+  ROUTE_SKILLS.forEach(skill=>{
+    let sc=0,pos=999;const terms=ROUTE_COURSE_EVIDENCE[skill]||[skill.toLowerCase()];
+    terms.forEach(t=>{if(routeEvidenceHit(title,t)){sc+=3;const at=title.indexOf(t);if(at>=0&&at<pos)pos=at}if(routeEvidenceHit(meta,t))sc+=2;if(routeEvidenceHit(summary,t))sc+=1});
+    if(seedSkills.includes(skill))sc+=1;
+    if(seedPrimary===skill)sc+=6;
+    scores[skill]=sc;positions[skill]=pos;
+  });
+  return{scores,positions};
+}
+function routeCoursePrimary(v){
+  if(!v||v.item_type!=="course")return null;
+  const e=v.extra||{};
+  if(ROUTE_SKILLS.includes(e.primary_skill))return e.primary_skill;
+  const scored=routeCourseScores(v);const scores=scored.scores,positions=scored.positions;
+  const generic={AI:2,LLM:1};
+  let best=null;
+  ROUTE_SKILLS.forEach((s,i)=>{
+    if(!scores[s])return;
+    if(!best){best=s;return}
+    const bi=ROUTE_SKILLS.indexOf(best);
+    const better=scores[s]>scores[best]||(scores[s]===scores[best]&&(positions[s]<positions[best]||(positions[s]===positions[best]&&((generic[s]||0)<(generic[best]||0)||((generic[s]||0)===(generic[best]||0)&&i<bi)))));
+    if(better)best=s;
+  });
+  return best;
+}
+function routeCourseCoverage(views){
+  const out={};
+  ROUTE_SKILLS.forEach(s=>out[s]={skill:s,alive:0,total:0,examples:[]});
+  (views||[]).filter(v=>v.item_type==="course").forEach(v=>{
+    const p=routeCoursePrimary(v);if(!p)return;
+    out[p].total++;
+    if(routeLiveness(v)==="alive"){out[p].alive++;if(out[p].examples.length<3)out[p].examples.push(v.title)}
+  });
+  return out;
+}
+function routeRegionOf(v){
+  const e=v.extra||{};
+  if(e.region==="domestic"||e.region==="overseas")return e.region;
+  if(e.source_platform==="v2ex-jobs"||v.platform==="V2EX 酷工作")return "domestic";
+  return "overseas";
+}
+function routePrimarySkill(v,active){
+  if(v.item_type==="course")return routeCoursePrimary(v);
+  const cands=(v.skills||[]).filter(s=>active.has(s));if(!cands.length)return null;const order={};(v.skills||[]).forEach((s,i)=>order[s]=i);return cands.sort((a,b)=>routeSelScore(v,b,0)-routeSelScore(v,a,0)||((order[a]!==undefined?order[a]:99)-(order[b]!==undefined?order[b]:99))||routeCmp(a,b))[0]}
+function routeHeatText(h){
+  const pct=Math.round((h.share||0)*100);const d=h.delta7;
+  let base="市场 "+pct+"%";
+  if(h.domestic_mentions)base+="（国内 "+Math.round((h.domestic_share||0)*100)+"%）";
+  if(typeof d==="number"&&d)return base+" "+(d>0?"↑":"↓")+Math.abs(Math.trunc(d));
+  return base;
+}
 function routeCertEntries(views,certs){
   if(certs&&certs.length)return certs.map(c=>({code:String(c.code||""),title:String(c.title||c.name||""),
     skills:(c.skills||[]).filter(s=>ROUTE_SKILLS.includes(s)),prep_courses:c.prep_courses||[],
@@ -897,8 +1183,17 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
   const built=recBuildProfile(items,stateMap,profile,radar,nowMs);
   const views=built.views,prof=built.profile,mastery=built.mastery;
   const radarMap={};
-  (radar||[]).filter(r=>r&&r.skill).forEach(r=>{radarMap[String(r.skill)]={skill:String(r.skill),mentions:+r.mentions||0,share:+r.share||0,delta7:(r.delta7===undefined?null:r.delta7),trend:r.trend||[]}});
-  if(!Object.keys(radarMap).length){built.radar.forEach(r=>{radarMap[r.skill]={...r,delta7:null,trend:[]}})}
+  (radar||[]).filter(r=>r&&r.skill).forEach(r=>{radarMap[String(r.skill)]={skill:String(r.skill),mentions:+r.mentions||0,share:+r.share||0,delta7:(r.delta7===undefined?null:r.delta7),trend:r.trend||[],
+    domestic_mentions:+r.domestic_mentions||0,domestic_share:+r.domestic_share||0,overseas_mentions:+r.overseas_mentions||0,overseas_share:+r.overseas_share||0}});
+  if(!Object.keys(radarMap).length){
+    const jobs=views.filter(v=>v.item_type==="job");
+    const domJobs=jobs.filter(v=>routeRegionOf(v)==="domestic"),ovJobs=jobs.filter(v=>routeRegionOf(v)!=="domestic");
+    const counts={};
+    jobs.forEach(v=>{new Set(v.job_skills&&v.job_skills.length?v.job_skills:v.skills).forEach(s=>{counts[s]=counts[s]||{d:0,o:0};counts[s][routeRegionOf(v)==="domestic"?"d":"o"]++})});
+    built.radar.forEach(r=>{const c=counts[r.skill]||{d:0,o:0};radarMap[r.skill]={...r,delta7:null,trend:[],
+      domestic_mentions:c.d,domestic_share:domJobs.length?c.d/domJobs.length:0,
+      overseas_mentions:c.o,overseas_share:ovJobs.length?c.o/ovJobs.length:0}});
+  }
   const notes=[];
   const effectiveRole=prof.role||"Agent 开发工程师";
   if(!prof.role)notes.push("未设目标岗位，路线按默认岗位「Agent 开发工程师」生成；在学习画像里选岗位后会按你的目标重排");
@@ -935,7 +1230,8 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
   const byUrl={},byTitle={};views.forEach(v=>{byUrl[recNormalizeUrl(v.url)]=v;byTitle[v.title]=v});
   const certCodesByItem={};
   resolved.certs.forEach(cert=>{(cert.prep_courses||[]).forEach(p=>{const m=byUrl[recNormalizeUrl(p.url||"")]||byTitle[String(p.title||"")];if(m){(certCodesByItem[m.id]=certCodesByItem[m.id]||[]).push(cert.code)}})});
-  function heat(skill){const r=radarMap[skill]||{};return{share:+r.share||0,mentions:+r.mentions||0,delta7:(r.delta7===undefined?null:r.delta7)}}
+  function heat(skill){const r=radarMap[skill]||{};return{share:+r.share||0,mentions:+r.mentions||0,delta7:(r.delta7===undefined?null:r.delta7),
+    domestic_mentions:+r.domestic_mentions||0,domestic_share:+r.domestic_share||0,overseas_mentions:+r.overseas_mentions||0,overseas_share:+r.overseas_share||0}}
   function makeStep(v,skill,kind,stage,scored,certCodes,isNew,extraReasons){
     const m=mastery[skill]||0,band=recBand(m),h=heat(skill),reasons=[];
     if(isNew)reasons.push("新增：市场新信号把 "+skill+" 带进路线");
@@ -952,7 +1248,7 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
     if(!reasons.length)reasons.push("路线步骤：补齐 "+skill);
     const raw=scored?scored.raw:0;
     return{id:v.id,item_id:v.id,title:v.title,url:v.url,source:v.source,platform:v.platform,item_type:v.item_type,
-      skill,skills:v.skills||[],difficulty:v.difficulty,difficulty_idx:v.difficulty_idx,kind,stage,
+      skill,primary_skill:v.item_type==="course"?routeCoursePrimary(v):"",skills:v.skills||[],difficulty:v.difficulty,difficulty_idx:v.difficulty_idx,kind,stage,
       est_hours:routeEstHours(v),status:v.state.completed?"completed":"pending",completed:!!v.state.completed,read:!!v.state.read,
       score:scored?recRound4(recClamp(raw/totalWeight)):0,raw_score:raw,components:scored?scored.components:{},
       reasons:reasons.slice(0,4),reason:reasons[0],market_heat:h,cert_codes:certCodes||[],is_new:!!isNew,external:false,week:null,is_current:false};
@@ -960,7 +1256,7 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
   const primaryMap={};views.forEach(v=>{if(REC_LEARNABLE.includes(v.item_type))primaryMap[v.id]=routePrimarySkill(v,active)});
   function selectSkillSteps(skill){
     const m=mastery[skill]||0,band=recBand(m),desiredDiff=REC_DESIRED[band];
-    const pool=views.filter(v=>(v.skills||[]).includes(skill)&&REC_LEARNABLE.includes(v.item_type)&&!v.state.skipped&&routeLiveness(v)!=="dead"&&(!primaryMap||primaryMap[v.id]===null||primaryMap[v.id]===undefined||primaryMap[v.id]===skill));
+    const pool=views.filter(v=>(v.skills||[]).includes(skill)&&REC_LEARNABLE.includes(v.item_type)&&!v.state.skipped&&routeLiveness(v)!=="dead"&&(v.item_type==="course"?primaryMap[v.id]===skill:(!primaryMap||primaryMap[v.id]===null||primaryMap[v.id]===undefined||primaryMap[v.id]===skill)));
     const scored={};pool.forEach(v=>scored[v.id]=recScoreCandidate(v,built,{},certEntriesRec));
     const raw=v=>scored[v.id].raw;
     const sraw=v=>routeSelScore(v,skill,raw(v));
@@ -1047,14 +1343,14 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
       if(matched&&!matched.state.skipped&&routeLiveness(matched)!=="dead"){
         step=makeStep(matched,skill,"cert_prep","cert",recScoreCandidate(matched,built,{},certEntriesRec),[code],newSkills.has(skill));
       }else if(matched){
-        const subs=views.filter(v=>v.item_type==="course"&&routeLiveness(v)==="alive"&&!v.state.skipped&&!selected.has(v.id)&&(v.skills||[]).some(s=>cert.skills.includes(s)));
+        const subs=views.filter(v=>v.item_type==="course"&&routeLiveness(v)==="alive"&&!v.state.skipped&&!selected.has(v.id)&&cert.skills.includes(routeCoursePrimary(v)));
         if(!subs.length){certCheckpoints.push({cert_code:code,prep_index:idx,item_id:matched.id,step_id:"",title:matched.title,url:matched.url,counted:false,status:"skipped",label:code+" 备考第 "+(idx+1)+" 门（已跳过/失效，暂无替代）"});return}
         const v=subs.sort((a,b)=>recScoreCandidate(b,built,{},certEntriesRec).raw-recScoreCandidate(a,built,{},certEntriesRec).raw||routeCmp(a.title,b.title)||routeCmp(a.id,b.id))[0];
         step=makeStep(v,skill,"cert_prep","cert",recScoreCandidate(v,built,{},certEntriesRec),[code],newSkills.has(skill),["备考替代：原备考课已跳过或失效"]);
       }else{
         const title=String(course.title||""),url=String(course.url||"");
         step={id:"prep:"+recNormalizeUrl(url),item_id:"prep:"+recNormalizeUrl(url),title,url,source:"certs",
-          platform:String(course.platform||"证书备考"),item_type:"course",skill,skills:[skill],difficulty:"进阶",difficulty_idx:1,
+          platform:String(course.platform||"证书备考"),item_type:"course",skill,primary_skill:skill,skills:[skill],difficulty:"进阶",difficulty_idx:1,
           kind:"cert_prep",stage:"cert",est_hours:ROUTE_EST.course,status:"pending",completed:false,read:false,
           score:0,raw_score:0,components:{},reasons:[code+" 备考映射课程"],reason:code+" 备考映射课程",
           market_heat:heat(skill),cert_codes:[code],is_new:newSkills.has(skill),external:true,week:null,is_current:false};
@@ -1122,10 +1418,14 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
     projected_finish_date:finishDate.toISOString().slice(0,10),first_week_finish_count:firstWeekFinish,
     weeks:weekList};
   const completedSteps=allSteps.filter(s=>s.completed).length;
+  const courseCoverage=routeCourseCoverage(views);
   const skillSummaries=[...desired].sort((a,b)=>((topoIndex[a]!==undefined?topoIndex[a]:999)-(topoIndex[b]!==undefined?topoIndex[b]:999))||routeCmp(a,b)).map(skill=>{
     const value=mastery[skill]||0,band=recBand(value),h=heat(skill);
     const stepIds=allSteps.filter(s=>s.skill===skill).map(s=>s.id);
+    const cov=courseCoverage[skill]||{alive:0,total:0};
     return{skill,mastery:value,band:REC_BAND_LABELS[band],band_idx:band,share:h.share,mentions:h.mentions,delta7:h.delta7,
+      domestic_mentions:h.domestic_mentions,domestic_share:h.domestic_share,overseas_mentions:h.overseas_mentions,overseas_share:h.overseas_share,
+      primary_courses_alive:cov.alive,primary_courses_total:cov.total,
       status:satisfied.has(skill)?"satisfied":(stepIds.length?"active":"missing"),
       stage:foundation.has(skill)?"foundation":"core",is_new:newSkills.has(skill),step_ids:stepIds,
       prerequisites:deps[skill]||[],dependents:dependents[skill]||[],missing_course:!!(skillNotes[skill]||{}).missing_course};
@@ -1139,7 +1439,7 @@ function routeBuild(items,stateMap,profile,radar,certs,opts){
   const stageLabel=(ROUTE_STAGES.find(s=>s[0]===currentStage)||[])[1]||"";
   return{variant,role:effectiveRole,cold_start:built.coldStart,target_skills:[...desired].sort(),
     active_skills:ordered,satisfied_skills:[...satisfied].sort(),new_skills:[...newSkills].sort(),
-    stages,steps:allSteps,skill_summaries:skillSummaries,cert_summaries:certSummaries,
+    stages,steps:allSteps,skill_summaries:skillSummaries,cert_summaries:certSummaries,course_coverage:courseCoverage,
     progress:{total_steps:allSteps.length,completed_steps:completedSteps,
       progress_pct:allSteps.length?recRound4(completedSteps/allSteps.length):0,
       total_hours:routeRound2(allSteps.reduce((a,s)=>a+s.est_hours,0)),remaining_hours:remainingHours,
@@ -1202,18 +1502,29 @@ function deltaHtml(d){
   return '<span class="delta flat">—0</span>';
 }
 function renderRadar(){
-  const gapSkills=new Set((DATA.skill_gap||[]).map(g=>g.skill));
-  const rows=(DATA.job_radar||[]).map(r=>({...r,gap:r.gap||gapSkills.has(r.skill)}));
-  $("radarJobs").textContent=(DATA.stats&&DATA.stats.types&&DATA.stats.types.job?DATA.stats.types.job:rows.length)+" 条岗位";
-  const gaps=DATA.skill_gap||rows.filter(r=>r.gap);
+  const regionData=(DATA.radar_regions||{})[RADAR_REGION];
+  let rows,gaps,totalJobs;
+  if(regionData&&Array.isArray(regionData.rows)){
+    rows=regionData.rows.map(r=>({...r}));
+    gaps=regionData.gap||rows.filter(r=>r.gap);
+    totalJobs=regionData.total||0;
+  }else{
+    const gapSkills=new Set((DATA.skill_gap||[]).map(g=>g.skill));
+    rows=(DATA.job_radar||[]).map(r=>({...r,gap:r.gap||gapSkills.has(r.skill)}));
+    gaps=DATA.skill_gap||rows.filter(r=>r.gap);
+    totalJobs=(DATA.stats&&DATA.stats.types&&DATA.stats.types.job)?DATA.stats.types.job:rows.length;
+  }
+  document.querySelectorAll("[data-region]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.region===RADAR_REGION)));
+  const regionLabel={all:"全部",domestic:"国内",overseas:"海外"}[RADAR_REGION]||"全部";
+  $("radarJobs").textContent=regionLabel+" "+totalJobs+" 条岗位";
   $("gapBox").innerHTML=gaps.length?'<div class="gap-box"><b>我的技能差距</b>：市场在要、你还没标记掌握的技能有 '+gaps.slice(0,5).map(g=>'<span class="gap-skill">'+esc(g.skill)+'</span>（'+Math.round((g.share||0)*100)+'%）').join("、")+'。学习路径已优先排这些技能的条目。</div>':"";
   $("radarList").innerHTML=rows.length?rows.map(r=>
     '<div class="radar-row'+(r.gap?" gap":"")+'"><span class="skill">'+esc(r.skill)+(r.gap?'<span class="gtag">差距</span>':"")+'</span>'+
     '<span class="rbar" role="img" aria-label="'+esc(r.skill)+' 需求占比 '+Math.round((r.share||0)*100)+'%"><i style="width:'+Math.max(2,Math.round((r.share||0)*100))+'%"></i></span>'+
     trendHtml(r.trend)+
-    '<span class="rnum">'+r.mentions+' · '+Math.round((r.share||0)*100)+'% · '+deltaHtml(r.delta7)+'</span></div>').join("")
-    :'<p class="panel-sub">暂无岗位信号，下一轮采集后更新。</p>';
-  const ns=DATA.radar_non_skill||[];
+    '<span class="rnum">'+r.mentions+' · '+Math.round((r.share||0)*100)+'% · '+deltaHtml(r.delta7)+(RADAR_REGION==="all"&&r.domestic_mentions?' · 国内 '+r.domestic_mentions+" ("+Math.round((r.domestic_share||0)*100)+"%)":"")+'</span></div>').join("")
+    :'<p class="panel-sub">暂无'+regionLabel+'岗位信号，下一轮采集后更新。</p>';
+  const ns=(regionData&&regionData.non_skill)||DATA.radar_non_skill||[];
   $("nonSkill").innerHTML=ns.length?'<b>非技能要求</b>（不进技能排名）：'+ns.map(r=>esc(r.skill)+" "+r.mentions+" 次").join("、"):"";
 }
 function modelBadges(i){
@@ -1240,7 +1551,9 @@ function courseBadges(i){
     else if(lv==="dead")h+='<span class="badge dead-b">链接失效</span>';
     else if(m.liveness_checked_at)h+='<span class="badge">存活未知</span>';
   }
+  if(i.item_type==="course"&&m.primary_skill)h+='<span class="badge">主技能 '+esc(m.primary_skill)+'</span>';
   if(i.item_type==="cert"&&m.status==="retired")h+='<span class="badge retired">已退役</span>';
+  if(i.item_type==="job"&&m.region)h+='<span class="badge">'+(m.region==="domestic"?"国内岗位":"海外岗位")+'</span>';
   if(i.item_type==="job"&&m.company)h+='<span class="badge">'+esc(m.company)+'</span>';
   if(i.item_type==="job"&&m.remote)h+='<span class="badge">远程</span>';
   return h;
@@ -1263,13 +1576,32 @@ function visibleItems(){
   return items;
 }
 let feedLimit=60;
+function eventSourcesHtml(i){
+  const ev=(DATA.events||[]).find(e=>(e.id||e.event_id)===i.event_id);
+  if(!ev||(ev.count||0)<2)return "";
+  const byId={};(DATA.items||[]).forEach(x=>byId[x.id]=x);
+  const sources=(ev.item_ids||[]).map(id=>byId[id]).filter(Boolean);
+  if(sources.length<2)return "";
+  return '<details class="event-sources"><summary>同一事件 · '+sources.length+' 个来源（展开看全部）</summary><ul>'+
+    sources.map(x=>'<li><a href="'+safeUrl(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+'</a> <span>'+esc(x.platform||x.source)+' · '+esc(x.item_type_label||x.item_type)+'</span></li>').join("")+"</ul></details>";
+}
 function renderFeed(reset){
   if(reset)feedLimit=60;
   const all=visibleItems();
   const items=all.slice(0,feedLimit);
-  $("count").textContent="共 "+all.length+" 条"+(all.length>items.length?"（已显示 "+items.length+"）":"");
+  const eventMetrics=DATA.event_metrics||{};
+  $("count").textContent="共 "+all.length+" 条"+(eventMetrics.clusters?" · 已合并 "+eventMetrics.clusters+" 组同一事件":"")+(all.length>items.length?"（已显示 "+items.length+"）":"");
   $("empty").hidden=all.length>0;
-  $("feed").innerHTML=items.map(i=>{
+  const renderedEvents=new Set();
+  const feedItems=[];
+  items.forEach(i=>{
+    if(i.event_id&&(i.event_count||0)>=2){
+      if(renderedEvents.has(i.event_id))return;
+      renderedEvents.add(i.event_id);
+    }
+    feedItems.push(i);
+  });
+  $("feed").innerHTML=feedItems.map(i=>{
     const fav=favs.has(i.id),read=reads.has(i.id),done=dones.has(i.id),skip=skips.has(i.id),dead=isDead(i);
     const why=i.why?'<p class="why"><b>为什么值得学</b> '+esc(i.why)+"</p>":(i.one_liner?'<p class="why">'+esc(i.one_liner)+"</p>":"");
     const tags=(i.tags||[]).slice(0,5).map(t=>'<button class="tagbtn" data-tag="'+esc(t)+'">'+esc(t)+"</button>").join("");
@@ -1278,7 +1610,7 @@ function renderFeed(reset){
       '<div><h3><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a></h3>"+why+
       '<div class="meta"><span class="tick" style="--c:'+(CH_COLORS[i.item_type]||"var(--faint)")+'"></span><span class="type">'+esc(i.item_type_label||i.item_type||"")+'</span><span class="plat">'+esc(i.platform||i.source)+"</span>"+
       (i.published_at?'<time title="'+esc(fmtFull(i.published_at))+'">'+esc(fmtTime(i.published_at))+"</time>":"")+
-      (i.difficulty?'<span>'+esc(i.difficulty)+"</span>":"")+tags+modelBadges(i)+courseBadges(i)+(done?'<span class="badge done-b">已学完</span>':"")+"</div></div>"+
+      (i.difficulty?'<span>'+esc(i.difficulty)+"</span>":"")+tags+modelBadges(i)+courseBadges(i)+((i.event_count||0)>=2?'<span class="badge event-badge">同一事件 · '+i.event_count+' 个来源</span>':"")+(done?'<span class="badge done-b">已学完</span>':"")+"</div>"+eventSourcesHtml(i)+"</div>"+
       '<div class="row-actions"><button class="actbtn" data-act="fav" data-id="'+esc(i.id)+'" aria-pressed="'+fav+'">'+ICON.star(fav)+(fav?"已收藏":"收藏")+'</button>'+
       '<button class="actbtn" data-act="read" data-id="'+esc(i.id)+'" aria-pressed="'+read+'">'+ICON.check+(read?"已读":"标已读")+'</button>'+
       '<button class="actbtn" data-act="done" data-id="'+esc(i.id)+'" aria-pressed="'+done+'">'+ICON.check+(done?"已学完":"学完了")+'</button>'+
@@ -1296,6 +1628,11 @@ function renderBriefStrip(){
   $("pathList").innerHTML=(DATA.path||[]).map(s=>'<li><a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a> <span class="bsub">'+esc(s.difficulty)+" · "+esc(s.source)+((s.gap_skills&&s.gap_skills.length)?" · 补差距："+esc(s.gap_skills.join("、")):"")+'</span><div class="bsub">'+esc(s.goal||"")+"</div></li>").join("");
 }
 function renderCerts(){
+  const recs=window.__certRecommendations||DATA.cert_recommendations||[];
+  const targetsNow=new Set((PROFILE.target_certs||[]).map(t=>t.toLowerCase()));
+  $("certRecBox").innerHTML=recs.length?recs.map(r=>
+    '<div class="cert-rec-card"><h3>'+esc(r.code)+' · '+esc(r.title)+'</h3><p><span class="score-num">推荐分 '+Math.round((r.score||0)*100)+'</span> · 备考存活 '+((r.prep||{}).alive!==undefined?(r.prep||{}).alive:(r.prep_alive||0))+"/"+((r.prep||{}).total!==undefined?(r.prep||{}).total:(r.prep_total||0))+' · 约 '+((r.prep||{}).est_hours!==undefined?(r.prep||{}).est_hours:(r.prep_hours||0))+' 小时</p><div class="reasons">'+(r.reasons||[]).map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div><div class="profile-actions"><button class="prepbtn" data-target-cert="'+esc(r.code)+'" aria-pressed="'+targetsNow.has((r.code||"").toLowerCase())+'">'+(targetsNow.has((r.code||"").toLowerCase())?"已设目标":"设为目标")+'</button></div></div>').join("")
+    :'<p class="panel-sub">暂无证书推荐：设置目标岗位后会按差距与备考可行性排序。</p>';
   const progByCode={};
   (window.__certProgress||[]).forEach(p=>progByCode[p.code]=p);
   const targets=new Set((PROFILE.target_certs||[]).map(t=>t.toLowerCase()));
@@ -1323,14 +1660,43 @@ function renderModels(){
   $("modelList").innerHTML=models.length?models.map(i=>'<div class="model-row"><div><h4><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a></h4><p>'+esc(i.one_liner||i.summary||"")+'</p><p>'+esc(i.platform||i.source)+"</p></div><div class=\"rowbadges\">"+modelBadges(i)+"</div></div>").join("")
     :'<p class="panel-sub">暂无模型数据，下一轮采集后更新。</p>';
 }
+function sparkHtml(h){
+  const hist=h.history||(DATA.health_history||{})[h.source]||[];
+  if(!hist.length)return "";
+  return '<div class="spark" role="img" aria-label="'+esc(h.source)+' 近 14 天采集成功情况">'+hist.slice(-14).map(d=>{
+    const cls=d.success===true?"ok":d.success===false?"bad":"";
+    const hgt=d.success===true?22:d.success===false?8:4;
+    return '<i class="'+cls+'" style="height:'+hgt+'px" title="'+esc(d.day||"")+' '+(d.success===true?"成功 "+(d.items||0)+" 条":d.success===false?"失败":"无记录")+(d.latency_ms?" · "+d.latency_ms+"ms":"")+'"></i>';
+  }).join("")+"</div>";
+}
 function renderHealth(){
-  $("healthGrid").innerHTML=(DATA.source_health||[]).map(h=>'<div class="health-item"><b>'+esc(h.source)+'</b> <span class="mono">'+h.items+' 条</span>'+(h.degraded?'<div class="err">本轮降级样例：'+esc(h.error||"")+'</div>':"")+'<div class="hmeta">'+esc((h.platforms||[]).join("、"))+(h.latest_published_at?" · 最近 "+esc(fmtTime(h.latest_published_at)):"")+"</div></div>").join("");
+  $("healthGrid").innerHTML=(DATA.source_health||[]).map(h=>{
+    const rate=h.success_rate_7d;
+    const rateText=(rate===null||rate===undefined)?"":" · 7天成功率 "+Math.round(rate*100)+"%";
+    const streak=h.failure_streak_days?'<div class="health-alert">已连续失败 '+h.failure_streak_days+' 天</div>':"";
+    return '<div class="health-item"><b>'+esc(h.source)+'</b> <span class="mono">'+h.items+' 条</span>'+(h.degraded?'<div class="err">本轮降级样例：'+esc(h.error||"")+'</div>':"")+streak+sparkHtml(h)+'<div class="hmeta">'+esc((h.platforms||[]).join("、"))+rateText+(h.last_latency_ms?" · "+h.last_latency_ms+"ms":"")+(h.latest_published_at?" · 最近 "+esc(fmtTime(h.latest_published_at)):"")+"</div></div>";
+  }).join("");
 }
 
 function itemById(id){return (DATA.items||[]).find(i=>i.id===id)}
+function renderWeekly(bundle,route){
+  const w=recWeekly(DATA.items||[],STATE.states,PROFILE,DATA.job_radar||[],DATA.path||[],DATA.certs||[],route);
+  const fmtList=(rows,fn)=>rows&&rows.length?'<ul>'+rows.slice(0,4).map(fn).join("")+"</ul>":'<span>暂无</span>';
+  $("weeklyBody").innerHTML='<p class="panel-sub" style="margin:0">'+esc(w.summary)+'</p><div class="weekly-grid">'+
+    '<div class="weekly-card"><b>'+w.completed_count+'</b><span>本周完成条目 · 约 '+w.completed_hours+' 小时</span>'+fmtList(w.completed_items,x=>'<li>'+esc(x.title)+'</li>')+'</div>'+
+    '<div class="weekly-card"><b>'+w.route_delta_steps+'</b><span>路线本周推进步数 · 总进度 '+Math.round((w.route_progress_pct||0)*100)+'%（'+w.route_completed_steps+'/'+w.route_total_steps+'）</span><span>预计完成：'+esc(w.projected_finish_date||"—")+'</span></div>'+
+    '<div class="weekly-card"><b>'+w.review_due_count+'</b><span>今日到期复习</span>'+fmtList(w.review_due,x=>'<li>'+esc(x.title)+'（'+esc(x.reason)+'）</li>')+'</div>'+
+    '<div class="weekly-card"><b>雷达涨跌</b><span>上升技能</span>'+fmtList(w.movers_up,x=>'<li>'+esc(x.skill)+' +'+x.delta7+' · '+Math.round((x.share||0)*100)+'%</li>')+'<span>下降技能</span>'+fmtList(w.movers_down,x=>'<li>'+esc(x.skill)+' '+x.delta7+' · '+Math.round((x.share||0)*100)+'%</li>')+'</div>'+
+    '<div class="weekly-card"><b>下周计划</b><span>预计 '+esc(w.next_week_hours)+' 小时</span>'+fmtList(w.next_week_plan,x=>'<li>'+esc(x)+'</li>')+(w.new_gap_skills.length?'<span>新增差距：'+esc(w.new_gap_skills.map(x=>x.skill).join("、"))+'</span>':"")+'</div>'+
+    "</div>";
+}
 function renderRecommend(){
-  const bundle=recBundle(DATA.items||[],STATE.states,PROFILE,DATA.job_radar||[],DATA.path||[],DATA.certs||[],6);
+  const routeForBundle=routeBuild(DATA.items||[],STATE.states,PROFILE,DATA.job_radar||[],DATA.certs||[],
+    {variant:ROUTE_PREFS.variant,hoursPerWeek:ROUTE_PREFS.hours,previousSkills:ROUTE_PREV_SKILLS,defaults:DATA.route_defaults||{}});
+  window.__currentRoute=routeForBundle;
+  const bundle=recBundle(DATA.items||[],STATE.states,PROFILE,DATA.job_radar||[],DATA.path||[],DATA.certs||[],6,Date.now(),routeForBundle);
   window.__certProgress=bundle.cert_progress;
+  window.__certRecommendations=bundle.cert_recommendations;
   const prof=bundle.profile;
   $("recHint").textContent=bundle.cold_start?"冷启动：先按市场热度与岗位需求排序，标记几条后会按你的学习情况推荐":
     "目标岗位 "+(prof.profile.role||"未设")+" · 已学完 "+prof.counts.completed+" · 已读 "+prof.counts.read+" · 收藏 "+prof.counts.favorites;
@@ -1348,10 +1714,18 @@ function renderRecommend(){
   $("continueList").innerHTML=bundle.continue_learning.length?bundle.continue_learning.map(c=>
     '<div class="cont-card"><a href="'+safeUrl(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+'</a><p>'+esc(c.reason)+' · '+esc(c.difficulty)+'</p><div class="profile-actions"><button class="actbtn" data-act="done" data-id="'+esc(c.id)+'">'+ICON.check+'学完了</button></div></div>').join("")
     :'<p class="panel-sub">还没有进行中的学习：在推荐里点「学完了」或收藏几条，这里会出现下一步。</p>';
-  $("reviewBox").innerHTML=bundle.review_reminders.length?'<div class="gap-box" style="margin-top:12px"><b>复习提醒</b>：'+bundle.review_reminders.slice(0,3).map(r=>'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>（'+esc(r.reason)+'）').join("；")+"</div>":"";
+  const queue=bundle.review_queue||[];
+  $("reviewTitle").textContent="今日复习 "+queue.length+" 条";
+  const stale=(bundle.review_reminders||[]).filter(r=>r.kind==="favorite_stale");
+  $("reviewBox").innerHTML=(queue.length?queue.map(r=>
+    '<div class="review-row"><div><h3><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a></h3><div class="meta"><span class="badge">'+esc(r.interval_days)+' 天间隔</span><span>'+esc(r.reason)+'</span>'+(r.lapses?'<span>忘了 '+r.lapses+' 次</span>':"")+'</div></div>'+
+    '<div class="review-actions"><button class="actbtn" data-review="remembered" data-id="'+esc(r.id)+'">记得</button><button class="actbtn" data-review="forgot" data-id="'+esc(r.id)+'">忘了</button></div></div>').join("")
+    :'<p class="panel-sub">今天没有到期复习。学完一条后，它会在明天进入复习队列。</p>')+
+    (stale.length?'<div class="gap-box" style="margin-top:12px"><b>收藏待看</b>：'+stale.slice(0,3).map(r=>'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>（'+esc(r.reason)+'）').join("；")+"</div>":"");
+  renderWeekly(bundle,routeForBundle);
   $("profileCounts").textContent="收藏 "+prof.counts.favorites+" · 已读 "+prof.counts.read+" · 学完 "+prof.counts.completed+" · 忽略 "+prof.counts.skipped;
   $("masteryList").innerHTML=prof.skills.length?prof.skills.map(s=>
-    '<div class="mastery-row'+(s.gap?" gap":"")+'"><span>'+esc(s.skill)+(s.gap?' <span class="gtag" style="color:var(--accent);font-weight:700;font-size:11px">差距</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+'</span></div>').join("")
+    '<div class="mastery-row'+(s.gap?" gap":"")+'"><span>'+esc(s.skill)+(s.gap?' <span class="gtag" style="color:var(--accent);font-weight:700;font-size:11px">差距</span>':"")+'</span><span class="mastery-main"><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="prov">'+esc(s.provenance||("行为证据"+s.band))+'</span></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+'</span><label class="sr-only" for="rate-'+esc(s.skill)+'">'+esc(s.skill)+' 自评</label><select class="rate-select" id="rate-'+esc(s.skill)+'" data-rate-skill="'+esc(s.skill)+'" aria-label="'+esc(s.skill)+' 自评"><option value="">自评：未设</option>'+["不会","了解","熟练"].map(x=>'<option value="'+x+'"'+(s.self_rating===x?" selected":"")+'>自评：'+x+'</option>').join("")+'</select></div>').join("")
     :'<p class="panel-sub">还没有掌握度数据：学完或读几条后这里会长出技能条。</p>';
   const prog=bundle.cert_progress||[];
   $("profileMeta").innerHTML='<p class="panel-sub" style="margin:0 0 8px">目标岗位：<b>'+esc(prof.profile.role||"未设")+'</b><br>已掌握：'+esc((prof.profile.my_skills||[]).join("、")||"未设")+'<br>目标证书：'+esc((prof.profile.target_certs||[]).join("、")||"未设")+'</p>'+
@@ -1374,7 +1748,7 @@ function saveProfileFromChips(){
   PROFILE={role:roleEl?roleEl.dataset.role:"",
     my_skills:[...document.querySelectorAll('[data-skill][aria-pressed="true"]')].map(x=>x.dataset.skill),
     target_certs:[...document.querySelectorAll('[data-cert][aria-pressed="true"]')].map(x=>x.dataset.cert),
-    onboarded:true};
+    onboarded:true,self_ratings:PROFILE.self_ratings||{}};
   STATE.profile=PROFILE;saveStateV2();
   toast("画像已保存，推荐已按你的学习情况更新");
   renderAll();
@@ -1382,7 +1756,7 @@ function saveProfileFromChips(){
 function exportStateJson(){
   const states=Object.entries(STATE.states).filter(([id,st])=>st.favorite||st.read||st.completed||st.skipped||st.feedback)
     .map(([id,st])=>{const i=itemById(id)||{};return{id,url:i.url||"",title:i.title||"",...st}});
-  const payload={version:1,exported_at:new Date().toISOString(),profile:PROFILE,states};
+  const payload={version:2,exported_at:new Date().toISOString(),profile:PROFILE,states};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learningrouter-state.json";a.click();URL.revokeObjectURL(a.href);
   toast("状态已导出");
@@ -1390,13 +1764,14 @@ function exportStateJson(){
 function importStateJson(text){
   const payload=JSON.parse(text);
   if(!payload||typeof payload!=="object")throw new Error("文件不是状态 JSON");
-  if(payload.profile)PROFILE={role:payload.profile.role||"",my_skills:payload.profile.my_skills||[],target_certs:payload.profile.target_certs||[],onboarded:true};
+  if(payload.profile)PROFILE={role:payload.profile.role||"",my_skills:payload.profile.my_skills||[],target_certs:payload.profile.target_certs||[],onboarded:true,self_ratings:payload.profile.self_ratings||{}};
   let applied=0,missing=0;
   (payload.states||[]).forEach(e=>{
     const item=itemById(e.id)||(DATA.items||[]).find(i=>recNormalizeUrl(i.url)===recNormalizeUrl(e.url||""));
     if(!item){missing++;return}
     STATE.states[item.id]={favorite:!!e.favorite,read:!!e.read,completed:!!e.completed,skipped:!!e.skipped,feedback:+e.feedback||0,
-      favorite_at:e.favorite_at||"",read_at:e.read_at||"",completed_at:e.completed_at||"",skipped_at:e.skipped_at||"",updated_at:e.updated_at||""};
+      favorite_at:e.favorite_at||"",read_at:e.read_at||"",completed_at:e.completed_at||"",skipped_at:e.skipped_at||"",updated_at:e.updated_at||"",
+      review:normalizeLocalReview(e)};
     applied++;
   });
   STATE.profile=PROFILE;saveStateV2();syncSets();renderAll();
@@ -1433,7 +1808,7 @@ function renderRoute(){
       h+='<div class="rstep'+(step.completed?" done":"")+(step.is_current?" current":"")+'"><span class="dot" aria-hidden="true">'+(step.completed?"✓":step.is_current?"▶":"")+'</span>'+
         '<h4><span class="sno">第 '+step.step+' 步</span><a href="'+safeUrl(step.url)+'" target="_blank" rel="noopener noreferrer">'+esc(step.title)+'</a>'+
         (step.is_current?'<span class="cur-chip">当前步</span>':"")+(step.is_new?'<span class="new-chip">新增</span>':"")+'</h4>'+
-        '<div class="meta"><span class="badge">'+esc(step.skill)+'</span><span>'+esc(step.difficulty)+'</span><span class="mono">约 '+step.est_hours+' 小时</span>'+heatChip(step.market_heat)+
+        '<div class="meta"><span class="badge">'+esc(step.skill)+'</span>'+(step.primary_skill&&step.primary_skill!==step.skill?'<span class="badge">主技能 '+esc(step.primary_skill)+'</span>':"")+'<span>'+esc(step.difficulty)+'</span><span class="mono">约 '+step.est_hours+' 小时</span>'+heatChip(step.market_heat)+
         '<span>'+esc(step.platform||step.source)+'</span>'+(step.week?'<span class="mono">第 '+step.week+' 周</span>':"")+(step.external?'<span class="badge">备考外链</span>':"")+'</div>'+
         '<div class="reasons">'+step.reasons.map((x,n)=>'<span class="reason'+(n?" plain":"")+'">'+esc(x)+'</span>').join("")+'</div>'+
         '<div class="actions"><button class="actbtn" data-act="done" data-id="'+esc(step.id)+'" aria-pressed="'+step.completed+'">'+ICON.check+(step.completed?"已学完":"学完了")+'</button>'+
@@ -1449,7 +1824,7 @@ function renderRoute(){
   const activeSkills=route.skill_summaries.filter(s=>s.status!=="satisfied");
   if(activeSkills.length){
     h+='<h3 style="font-size:15px;margin:20px 0 4px">目标技能与市场热度</h3>'+activeSkills.map(s=>
-      '<div class="mastery-row'+(s.share>=0.15?" gap":"")+'"><span>'+esc(s.skill)+(s.is_new?' <span class="new-chip">新增</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+' · '+esc(routeHeatText(s))+"</span></div>").join("");
+      '<div class="mastery-row'+(s.share>=0.15?" gap":"")+'"><span>'+esc(s.skill)+(s.is_new?' <span class="new-chip">新增</span>':"")+'</span><span class="mbar"><i style="width:'+Math.round(s.mastery*100)+'%"></i></span><span class="mnum">'+Math.round(s.mastery*100)+'% · '+esc(s.band)+' · '+esc(routeHeatText(s))+' · 主课程存活 '+(s.primary_courses_alive||0)+"/"+(s.primary_courses_total||0)+"</span></div>").join("");
   }
   if(route.satisfied_skills.length)h+='<p class="panel-sub" style="margin-top:10px">已熟练（不再排步）：'+esc(route.satisfied_skills.join("、"))+"</p>";
   if(route.notes.length)h+='<ul class="route-notes">'+route.notes.map(n=>"<li>"+esc(n)+"</li>").join("")+"</ul>";
@@ -1460,7 +1835,7 @@ function applyMainView(){
   const routeOn=MAIN_VIEW==="route";
   document.querySelectorAll("[data-main-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mainView===MAIN_VIEW)));
   $("routePanel").hidden=!routeOn;
-  ["briefSection","recPanel","continuePanel","profilePanel","radarPanel","feedTools","feed","moreWrap","briefPanel","pathPanel","certPanel","coursePanel","modelPanel","healthPanel"]
+  ["briefSection","weeklyPanel","recPanel","continuePanel","reviewPanel","profilePanel","radarPanel","feedTools","feed","moreWrap","briefPanel","pathPanel","certPanel","coursePanel","modelPanel","healthPanel"]
     .forEach(id=>{const el=$(id);if(el)el.hidden=routeOn});
   if(routeOn)$("empty").hidden=true;
   else renderFeed();
@@ -1472,6 +1847,10 @@ function clearFilters(){activeChannel="";$("q").value="";$("tagSel").value="";$(
 $("clearBtn").addEventListener("click",clearFilters);
 $("retryBtn").addEventListener("click",()=>location.reload());
 document.addEventListener("click",e=>{
+  const regionBtn=e.target.closest("[data-region]");
+  if(regionBtn){RADAR_REGION=regionBtn.dataset.region;renderRadar();toast("雷达已切换到"+({all:"全部",domestic:"国内",overseas:"海外"}[RADAR_REGION]||"全部")+"岗位");return}
+  const reviewBtn=e.target.closest("[data-review]");
+  if(reviewBtn){const next=recordLocalReview(reviewBtn.dataset.id,reviewBtn.dataset.review==="remembered");if(next){toast(reviewBtn.dataset.review==="remembered"?"已记录记得，下次复习 "+next.interval_days+" 天后":"已记录忘了，明天再复习");renderAll()}return}
   const mv=e.target.closest("[data-main-view]");
   if(mv){MAIN_VIEW=mv.dataset.mainView;applyMainView();window.scrollTo({top:0,behavior:"smooth"});return}
   const rv=e.target.closest("[data-route-variant]");
@@ -1494,12 +1873,16 @@ document.addEventListener("click",e=>{
   const id=btn.dataset.id,act=btn.dataset.act;
   if(act==="fav"){const on=!favs.has(id);setLocalState(id,"favorite",on);toast(on?"已收藏":"已取消收藏")}
   else if(act==="read"){const on=!reads.has(id);setLocalState(id,"read",on);toast(on?"已标为已读":"已恢复未读")}
-  else if(act==="done"){const on=!dones.has(id);setLocalState(id,"completed",on);toast(on?"已学完，掌握度已更新":"已取消学完")}
+  else if(act==="done"){const on=!dones.has(id);setLocalState(id,"completed",on);toast(on?"已学完，明天进入复习队列":"已取消学完")}
   else if(act==="skip"){const on=!skips.has(id);setLocalState(id,"skipped",on);toast(on?"已忽略，这类内容会降权":"已恢复显示")}
   renderAll();
 });
 ["q","tagSel","srcSel","platSel","sortSel","favOnly","hideRead","showSkipped"].forEach(id=>{$(id).addEventListener("input",()=>renderFeed(true));$(id).addEventListener("change",()=>renderFeed(true))});
-document.addEventListener("change",e=>{const hs=e.target.closest("[data-route-hours]");if(hs){ROUTE_PREFS.hours=+hs.value||5;saveRoutePrefs();renderRoute();toast("已按每周 "+ROUTE_PREFS.hours+" 小时重排周计划")}});
+document.addEventListener("change",e=>{
+  const hs=e.target.closest("[data-route-hours]");if(hs){ROUTE_PREFS.hours=+hs.value||5;saveRoutePrefs();renderRoute();toast("已按每周 "+ROUTE_PREFS.hours+" 小时重排周计划");return}
+  const rate=e.target.closest("[data-rate-skill]");
+  if(rate){PROFILE.self_ratings=PROFILE.self_ratings||{};const skill=rate.dataset.rateSkill;if(rate.value)PROFILE.self_ratings[skill]=rate.value;else delete PROFILE.self_ratings[skill];STATE.profile=PROFILE;saveStateV2();toast(rate.value?skill+" 已自评为"+rate.value:skill+" 自评已清除");renderAll()}
+});
 $("moreWrap").addEventListener("click",e=>{if(e.target.id==="moreBtn"){feedLimit+=60;renderFeed()}});
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||"");
@@ -1519,7 +1902,7 @@ $("editProfile").addEventListener("click",()=>{$("onboardPanel").hidden=false;re
 $("exportState").addEventListener("click",exportStateJson);
 $("importStateBtn").addEventListener("click",()=>$("importStateFile").click());
 $("importStateFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{importStateJson(await f.text())}catch(err){toast("导入失败："+err.message)}e.target.value=""});
-$("resetState").addEventListener("click",()=>{STATE={version:1,profile:{role:"",my_skills:[],target_certs:[],onboarded:false},states:{}};PROFILE=STATE.profile;saveStateV2();syncSets();renderAll();toast("学习状态已重置")});
+$("resetState").addEventListener("click",()=>{STATE={version:2,profile:{role:"",my_skills:[],target_certs:[],onboarded:false,self_ratings:{}},states:{}};PROFILE=STATE.profile;saveStateV2();syncSets();renderAll();toast("学习状态已重置")});
 fetch("data.json").then(r=>{if(!r.ok)throw new Error("data.json 返回 "+r.status);return r.json()})
   .then(d=>{DATA=d;fillFilters();renderAll()})
   .catch(err=>{$("bannerText").textContent="数据加载失败："+err.message+"。请确认 data.json 与本页面在同一目录，或稍后重试。";$("banner").classList.add("show");$("feed").innerHTML="";$("updated").textContent="加载失败"});
