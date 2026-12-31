@@ -169,6 +169,10 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("--sample", action="store_true")
     ex.add_argument("--output", help="写到文件")
 
+    sb = sub.add_parser("brief-save", help="把当天简报写入后端数据库 briefs 表")
+    sb.add_argument("--sample", action="store_true", help="离线样例，不联网")
+    sb.add_argument("--data-json", help="从已有站点 data.json 导入当天简报")
+
     sv = sub.add_parser("serve", help="启动本地 Web 服务（仪表盘 + API）")
     sv.add_argument("--host", default="127.0.0.1"); sv.add_argument("--port", type=int, default=8000)
     sv.add_argument("--no-seed", action="store_true", help="数据库为空时不灌入样例")
@@ -324,10 +328,35 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "serve":
         from .web.server import serve
-        db = Path(args.db or config.get("database") or DEFAULT_DB)
+        db = Path(args.db or os.environ.get("LEARNING_ROUTER_DB")
+                  or config.get("database") or DEFAULT_DB)
         if not db.is_absolute():
             db = ROOT / db
-        return serve(args.host, args.port, db, config, seed_sample=not args.no_seed)
+        port = args.port
+        env_port = os.environ.get("PORT")
+        if env_port:  # Railway 等平台注入 $PORT 时优先
+            try:
+                port = int(env_port)
+            except ValueError:
+                pass
+        return serve(args.host, port, db, config, seed_sample=not args.no_seed)
+
+    if args.cmd == "brief-save":
+        from .site import build_site_data, save_site_brief
+        store = _store(args, config)
+        try:
+            if args.data_json:
+                data = json.loads(Path(args.data_json).read_text(encoding="utf-8"))
+            else:
+                items = _items_for(args, config, store)
+                data = build_site_data(items, interests=weights,
+                                       data_source="离线样例" if args.sample else "本地数据库")
+            saved = save_site_brief(store, data)
+            print(f"简报已入库：{saved['date']}《{saved['title']}》"
+                  f"（top {len(saved.get('top') or [])} 条）")
+            return 0
+        finally:
+            store.close()
 
     if args.cmd == "doctor":
         return _doctor(args, config)

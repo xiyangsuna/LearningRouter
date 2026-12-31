@@ -568,7 +568,11 @@ footer code{font-family:var(--mono);font-size:11px;background:var(--surface-2);p
     <div class="more-wrap" id="moreWrap"></div>
 
     <section class="panel" id="briefPanel" aria-label="每日简报">
-      <div class="panel-head"><h2>每日简报</h2><span class="hint">精选信号与今日小项目</span></div>
+      <div class="panel-head"><h2>每日简报</h2><span class="hint">精选信号与今日小项目</span><span class="spacer"></span>
+        <label class="hint" for="briefDateSel">日期（北京时间）</label>
+        <select id="briefDateSel" aria-label="选择简报日期"></select>
+      </div>
+      <p class="panel-sub" id="briefNote" aria-live="polite"></p>
       <ol class="brief" id="briefList"></ol>
       <h3 style="font-size:14px;margin:16px 0 6px">今日小项目建议</h3>
       <ul id="ideas" style="margin:0;padding-left:20px"></ul>
@@ -698,6 +702,11 @@ function recordLocalReview(id,remembered){
 let favs=new Set(), reads=new Set(), dones=new Set(), skips=new Set();
 syncSets();
 let DATA={items:[],brief_top:[],project_ideas:[],path:[],stats:{},channels:[],job_radar:[],skill_gap:[],radar_non_skill:[],certs:[],courses:[],source_health:[],radar_regions:{},events:[],event_metrics:{},cert_recommendations:[],weekly:{},health_history:{},review_defaults:{},course_skill_coverage:{}};
+/* 简报后端接口地址：简报存后端数据库，网站调接口读。
+   部署后把这里改成 Railway 后端域名（如 "https://learningrouter-xxx.up.railway.app"）；
+   留空 "" 表示同源相对路径（本地 serve 时可用）。接口不可用时自动回退到
+   data.json 里的当天简报，并给出友好提示，不把异常抛给访客。 */
+const BRIEF_API_BASE="";
 let activeChannel="";
 let RADAR_REGION="all";
 let ROUTE_PREFS={variant:"full",hours:5};
@@ -1836,10 +1845,47 @@ function renderBriefStrip(){
   const top=(DATA.brief_top||[]).slice(0,3);
   $("briefStrip").innerHTML=top.length?top.map((i,n)=>'<div class="brief-cell"><span class="rank">今日信号 0'+(n+1)+'</span><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a><p>'+esc(i.one_liner||i.why||i.summary||"")+"</p></div>").join("")
     :'<div class="brief-cell"><span class="rank">今日信号</span><a>暂无精选</a><p>下一轮采集后更新。</p></div>';
-  $("briefList").innerHTML=(DATA.brief_top||[]).map(i=>'<li><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a> <span class="bsub">'+esc(i.platform||i.source)+' · 评分 '+esc(i.score)+'</span>'+(i.one_liner?'<div class="bsub">'+esc(i.one_liner)+"</div>":"")+"</li>").join("");
+  renderBriefPanel(DATA.brief_top||[],DATA.brief_markdown||"");
   $("ideas").innerHTML=(DATA.project_ideas||[]).map(p=>"<li>"+esc(p.kind)+"："+esc(p.idea)+"</li>").join("");
-  $("briefMd").textContent=DATA.brief_markdown||"";
   $("pathList").innerHTML=(DATA.path||[]).map(s=>'<li><a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a> <span class="bsub">'+esc(s.difficulty)+" · "+esc(s.source)+((s.gap_skills&&s.gap_skills.length)?" · 补差距："+esc(s.gap_skills.join("、")):"")+'</span><div class="bsub">'+esc(s.goal||"")+"</div></li>").join("");
+}
+function renderBriefPanel(top,markdown){
+  $("briefList").innerHTML=(top||[]).map(i=>'<li><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a> <span class="bsub">'+esc(i.platform||i.source||"")+(i.score!==undefined&&i.score!==null?' · 评分 '+esc(i.score):"")+'</span>'+(i.one_liner?'<div class="bsub">'+esc(i.one_liner)+"</div>":"")+"</li>").join("");
+  $("briefMd").textContent=markdown||"";
+}
+function briefFallback(note){
+  renderBriefPanel(DATA.brief_top||[],DATA.brief_markdown||"");
+  const sel=$("briefDateSel");
+  const d=DATA.brief_date||"";
+  sel.innerHTML=d?'<option value="'+esc(d)+'">'+esc(d)+"（本站数据）</option>":'<option value="">暂无日期</option>';
+  $("briefNote").textContent=note||"简报服务暂时不可用，先显示本站随附的当天简报。";
+}
+async function loadBriefs(){
+  const sel=$("briefDateSel");
+  try{
+    const r=await fetch(BRIEF_API_BASE+"/api/briefs?limit=30");
+    if(!r.ok)throw new Error("briefs "+r.status);
+    const j=await r.json();
+    const list=j.briefs||[];
+    if(!list.length){briefFallback("后端暂无历史简报，先显示本站随附的当天简报。");return}
+    sel.innerHTML=list.map(b=>'<option value="'+esc(b.date)+'">'+esc(b.date)+"</option>").join("");
+    sel.onchange=()=>showBrief(sel.value);
+    await showBrief(list[0].date);
+  }catch(e){briefFallback()}
+}
+async function showBrief(date){
+  if(!date)return;
+  try{
+    const r=await fetch(BRIEF_API_BASE+"/api/briefs/"+encodeURIComponent(date));
+    if(!r.ok)throw new Error("brief "+r.status);
+    const j=await r.json();
+    if(!j.brief){$("briefNote").textContent="该日期暂无简报，换个日期试试。";renderBriefPanel([],"");return}
+    $("briefNote").textContent="日期 "+j.brief.date+"（北京时间） · 数据来自后端简报库";
+    renderBriefPanel(j.brief.top||[],j.brief.markdown||"");
+  }catch(e){
+    $("briefNote").textContent="这天的简报暂时加载不出来，先显示本站随附的当天简报。";
+    renderBriefPanel(DATA.brief_top||[],DATA.brief_markdown||"");
+  }
 }
 function renderCerts(){
   const recs=window.__certRecommendations||DATA.cert_recommendations||[];
@@ -2259,7 +2305,7 @@ $("importStateBtn").addEventListener("click",()=>$("importStateFile").click());
 $("importStateFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{importStateJson(await f.text())}catch(err){toast("导入失败："+err.message)}e.target.value=""});
 $("resetState").addEventListener("click",()=>{STATE={version:2,profile:{role:"",my_skills:[],target_certs:[],onboarded:false,self_ratings:{}},states:{}};PROFILE=STATE.profile;saveStateV2();syncSets();renderAll();toast("学习状态已重置")});
 fetch("data.json").then(r=>{if(!r.ok)throw new Error("data.json 返回 "+r.status);return r.json()})
-  .then(d=>{DATA=d;fillFilters();renderAll()})
+  .then(d=>{DATA=d;fillFilters();renderAll();loadBriefs()})
   .catch(err=>{$("bannerText").textContent="数据加载失败："+err.message+"。请确认 data.json 与本页面在同一目录，或稍后重试。";$("banner").classList.add("show");$("feed").innerHTML="";$("updated").textContent="加载失败"});
 </script>
 </body>
