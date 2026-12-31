@@ -1,0 +1,19 @@
+# LearningRouter 简报后端（Railway）：只提供简报只读接口 + 健康检查。
+# 与根目录 Dockerfile（本地仪表盘）区别：开启 PUBLIC_MODE，收藏/笔记等
+# 个人接口全部关闭；监听平台注入的 $PORT；数据库路径走环境变量。
+FROM python:3.12-slim
+WORKDIR /app
+COPY learn_signal_hub ./learn_signal_hub
+COPY sample_data ./sample_data
+COPY scripts ./scripts
+COPY config.example.json pyproject.toml README.md ./
+RUN mkdir -p /app/data && useradd --create-home app && chown -R app /app
+USER app
+ENV LEARNING_ROUTER_PUBLIC_MODE=1 \
+    LEARNING_ROUTER_DB=/app/data/learning_router.db \
+    PYTHONUNBUFFERED=1
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python3 -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ.get('PORT','8000')+'/api/health', timeout=4)" || exit 1
+# $PORT 由 Railway 注入；本地 docker run -e PORT=xxxx 也可验证同一路径。
+CMD ["sh", "-c", "python3 -m learn_signal_hub.cli serve --host 0.0.0.0 --port ${PORT:-8000} --no-seed"]

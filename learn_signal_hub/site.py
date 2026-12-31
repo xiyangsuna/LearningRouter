@@ -132,6 +132,51 @@ def item_to_public(item: LearningItem, score: float) -> dict:
     }
 
 
+def shanghai_date(generated_at: str | None = None) -> str:
+    """把生成时间换算成 Asia/Shanghai 日期（简报日期口径，避免 UTC 差一天）。"""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    if generated_at:
+        try:
+            dt = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(ZoneInfo("Asia/Shanghai")).date().isoformat()
+        except Exception:
+            pass
+    return datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
+
+
+def brief_payload_from_site_data(data: dict) -> dict:
+    """从一份站点数据（build_site_data 产物）抽出要入库的简报字段。
+
+    简报存后端数据库（briefs 表），不再塞进仓库文件；日期按
+    Asia/Shanghai 口径（见 shanghai_date），与 data[\"brief_date\"] 一致。
+    """
+    top = []
+    for i in data.get("brief_top", [])[:10]:
+        top.append({k: i.get(k) for k in
+                    ("title", "url", "platform", "source", "one_liner", "why", "score")})
+    date = data.get("brief_date") or shanghai_date(data.get("generated_at"))
+    return {
+        "date": date,
+        "generated_at": data.get("generated_at") or "",
+        "title": f"每日学习简报 · {date}",
+        "top": top,
+        "markdown": data.get("brief_markdown", ""),
+        "job_radar": data.get("job_radar", []),
+    }
+
+
+def save_site_brief(store, data: dict, source: str = "site") -> dict:
+    """把站点数据里的当天简报写入数据库 briefs 表，返回入库后的记录。"""
+    payload = brief_payload_from_site_data(data)
+    return store.save_brief(
+        payload["date"], payload["markdown"], title=payload["title"],
+        top=payload["top"], job_radar=payload["job_radar"],
+        generated_at=payload["generated_at"], source=source)
+
+
 def build_site_data(items: list[LearningItem],
                     interests: list[str] | dict[str, float] | None = None,
                     data_source: str = "离线样例",
@@ -259,8 +304,11 @@ def build_site_data(items: list[LearningItem],
         cert_recommendations, weekly, skill_graph = [], {}, {}
     quality = quality_metrics(items)
     quality["course_skill_coverage"] = course_skill_coverage(items)
+    generated_at = generated_at or datetime.now(timezone.utc).isoformat()
+    brief_date = shanghai_date(generated_at)
     return {
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at,
+        "brief_date": brief_date,
         "data_source": data_source,
         "stats": {
             "total": len(cards),
@@ -339,7 +387,10 @@ def build_site_data(items: list[LearningItem],
                           top_n)
                       if item.id in card_by_id],
         "brief_markdown": render_brief(items, interests, top_n=top_n,
+                                       today=brief_date,
                                        my_skills=my_skills, profile=profile),
+        # 简报历史存后端数据库（briefs 表），网站调 /api/briefs 读；
+        # data.json 只带当天 brief_top/brief_markdown 作接口不可用时的回退。
         "project_ideas": project_ideas(items),
         # 公网页面只展示前 20 步，避免路径过长；完整路径本地 CLI 生成
         "path": learning_path(items, interests=list(interests) if interests else None,

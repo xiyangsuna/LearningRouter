@@ -9,6 +9,9 @@
   POST /api/items/<id>/feedback       {"value": 1|-1|0}
   POST /api/items/<id>/notes          {"body": "笔记内容"}
   GET  /api/brief                     每日简报（Markdown + 排名）
+  GET  /api/briefs                    简报列表（数据库 briefs 表，不含全文；公开只读）
+  GET  /api/briefs/<YYYY-MM-DD>       某天简报全文 + top + 岗位雷达（公开只读）
+  GET  /api/health                    健康检查（含公网模式标记与简报数）
   GET  /api/stats /api/tags           统计与标签
   GET  /api/radar?region=domestic    岗位技能雷达（all/domestic/overseas）
   GET  /api/review?due=1              SRS 复习队列
@@ -33,10 +36,16 @@
   POST /api/collect                   {"sample": true} 采集并入库
   POST /api/add                       {"url":..., "title":...} 手动添加收藏
 只绑定本机使用；不要把这个开发服务器直接暴露到公网。
+例外：设置环境变量 LEARNING_ROUTER_PUBLIC_MODE=1 时进入公网模式，
+此时只开放 /api/briefs* 只读接口与 /api/health，其余接口与所有 POST
+一律 403，才可部署到 Railway 等公网环境（简报接口带 CORS 白名单，
+仅允许 https://xiyangsuna.github.io 跨域读取）。
 """
 from __future__ import annotations
 
 import json
+import os
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -63,6 +72,20 @@ SECURITY_HEADERS = {
         "img-src 'self' data: https:; "
         "connect-src 'self'; frame-ancestors 'none'"),
 }
+
+
+# 公网模式（部署到 Railway 等公网环境时开启）：只开放简报只读接口
+# GET /api/briefs、GET /api/briefs/<日期> 与健康检查 GET /api/health，
+# 其余接口（含收藏/笔记/画像等全部个人接口与所有 POST）一律 403，
+# 避免把单用户无鉴权的本地服务原样暴露到公网。
+PUBLIC_MODE_ENV = "LEARNING_ROUTER_PUBLIC_MODE"
+# 允许跨域读取简报接口的公网站点来源（GitHub Pages），仅此一个。
+BRIEF_CORS_ORIGIN = "https://xiyangsuna.github.io"
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def public_mode() -> bool:
+    return os.environ.get(PUBLIC_MODE_ENV, "").strip().lower() in ("1", "true", "yes", "on")
 
 
 class BadRequest(Exception):
@@ -97,6 +120,12 @@ def make_handler(store: LearningStore, config: dict):
                 self.send_header(name, value)
             if content_type.startswith("application/json"):
                 self.send_header("Cache-Control", "no-store")
+            # 简报只读接口允许 GitHub Pages 站点跨域读取（仅限该来源）
+            req_path = urlparse(self.path).path if getattr(self, "path", None) else ""
+            if req_path.startswith("/api/briefs") and \
+                    self.headers.get("Origin") == BRIEF_CORS_ORIGIN:
+                self.send_header("Access-Control-Allow-Origin", BRIEF_CORS_ORIGIN)
+                self.send_header("Vary", "Origin")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(raw)
@@ -210,9 +239,52 @@ def make_handler(store: LearningStore, config: dict):
         def do_HEAD(self):
             self.do_GET()
 
+        def do_OPTIONS(self):
+            # 简报接口的 CORS 预检：只对白名单来源、只对 /api/briefs 放行
+            path = urlparse(self.path).path
+            if path.startswith("/api/briefs") and \
+                    self.headers.get("Origin") == BRIEF_CORS_ORIGIN:
+                self.send_response(204)
+                self.send_header("Access-Control-Allow-Origin", BRIEF_CORS_ORIGIN)
+                self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Max-Age", "86400")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._send(404, {"error": "not found"})
+
         def _get(self):
             parsed = urlparse(self.path)
             path, query = parsed.path, {k: v[0] for k, v in parse_qs(parsed.query).items()}
+            # ---- 公开只读接口（公网模式下也开放） ----
+            if path == "/api/health":
+                return self._send(200, {"ok": True,
+                                        "public_mode": public_mode(),
+                                        "briefs": len(store.list_briefs(limit=365))})
+            if path == "/api/briefs":
+                try:
+                    limit = _parse_limit(query.get("limit") or 30)
+                except BadRequest:
+                    limit = 30
+                briefs = store.list_briefs(limit=limit)
+                return self._send(200, {"briefs": briefs, "count": len(briefs),
+                                        "message": "" if briefs else "暂无简报数据"})
+            if path.startswith("/api/briefs/"):
+                date = unquote(path[len("/api/briefs/"):]).strip("/")
+                if not _DATE_RE.match(date):
+                    return self._send(400, {"brief": None, "date": date,
+                                            "message": "日期格式应为 YYYY-MM-DD"})
+                brief = store.get_brief(date)
+                if brief is None:
+                    return self._send(200, {
+                        "brief": None, "date": date,
+                        "message": "该日期暂无简报",
+                        "available": [b["date"] for b in store.list_briefs(limit=30)]})
+                return self._send(200, {"brief": brief})
+            # ---- 公网模式：其余接口（个人数据/写操作）全部关闭 ----
+            if public_mode():
+                return self._send(403, {"error": "公网模式下仅开放简报只读接口"})
             if path in ("/", "/index.html"):
                 if STATIC.exists():
                     return self._send(200, STATIC.read_bytes(), "text/html; charset=utf-8")
@@ -448,6 +520,8 @@ def make_handler(store: LearningStore, config: dict):
         def _post(self):
             parsed = urlparse(self.path)
             path = parsed.path
+            if public_mode():
+                return self._send(403, {"error": "公网模式下不开放写接口"})
             body = self._body_json()
             if path == "/api/profile":
                 def _str_list(value, name):

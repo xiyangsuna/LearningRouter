@@ -78,6 +78,16 @@ CREATE TABLE IF NOT EXISTS item_texts (
     chars INTEGER DEFAULT 0, reason TEXT DEFAULT '',
     fetched_at TEXT DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS briefs (
+    date TEXT PRIMARY KEY,
+    generated_at TEXT DEFAULT '',
+    title TEXT DEFAULT '',
+    top_json TEXT DEFAULT '[]',
+    job_radar_json TEXT DEFAULT '[]',
+    markdown TEXT DEFAULT '',
+    source TEXT DEFAULT '',
+    created_at TEXT DEFAULT '', updated_at TEXT DEFAULT ''
+);
 """
 
 
@@ -191,6 +201,13 @@ class LearningStore:
             "item_id TEXT PRIMARY KEY REFERENCES items(id), status TEXT DEFAULT '', "
             "text TEXT DEFAULT '', blocks_json TEXT DEFAULT '[]', title TEXT DEFAULT '', "
             "chars INTEGER DEFAULT 0, reason TEXT DEFAULT '', fetched_at TEXT DEFAULT '')")
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS briefs ("
+            "date TEXT PRIMARY KEY, generated_at TEXT DEFAULT '', "
+            "title TEXT DEFAULT '', top_json TEXT DEFAULT '[]', "
+            "job_radar_json TEXT DEFAULT '[]', markdown TEXT DEFAULT '', "
+            "source TEXT DEFAULT '', created_at TEXT DEFAULT '', "
+            "updated_at TEXT DEFAULT '')")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_type ON items(item_type)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_items_platform ON items(platform)")
         # 回填迁移前旧行：item_type/platform 为空时按 source_type/source 推导落库，
@@ -736,6 +753,79 @@ class LearningStore:
         with self._lock:
             return [dict(r) for r in self.conn.execute(
                 "SELECT * FROM notes WHERE item_id=? ORDER BY id", (item_id,))]
+
+    # ---------- 每日简报（数据库存储，网站调只读接口读） ----------
+    @staticmethod
+    def _check_brief_date(date: str) -> str:
+        text = str(date or "").strip()
+        try:
+            parsed = datetime.strptime(text, "%Y-%m-%d")
+        except ValueError:
+            raise ValueError(f"简报日期必须是 YYYY-MM-DD，收到：{date!r}")
+        if parsed.strftime("%Y-%m-%d") != text:
+            raise ValueError(f"简报日期必须是 YYYY-MM-DD，收到：{date!r}")
+        return text
+
+    def save_brief(self, date: str, markdown: str, title: str = "",
+                   top: list | None = None, job_radar: list | None = None,
+                   generated_at: str = "", source: str = "") -> dict:
+        """保存某天的简报（同日覆盖）。date 为 Asia/Shanghai 日期 YYYY-MM-DD。"""
+        date = self._check_brief_date(date)
+        markdown = str(markdown or "")
+        title = str(title or "").strip()
+        if not title:
+            first = next((ln.strip().lstrip("# ").strip()
+                          for ln in markdown.splitlines() if ln.strip()), "")
+            title = first or f"每日学习简报 · {date}"
+        now = _now()
+        with self._lock:
+            self.conn.execute(
+                "INSERT INTO briefs (date, generated_at, title, top_json, "
+                "job_radar_json, markdown, source, created_at, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(date) DO UPDATE SET "
+                "generated_at=excluded.generated_at, title=excluded.title, "
+                "top_json=excluded.top_json, job_radar_json=excluded.job_radar_json, "
+                "markdown=excluded.markdown, source=excluded.source, "
+                "updated_at=excluded.updated_at",
+                (date, str(generated_at or ""), title[:300],
+                 json.dumps(top or [], ensure_ascii=False),
+                 json.dumps(job_radar or [], ensure_ascii=False),
+                 markdown, str(source or "")[:80], now, now))
+            self.conn.commit()
+        return self.get_brief(date) or {}
+
+    def _brief_row(self, row: sqlite3.Row, full: bool) -> dict:
+        data = {"date": row["date"], "generated_at": row["generated_at"] or "",
+                "title": row["title"] or "",
+                "top": _loads(row["top_json"], []),
+                "job_radar": _loads(row["job_radar_json"], []),
+                "source": row["source"] or ""}
+        if full:
+            data["markdown"] = row["markdown"] or ""
+        else:
+            data["top_count"] = len(data.pop("top"))
+            data["job_radar_count"] = len(data.pop("job_radar"))
+        return data
+
+    def get_brief(self, date: str) -> dict | None:
+        """取某天简报全文；不存在返回 None（调用方返回友好空状态）。"""
+        try:
+            date = self._check_brief_date(date)
+        except ValueError:
+            return None
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT * FROM briefs WHERE date=?", (date,)).fetchone()
+        return self._brief_row(row, full=True) if row else None
+
+    def list_briefs(self, limit: int = 30) -> list[dict]:
+        """最近简报列表（不含 Markdown 全文），按日期倒序。"""
+        limit = max(1, min(365, int(limit)))
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT * FROM briefs ORDER BY date DESC LIMIT ?",
+                (limit,)).fetchall()
+        return [self._brief_row(r, full=False) for r in rows]
 
     # ---------- 来源健康 / 岗位信号 ----------
     def record_source_health(self, source: str, ok: bool, count: int = 0,
